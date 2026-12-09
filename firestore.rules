@@ -2,7 +2,11 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function isAdmin() { return request.auth != null && request.auth.token.email == 'CAMBIA_ESTO_POR_TU_EMAIL_DE_ADMIN'; }
+    // ADMINISTRADORES: añade o quita emails de esta lista y vuelve a publicar las reglas en la consola.
+    function isAdmin() { return request.auth != null && request.auth.token.email in [
+      'EMAIL_PERSONAL_PABLO',
+      'juvenila@levanteud.es'
+    ]; }
 
     // DATOS OFICIALES (FFCV/RFEF): lo ve todo el staff, solo lo escribe el administrador.
     match /actas/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
