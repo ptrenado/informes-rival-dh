@@ -177,6 +177,7 @@ async function sancReview(d){
 }
 async function review(d){
   try{window.focus();$('rev').scrollIntoView({behavior:'smooth'})}catch(e){} $('rev').innerHTML='<b>Datos recibidos, comparando con lo guardado…</b>';
+  if(d.dbg){window.__dbg=d.dbg;L('DIAGNÓSTICO (acta '+d.dbg.acta+'): estado '+d.dbg.status+' · '+d.dbg.ct+' · '+d.dbg.len+' caracteres · «Titulares» '+d.dbg.titulares+' · jugadores '+d.dbg.jugador+'\nTexto: '+d.dbg.texto)}
   d.actas=(d.actas||[]).filter(function(x){return x.l&&x.l[0]&&x.l[0].length&&x.l[1]&&x.l[1].length});
   L('Recibidas '+d.actas.length+' actas'+(d.aborted?' (incompleto: '+d.aborted+')':'')+'. Comparando…');
   var eq=Object.assign({},((await getDoc('ffcv','equipos'))||{}).map||{},d.equipos||{}), rows=[], news=[], ch=[];
