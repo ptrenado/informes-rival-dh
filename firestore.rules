@@ -4,7 +4,7 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     // ADMINISTRADORES: añade o quita emails de esta lista y vuelve a publicar las reglas en la consola.
     function isAdmin() { return request.auth != null && request.auth.token.email in [
-      'EMAIL_PERSONAL_PABLO',
+      'pablotrenadobellon@gmail.com',
       'juvenila@levanteud.es'
     ]; }
 
