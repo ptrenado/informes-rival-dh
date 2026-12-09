@@ -22,7 +22,7 @@ button{padding:9px 14px;border:0;border-radius:8px;background:#25317f;color:#fff
 <div class="box" id="b3" style="display:none"><b>3. Descargar copia de seguridad</b> de todo lo que hay ahora en la base de datos<br><button id="exp">Descargar copia</button></div>
 <div class="box" id="b5" style="display:none"><b>4. Cargar actas de División de Honor (RFEF)</b>
 <ol style="line-height:1.5;margin:8px 0 8px 18px;padding:0">
-<li>Arrastra este botón a tu barra de favoritos (solo la primera vez): <a id="bmdh" href="#" style="display:inline-block;padding:6px 12px;background:#8E1B3C;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">Cargar actas DH</a></li>
+<li>Arrastra este botón a tu barra de favoritos (una sola vez; se actualiza solo): <a id="bmdh" href="#" style="display:inline-block;padding:6px 12px;background:#8E1B3C;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">Cargar actas DH</a></li>
 <li>En <b>marcadores.rfef.es</b> abre el listado de cualquier jornada de División de Honor Juvenil Grupo 7 y pulsa ese favorito. Recorre todas las jornadas despacio y lee solo las actas que aún no estén guardadas. Si la RFEF frena, espera sola y reintenta: déjalo trabajando. Lo leído queda guardado en el navegador, así que si se corta, al volver a pulsar sigue por donde iba.</li>
 <li>Vuelve a esta pestaña: aparecerá el resumen para revisar y el botón para guardar.</li></ol>
 <details style="margin:8px 0"><summary>Si no llegan los datos, pégalos aquí</summary><textarea id="paste" rows="3" style="width:100%" placeholder="Pega aquí lo copiado"></textarea><button id="pasteGo">Usar lo pegado</button></details>
@@ -31,7 +31,7 @@ button{padding:9px 14px;border:0;border-radius:8px;background:#25317f;color:#fff
 <details style="margin:12px 0"><summary style="cursor:pointer;color:#5a6290">Herramientas heredadas de 3ª RFEF (FFCV), no hacen falta para DH</summary>
 <div class="box" id="b4" style="display:none"><b>4. Actualizar jornada (actas de la FFCV)</b>
 <ol style="line-height:1.5;margin:8px 0 8px 18px;padding:0">
-<li>Arrastra este botón a tu barra de favoritos (solo la primera vez): <a id="bm" href="#" style="display:inline-block;padding:6px 12px;background:#25317f;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">Cargar jornada FFCV</a></li>
+<li>Arrastra este botón a tu barra de favoritos (una sola vez; se actualiza solo): <a id="bm" href="#" style="display:inline-block;padding:6px 12px;background:#25317f;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">Cargar jornada FFCV</a></li>
 <li>Abre en ffcv.es el listado de partidos de la jornada que quieras cargar y pulsa ese favorito. Tarda ~1 minuto (una acta cada 6 segundos).</li>
 <li>Vuelve aquí: aparecerá el resumen para revisar y un botón para guardar.</li></ol>
 <div style="margin:14px 0;padding:12px;border:2px dashed #25317f;border-radius:10px"><b>PRUEBA — favoritos FIJOS (los arrastras una sola vez y se actualizan solos):</b>
@@ -124,7 +124,9 @@ $('bm').href='javascript:void('+encodeURIComponent('('+COLLECT+')('+JSON.stringi
 $('bm2').href='javascript:void('+encodeURIComponent('('+COLLECT2+')('+JSON.stringify(ADMIN_URL)+')')+')';
 function LOAD(f){return "javascript:void(function(){var u='https://ptrenado.github.io/informes-rival-dh/"+f+"?'+Date.now();var s=document.createElement('script');s.src=u;s.onerror=function(){alert('BLOQUEADO: esta web no deja cargar el favorito fijo. Usa el favorito normal de la página de administración.')};(document.head||document.documentElement).appendChild(s)}())"}
 $('bmf1').href=LOAD('ffcv.js');$('bmf2').href=LOAD('rfef.js');
-fetch('rfef-dh.js?'+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(src){$('bmdh').href='javascript:void('+encodeURIComponent('('+src.trim()+')('+JSON.stringify(ADMIN_URL)+')')+')'}).catch(function(){L('No se pudo preparar el favorito de DH.')});
+/* el favorito es solo un cargador: baja siempre la última versión de rfef-dh.js, así no hay que volver a arrastrarlo */
+var DH_LOADER="(function(){var U="+JSON.stringify(ADMIN_URL)+";fetch(U.replace('admin.html','rfef-dh.js')+'?'+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw r.status;return r.text()}).then(function(s){(0,eval)(s.trim())(U)}).catch(function(e){alert('No se pudo descargar el lector de actas ('+e+'). Vuelve a pulsar.')})})()";
+$('bmdh').href='javascript:void('+encodeURIComponent(DH_LOADER)+')';
 $('bmdh').onclick=function(e){e.preventDefault();alert('No lo pulses aquí: arrástralo a la barra de favoritos.')};
 $('bm2').onclick=function(e){e.preventDefault();alert('No lo pulses aquí: arrástralo a la barra de favoritos.')};
 $('bm').onclick=function(e){e.preventDefault();alert('No lo pulses aquí: arrástralo a la barra de favoritos.')};
