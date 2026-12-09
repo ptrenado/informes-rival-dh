@@ -875,7 +875,7 @@ function subscribe(col){
     });
     if(S.loaded[col]&&sortKey(next)===sortKey(S[col])) return;
     S[col]=next; S.loaded[col]=true; ensureSelection();
-    if(col==='teams'&&!snap.fromCache) seedEsc();
+    if(col==='teams'){ S.teams.forEach(t=>{ if(!t.crest){ const id=escIdFor(t.name); if(id) t.crest=id } }); if(!snap.fromCache) seedEsc(); }
     if(S.view==='plan'){ const ae=document.activeElement; if(S.plLab||S.plEdit||(ae&&ae.dataset&&ae.dataset.plf)) return }
     render();
   },()=>{S.loaded[col]=true;toast('No se pudieron leer algunos datos.');render()});
@@ -1393,7 +1393,7 @@ const G6SORT=()=>G6.slice().sort((a,b)=>g6Key(a).localeCompare(g6Key(b)));
 const teamByName=n=>S.teams.find(t=>flat(ALIAS(t.name))===flat(ALIAS(n)));
 function ensureTeam(name){
   let t=teamByName(name); if(t) return t;
-  t={id:'t_'+slug(name).toLowerCase(),name:name,createdAt:Date.now()};
+  t={id:'t_'+slug(name).toLowerCase(),name:name,createdAt:Date.now()}; { const ei=escIdFor(name); if(ei) t.crest=ei; }
   S.teams.push(t); schedule('teams',t,false); return t;
 }
 function darkText(hex){const c=hex.replace('#','');const v=[0,2,4].map(i=>parseInt(c.substr(i,2),16));return (0.299*v[0]+0.587*v[1]+0.114*v[2])>170}
@@ -1401,6 +1401,7 @@ const ligaDoc=()=>S.liga.find(x=>x.id==='g6')||{id:'g6'};
 /* Escudos incluidos en la web: cada equipo del grupo recibe el suyo automáticamente si no tiene otro */
 const ESC_ID={"UCAM C.F.": "709467aa13cc42bcfef71dba88b0cd03", "Patacona C.F.": "41985730658536b9c815c095b6954b2e", "R.C.D. Mallorca": "31bc432e631e425f305dc5b201e40590", "Murcia Promises C.F.": "f4bbc6977f964b74967b77a576e2ef1e", "Villarreal C.F.": "836346b0cc85b5ca0989de14171b0634", "Kelme C.F.": "83f1b57053632f7056ec9db8ca126e0a", "Real Murcia C.F.": "5e2c3453a62d5ce4b11f19f59ea52b0e", "Penya Arrabal": "01036b437da2f40805075274df45ed14", "Elche C.F.": "83f5dddc8658acb5adcbccb00850c531", "C.D. Castellón": "5c55fbb6c322d196aa6ad97fe95d62cc", "C.D. San Francisco": "5123fe4e57caab60d1e49758499185fe", "Levante U.D.": "93830318319233e18f22dd67d55648d8", "Torrent C.F.": "1f4300dc76f64d0de307bba3e1214c37", "Valencia C.F.": "5f2e8e1d0daf70df83ba6bcbbcd0feeb", "F.C. Cartagena": "9f28960de1602fa8c3c393a556397469", "C.D. Roda": "5abd6ebefed500e6d7c394874f540b5a"}, ESC_RFEF='a7ef90629686cdafeba3f8e96b974d22';
 const escIdFor=n=>{const k=flat(ALIAS(n));const e=Object.keys(ESC_ID).find(x=>flat(ALIAS(x))===k);return e?ESC_ID[e]:null};
+const crestTeam=n=>{const t=teamByName(n); if(t&&t.crest) return t; const id=escIdFor(n); return id?Object.assign({name:n},t||{},{crest:id}):t};
 let escSeeded=false;
 function seedEsc(){
   if(escSeeded) return; escSeeded=true;
@@ -1503,7 +1504,7 @@ function viewLevGoles(){
 }
 function viewLevClas(){ return viewLiga() }
 function startHTML(){
-  const lt=teamByName('Levante U.D.'), cr=lt&&lt.crest?'<span class="rf" style="background-image:url(\'/_blob/'+esc(lt.crest)+'\')"></span>':'<span class="rf empty">ALV</span>';
+  const lt=crestTeam('Levante U.D.'), cr=lt&&lt.crest?'<span class="rf" style="background-image:url(\'/_blob/'+esc(lt.crest)+'\')"></span>':'<span class="rf empty">LUD</span>';
   const chips=a=>'<small class="chips">'+a.map(x=>'<i>'+x+'</i>').join('')+'</small>';
   const tile=(act,ic,ti,sub,col)=>'<div class="big" role="button" tabindex="0" data-act="'+act+'" style="--tb:'+col+'"><span class="ic">'+ic+'</span><b>'+ti+'</b>'+sub+'</div>';
   return '<div class="cover cv-home cv-start">'+coverBG()+'<div class="cv-bar"></div>'
@@ -1541,7 +1542,7 @@ function coverHTML(mode){
     const np=t?S.matches.filter(m=>m.teamId===t.id).length:0, nj=t?S.players.filter(p=>p.teamId===t.id&&!p.baja).length:0;
     const sub=t&&(np||nj)?np+' partido'+(np===1?'':'s')+' · '+nj+' jugador'+(nj===1?'':'es'):'Sin datos todavía';
     h+='<div class="cv-tile" role="button" tabindex="0" data-act="open-team" data-name="'+esc(n)+'" style="--tb:'+col+';--tc:'+tc+'">'
-     +(t&&t.crest?'<span class="cr" style="background-image:url(\'/_blob/'+esc(t.crest)+'\')"></span>':'<span class="cr empty"></span>')
+     +((()=>{const ct=crestTeam(n);return ct&&ct.crest?'<span class="cr" style="background-image:url(\'/_blob/'+esc(ct.crest)+'\')"></span>':'<span class="cr empty"></span>'})())
      +'<span><b>'+esc(n)+'</b><small>'+sub+'</small></span>'
      +(S.coverEdit&&S.assets?'<span class="cv-edit"><label class="btn" style="cursor:pointer" title="Escudo">Escudo<input type="file" accept="image/*" hidden data-tcrest="'+esc(n)+'" aria-label="Escudo de '+esc(n)+'"></label><input type="color" value="'+col+'" data-tcolor="'+esc(n)+'" aria-label="Color de '+esc(n)+'"></span>':'')
      +'</div>';
@@ -2384,7 +2385,7 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(tabs
 
 /* ---------- estadísticas FFCV (actas guardadas en la colección «actas») ---------- */
 const FFmap=k=>{const d=(S.ffcv||[]).find(x=>x.id===k);return (d&&d.map)||{}};
-const ALIAS=n=>/^levante\s*u\.?\s*d\.?(\s*["'“”‘’]?\s*[ab]["'“”‘’]?)?$/i.test(String(n||'').trim())||/^levante(\s*[ab])?$/i.test(String(n||'').trim())?'Levante U.D.':n;
+const ALIAS=n=>/^levante\s*u\.?\s*d\.?(\s*["'“”‘’]?\s*[ab]["'“”‘’]?)?$/i.test(String(n||'').trim())||/^levante(\s*[ab])?$/i.test(String(n||'').trim())||/^juvenil\s*a$/i.test(String(n||'').trim())?'Levante U.D.':n;
 function ffCodOf(t){const eq=FFmap('equipos');const k=Object.keys(eq).find(c=>flat(ALIAS(eq[c]))===flat(ALIAS(t&&t.name)));return k?+k:null}
 const FFNAME=cod=>ALIAS(FFmap('equipos')[cod])||('Equipo '+cod);
 const FFPLAYER=cod=>FFmap('nombres')[cod]||('Jugador '+cod);
@@ -4285,7 +4286,7 @@ function cvList(c){
   c.extra.forEach(e=>out.push({n:String(e.n||'').trim(),m:String(e.m||'').trim().toUpperCase()}));
   out.sort((a,b)=>num(a.n)-num(b.n)); return out;
 }
-function cvCrestUrl(name){ if(!name) return null; const t=teamByName(name); return t&&t.crest?'/_blob/'+t.crest:null }
+function cvCrestUrl(name){ if(!name) return null; const t=teamByName(name), id=(t&&t.crest)||escIdFor(name); return id?'/_blob/'+id:null }
 const CVIMG={};
 function cvLoad(src){
   if(!src) return Promise.resolve(null);
@@ -4350,7 +4351,7 @@ async function cvDraw(){
 }
 function cvPost(){ if(S.view==='conv') cvDraw() }
 function levMenuHTML(){
-  const lt=teamByName('Levante U.D.'), cr=lt&&lt.crest?'<span class="rf" style="background-image:url(\'/_blob/'+esc(lt.crest)+'\')"></span>':'<span class="rf empty">ALV</span>';
+  const lt=crestTeam('Levante U.D.'), cr=lt&&lt.crest?'<span class="rf" style="background-image:url(\'/_blob/'+esc(lt.crest)+'\')"></span>':'<span class="rf empty">LUD</span>';
   const chips=a=>'<small class="chips">'+a.map(x=>'<i>'+x+'</i>').join('')+'</small>';
   const tile=(act,ic,ti,sub,col,badge,soon)=>'<div class="big'+(soon?' soon':'')+'" '+(soon?'aria-disabled="true"':'role="button" tabindex="0" data-act="'+act+'"')+' style="--tb:'+col+'"><span class="ic">'+ic+'</span><b>'+ti+'</b>'+sub+(badge?'<em class="soon-b'+(soon?'':' prb')+'">'+badge+'</em>':'')+'</div>';
   return '<div class="cover cv-home cv-start">'+coverBG()+'<div class="cv-bar"><button class="btn" data-act="start" style="font-weight:700;margin-right:auto">← Inicio</button></div>'
@@ -4559,7 +4560,7 @@ function plCell(d,di,day,row,span,k,tf,tv,si){
 }
 function viewPlan(){
   const d=plGet(), ws=plWs(), dis=S.downloads?'':' disabled title="Esta vista no permite guardar archivos"';
-  const lt=teamByName('Levante U.D.'), cr=lt&&lt.crest?'<span class="plcr" style="background-image:url(\'/_blob/'+esc(lt.crest)+'\')"></span>':'<span class="plcr">ALV</span>';
+  const lt=crestTeam('Levante U.D.'), cr=lt&&lt.crest?'<span class="plcr" style="background-image:url(\'/_blob/'+esc(lt.crest)+'\')"></span>':'<span class="plcr">LUD</span>';
   const cols=d.days.map((day,di)=>{
     let body='';
     const strip=lab=>'<div class="plbar2" style="grid-row:1">'+lab+'</div>';
