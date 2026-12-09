@@ -1,6 +1,6 @@
 (async function(ADMIN){
   /* Favorito «Cargar actas DH (RFEF)». Se ejecuta en marcadores.rfef.es (cualquier página).
-     Recorre todas las jornadas de División de Honor Juvenil Grupo 7, lee las actas cerradas
+     Se pulsa en el listado de UNA jornada de División de Honor Juvenil Grupo 7 (como el favorito de 3ª RFEF): lee sus actas cerradas
      y el calendario, y lo envía a la página de administración de la web del Juvenil A. */
   var CC='33836116', CG='33836123', TEMP='22', NJOR=30, PAUSA=3500;
   /* nombres de los equipos tal como los usa la web */
@@ -22,7 +22,7 @@
     f.src=url;document.body.appendChild(f);
   })};
   var getHtml=async function(url,need){
-    try{var r=await fetch(url,{cache:'no-cache',credentials:'include'});if(r.status===200){var h=await dec(r);if(h.length>3000&&(!need||h.indexOf(need)>=0))return h}}catch(e){}
+    try{var r=await fetch(url,{cache:'no-cache'});if(r.status===200){var h=await dec(r);if(h.length>3000&&(!need||h.indexOf(need)>=0))return h}}catch(e){}
     return await viaFrame(url,need);
   };
   var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
@@ -131,17 +131,13 @@
   try{win=window.open(ADMIN,'dh_admin')}catch(e){}
   say('Abriendo la página de administración…');
   for(var w=0;w<30&&!ready&&win;w++){try{win.postMessage({ffcvPing:1},AO)}catch(e){}await sleep(500)}
-  var base='/pnfg/NPcd/NFG_CmpJornada?cod_primaria=1000120&CodTemporada='+TEMP+'&CodCompeticion='+CC+'&CodGrupo='+CG+'&CodJornada=';
+  /* como en 3ª RFEF: se trabaja sobre la jornada que tienes abierta (sin pedir más listados a la RFEF) */
+  var q=new URLSearchParams(location.search),cur=Number(q.get('CodJornada')||0);
   var list=[],aborted=null;
-  var sinActa=0;
-  for(var j=1;j<=NJOR&&!aborted;j++){
-    say('Leyendo el calendario: jornada '+j+'…');
-    var hj=await getHtml(base+j,'NFG_LstComparativaEquipos');
-    if(!hj){aborted='La RFEF no devolvió la jornada '+j+'. Espera unos minutos y vuelve a pulsar.';break}
-    var pj=parseJornada(dom(hj),j); list=list.concat(pj);
-    if(pj.some(function(m){return m.acta}))sinActa=0;else if(++sinActa>=3)break;
-    await sleep(1200);
-  }
+  if(!/NFG_CmpJornada/i.test(location.pathname)||q.get('CodGrupo')!==CG||!cur){
+    say('Abre primero en la RFEF el listado de una jornada de División de Honor Juvenil Grupo 7 y pulsa el favorito ahí.');setTimeout(function(){box.remove()},15000);return}
+  list=parseJornada(dom(document.documentElement.outerHTML),cur);
+  if(!list.length){say('No encuentro los partidos en esta página. Recárgala y vuelve a pulsar el favorito.');setTimeout(function(){box.remove()},15000);return}
   /* porteros del grupo (para marcar la posición P en las alineaciones) */
   var gkTxt='';
   try{var lastJ=list.filter(function(m){return m.acta}).reduce(function(x,m){return Math.max(x,m.jor)},0)||1;
