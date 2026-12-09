@@ -7,4 +7,4 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: "1070773821999",
   appId: "1:1070773821999:web:f804cec3c077674e98dcda"
 };
-window.STAFF_DOMAIN = "staff.informes-rival-dh.app";   /* usuario "juvenil" -> juvenil@staff.informes-rival-dh.app */
+window.STAFF_DOMAIN = "staff.informes-rival-dh.app";   /* usuario "ctja" -> ctja@staff.informes-rival-dh.app */

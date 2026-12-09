@@ -33,7 +33,7 @@ No comparte nada con el proyecto de 3ª RFEF: repositorio, proyecto Firebase, we
 Los usuarios se crean en **Authentication → Usuarios → Agregar usuario**. Las contraseñas nunca se guardan en el repositorio.
 
 - **Staff del Juvenil**: el staff entra escribiendo solo un nombre de usuario; la web le añade el dominio de `firebase-config.js`.
-  Para el usuario `juvenil`, crea en la consola el correo `juvenil@staff.informes-rival-dh.app` con la contraseña que decidas.
+  Para el usuario `ctja`, crea en la consola el correo `ctja@staff.informes-rival-dh.app` con la contraseña que decidas.
   (Ese correo no existe de verdad, solo sirve como identificador. Puedes crear un usuario por persona si prefieres.)
 - **Administrador**: solo Pablo, con su email personal, el que aparece en `firestore.rules` (función `isAdmin`). En la pantalla de acceso puedes escribir el email completo.
   Cada administrador necesita su propio usuario creado en Authentication con ese email. Para añadir o quitar administradores, edita `firestore.rules` y vuelve a publicar las reglas en la consola.
