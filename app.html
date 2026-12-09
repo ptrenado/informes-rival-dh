@@ -1,4 +1,11 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html,body{margin:0}</style></head><body><script>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html,body{margin:0}.cv-tile{overflow:hidden;border:1.5px solid rgba(255,255,255,.35);box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+.cv-tile[data-lt]{border-color:rgba(0,0,0,.18)}
+.cv-tile b{text-shadow:0 2px 6px rgba(0,0,0,.45)}
+.cv-tile[data-lt] b{text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.cv-tile small{opacity:.9}
+.cv-grid .cv-tile .cr{background-color:rgba(255,255,255,.94)!important;background-size:80% 80%!important;box-shadow:0 3px 10px rgba(0,0,0,.3)!important;border:0!important}
+.cv-grid .cv-tile[data-lt] .cr{box-shadow:0 2px 8px rgba(0,0,0,.18),inset 0 0 0 1px rgba(0,0,0,.08)}
+</style></head><body><script>
 /* Capa de datos: la herramienta habla con Firebase (Firestore) en vez de con la base de datos de Claude.
    Cada documento se guarda como {j:"<json>"} (Firestore no admite arrays dentro de arrays). Imágenes en la colección «imgs» ({d:dataURL}). */
 (function(){
@@ -1387,7 +1394,21 @@ function viewFichas(){
   return h+'</div>';
 }
 const G6=["Valencia C.F.", "Villarreal C.F.", "Elche C.F.", "C.D. Castellón", "R.C.D. Mallorca", "Real Murcia C.F.", "C.D. San Francisco", "Murcia Promises C.F.", "Patacona C.F.", "C.D. Roda", "Torrent C.F.", "Penya Arrabal", "UCAM C.F.", "Kelme C.F.", "F.C. Cartagena", "Levante U.D."];
-const G6COL={"Valencia C.F.":'#F39200',"Villarreal C.F.":'#F2B705',"Elche C.F.":'#0B7A3B',"C.D. Castellón":'#1A1A1A',"R.C.D. Mallorca":'#C8102E',"Real Murcia C.F.":'#B3261E',"C.D. San Francisco":'#1565C0',"Murcia Promises C.F.":'#0D47A1',"Patacona C.F.":'#00838F',"C.D. Roda":'#2E7D32',"Torrent C.F.":'#7A3E9D',"Penya Arrabal":'#283593',"UCAM C.F.":'#0A2A5E',"Kelme C.F.":'#00695C',"F.C. Cartagena":'#1E1E1E',"Levante U.D.":'#8A1538'};
+const G6COL={"Valencia C.F.":'#FFFFFF',"Villarreal C.F.":'#F7D000',"Elche C.F.":'#0B7A3B',"C.D. Castellón":'#141414',"R.C.D. Mallorca":'#C8102E',"Real Murcia C.F.":'#C8102E',"C.D. San Francisco":'#E2471B',"Murcia Promises C.F.":'#C8102E',"Patacona C.F.":'#F07B12',"C.D. Roda":'#F5C800',"Torrent C.F.":'#F07B12',"Penya Arrabal":'#C8102E',"UCAM C.F.":'#0A1F4E',"Kelme C.F.":'#0E7A3A',"F.C. Cartagena":'#141414',"Levante U.D.":'#7A1131'};
+/* Colores de cada club: el primero es el principal */
+const TPAL={"F.C. Cartagena": ["#141414", "#FFFFFF"], "C.D. Castellón": ["#141414", "#FFFFFF"], "Elche C.F.": ["#0B7A3B", "#FFFFFF"], "Kelme C.F.": ["#0E7A3A", "#F6C700", "#D21F26"], "Levante U.D.": ["#7A1131", "#1F4FA3"], "R.C.D. Mallorca": ["#C8102E", "#141414"], "Murcia Promises C.F.": ["#C8102E", "#FFFFFF"], "Patacona C.F.": ["#F07B12", "#141414"], "Penya Arrabal": ["#C8102E", "#FFFFFF"], "Real Murcia C.F.": ["#C8102E", "#FFFFFF"], "C.D. Roda": ["#F5C800", "#C8102E", "#141414"], "C.D. San Francisco": ["#E2471B", "#141414"], "Torrent C.F.": ["#F07B12", "#141414"], "UCAM C.F.": ["#0A1F4E", "#C9A227"], "Valencia C.F.": ["#FFFFFF", "#F39200", "#141414"], "Villarreal C.F.": ["#F7D000", "#141414"]};
+const shadeHex=(h,f)=>{const c=h.replace('#','');const v=[0,2,4].map(i=>parseInt(c.substr(i,2),16));return '#'+v.map(x=>Math.max(0,Math.min(255,Math.round(f<0?x*(1+f):x+(255-x)*f))).toString(16).padStart(2,'0')).join('')};
+function teamBg(n,fallback){
+  const p=TPAL[n]||[fallback||'#2F6DB5','#FFFFFF'], c1=p[0], c2=p[1]||'#FFFFFF', c3=p[2]||null, lt=darkText(c1);
+  const sheen='radial-gradient(120% 140% at 0% 0%,rgba(255,255,255,'+(lt?'.35':'.22')+') 0%,rgba(255,255,255,0) 45%)';
+  const pin='repeating-linear-gradient(135deg,rgba('+(lt?'0,0,0,.035':'255,255,255,.045')+') 0 2px,transparent 2px 11px)';
+  const bands=c3
+    ?'linear-gradient(112deg,transparent 0 74%,'+c2+' 74% 80%,'+c3+' 80% 85%,transparent 85% 88%,'+c2+' 88% 91%,transparent 91%)'
+    :'linear-gradient(112deg,transparent 0 75%,'+c2+' 75% 83%,transparent 83% 86.5%,'+c2+' 86.5% 90%,transparent 90%)';
+  const fade='linear-gradient(90deg,'+c1+' 0%,'+c1+' 66%,'+c1+'00 78%)';
+  const base='linear-gradient(135deg,'+shadeHex(c1,lt?-.06:.12)+' 0%,'+c1+' 45%,'+shadeHex(c1,lt?-.16:-.32)+' 100%)';
+  return {bg:sheen+','+pin+','+fade+','+bands+','+base, c1:c1, light:lt};
+}
 const g6Key=n=>flat(String(n).replace(/^(c\.d\.|u\.d\.|c\.f\.|s\.c\.|r\.c\.d\.|f\.c\.|at\.|athletic club)\s*/i,''));
 const G6SORT=()=>G6.slice().sort((a,b)=>g6Key(a).localeCompare(g6Key(b)));
 const teamByName=n=>S.teams.find(t=>flat(ALIAS(t.name))===flat(ALIAS(n)));
@@ -1538,10 +1559,10 @@ function coverHTML(mode){
   }
   h+='<div class="cv-grid">';
   G6SORT().forEach(n=>{
-    const t=teamByName(n), col=(t&&t.color)||G6COL[n]||'#2F6DB5', tc=darkText(col)?'#16202a':'#fff';
+    const t=teamByName(n), col=(t&&t.color)||G6COL[n]||'#2F6DB5', TB=teamBg(n,col), tc=TB.light?'#16202a':'#fff';
     const np=t?S.matches.filter(m=>m.teamId===t.id).length:0, nj=t?S.players.filter(p=>p.teamId===t.id&&!p.baja).length:0;
     const sub=t&&(np||nj)?np+' partido'+(np===1?'':'s')+' · '+nj+' jugador'+(nj===1?'':'es'):'Sin datos todavía';
-    h+='<div class="cv-tile" role="button" tabindex="0" data-act="open-team" data-name="'+esc(n)+'" style="--tb:'+col+';--tc:'+tc+'">'
+    h+='<div class="cv-tile" role="button" tabindex="0" data-act="open-team" data-name="'+esc(n)+'" style="--tb:'+TB.bg+';--tc:'+tc+'"'+(TB.light?' data-lt="1"':'')+'>'
      +((()=>{const ct=crestTeam(n);return ct&&ct.crest?'<span class="cr" style="background-image:url(\'/_blob/'+esc(ct.crest)+'\')"></span>':'<span class="cr empty"></span>'})())
      +'<span><b>'+esc(n)+'</b><small>'+sub+'</small></span>'
      +(S.coverEdit&&S.assets?'<span class="cv-edit"><label class="btn" style="cursor:pointer" title="Escudo">Escudo<input type="file" accept="image/*" hidden data-tcrest="'+esc(n)+'" aria-label="Escudo de '+esc(n)+'"></label><input type="color" value="'+col+'" data-tcolor="'+esc(n)+'" aria-label="Color de '+esc(n)+'"></span>':'')
