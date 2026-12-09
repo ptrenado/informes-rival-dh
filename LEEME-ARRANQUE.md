@@ -35,7 +35,7 @@ Los usuarios se crean en **Authentication → Usuarios → Agregar usuario**. La
 - **Staff del Juvenil**: el staff entra escribiendo solo un nombre de usuario; la web le añade el dominio de `firebase-config.js`.
   Para el usuario `juvenil`, crea en la consola el correo `juvenil@staff.informes-rival-dh.app` con la contraseña que decidas.
   (Ese correo no existe de verdad, solo sirve como identificador. Puedes crear un usuario por persona si prefieres.)
-- **Administradores**: el email personal de Pablo y `juvenila@levanteud.es`, los que aparecen en `firestore.rules` (función `isAdmin`). En la pantalla de acceso puedes escribir el email completo.
+- **Administrador**: solo Pablo, con su email personal, el que aparece en `firestore.rules` (función `isAdmin`). En la pantalla de acceso puedes escribir el email completo.
   Cada administrador necesita su propio usuario creado en Authentication con ese email. Para añadir o quitar administradores, edita `firestore.rules` y vuelve a publicar las reglas en la consola.
 
 Para cambiar una contraseña o quitar acceso: Authentication → Usuarios → menú ⋮ del usuario → Restablecer contraseña / Inhabilitar / Borrar.

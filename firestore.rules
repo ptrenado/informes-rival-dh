@@ -4,8 +4,7 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     // ADMINISTRADORES: añade o quita emails de esta lista y vuelve a publicar las reglas en la consola.
     function isAdmin() { return request.auth != null && request.auth.token.email in [
-      'pablotrenadobellon@gmail.com',
-      'juvenila@levanteud.es'
+      'pablotrenadobellon@gmail.com'
     ]; }
 
     // DATOS OFICIALES (FFCV/RFEF): lo ve todo el staff, solo lo escribe el administrador.
