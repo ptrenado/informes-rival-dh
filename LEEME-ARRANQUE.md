@@ -59,6 +59,12 @@ Las actas, resultados, árbitros y calendario salen de la RFEF (marcadores.rfef.
 El código del favorito está en `rfef-dh.js`. El código RFEF del Levante U.D. en el grupo está en `app.html` (`LEV_COD`).
 Datos como edad, altura, trayectoria y fotos de jugadores se completarán desde BeSoccer.
 
+## Estado de la carga de actas (9-12-2026)
+
+- Guardada: jornada 1 (8 actas). Faltan las jornadas 2 a 12.
+- Paso para seguir: en marcadores.rfef.es abre la jornada 2 de DH Juvenil Grupo 7 y pulsa el favorito «Cargar actas DH» (no hace falta volver a arrastrarlo: baja solo la última versión). Lee esa jornada en menos de un minuto y la página pasa sola a la siguiente; ahí vuelves a pulsar el favorito, hasta la 12. Al final, en administración, pulsa Guardar una vez.
+- Por qué así: la RFEF bloquea que el favorito pida otras jornadas por detrás; leer la jornada abierta y solo sus actas sí funciona.
+
 ## 5. Publicar cambios
 
 Cualquier cambio en los archivos se publica al subirlo a `main`. Cambia el valor de `v.json` para que las pestañas abiertas se recarguen con la versión nueva.
