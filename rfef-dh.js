@@ -2,7 +2,7 @@
   /* Favorito «Cargar actas DH (RFEF)». Se ejecuta en marcadores.rfef.es (cualquier página).
      Se pulsa en el listado de una jornada de DH Juvenil Grupo 7: recorre todas las jornadas despacio (modo suave), lee las actas que falten
      y el calendario, y lo envía a la página de administración de la web del Juvenil A. */
-  var CC='33836116', CG='33836123', TEMP='22', NJOR=30, PAUSA=5000;
+  var CC='33836116', CG='33836123', TEMP='22', NJOR=30, PAUSA=8000;
   /* nombres de los equipos tal como los usa la web */
   var CANON=['Valencia C.F.','Villarreal C.F.','Elche C.F.','C.D. Castellón','R.C.D. Mallorca','Real Murcia C.F.','C.D. San Francisco','Murcia Promises C.F.','Patacona C.F.','C.D. Roda','Torrent C.F.','Penya Arrabal','UCAM C.F.','Kelme C.F.','F.C. Cartagena','Levante U.D.'];
   var flat=function(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()};
@@ -137,56 +137,62 @@
   var list=[],aborted=null;
   if(!/NFG_CmpJornada/i.test(location.pathname)||q.get('CodGrupo')!==CG||!cur){
     say('Abre primero en la RFEF el listado de una jornada de División de Honor Juvenil Grupo 7 y pulsa el favorito ahí.');setTimeout(function(){box.remove()},15000);return}
-  /* modo suave: la jornada abierta se lee de la propia página; las demás, una a una con pausas largas.
-     Si la RFEF empieza a cortar, se para y se envía lo leído: al volver a pulsar sigue por donde iba. */
+  /* modo suave: jornada a jornada (listado y luego sus actas), con pausas. Todo lo leído se guarda en este navegador,
+     así que si se corta o cierras la pestaña, al volver a pulsar sigue por donde iba sin repetir nada. */
+  var LS=function(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'{}');localStorage.setItem(k,JSON.stringify(v))}catch(e){return {}}};
+  var CA=LS('dhj_rfef_actas'),CJ=LS('dhj_rfef_jor'),nOk=0;
   var soft=async function(url,need,what){
-    for(var t=0;t<2;t++){
+    var waits=[30,60,120,240,300,300];
+    for(var t=0;t<=waits.length;t++){
       try{var r=await fetch(url,{cache:'no-cache'});if(r.status===200){var h=await dec(r);if(h.length>3000&&(!need||h.indexOf(need)>=0))return h}}catch(e){}
-      if(t===0){for(var k=45;k>0;k--){say('La RFEF va lenta con '+what+'. Espero '+k+' s y lo reintento…');await sleep(1000)}}
+      if(t<waits.length){for(var k=waits[t];k>0;k--){say('La RFEF frena un poco con '+what+'. Reintento en '+k+' s… (llevo '+nOk+' actas; puedes dejarlo trabajando)');await sleep(1000)}}
     }
     return '';
   };
+  var askWant=async function(ids,jors){want=null;if(!(win&&ready))return null;try{win.postMessage({dhList:1,ids:ids,jors:jors},AO)}catch(e){return null}for(var w2=0;w2<40&&!want;w2++)await sleep(300);return want};
+  var actas=[],nombres={},arbitros={},flags=[],skipped=[],dbg=null,ids=[];
   var sinActa=0;
   for(var j=1;j<=NJOR&&!aborted;j++){
     var pj;
-    if(j===cur)pj=parseJornada(dom(document.documentElement.outerHTML),cur);
-    else{say('Leyendo el calendario: jornada '+j+'…');
+    if(CJ[j])pj=CJ[j];
+    else if(j===cur)pj=parseJornada(dom(document.documentElement.outerHTML),cur);
+    else{say('Jornada '+j+': leyendo el listado… (llevo '+nOk+' actas)');
       var hj=await soft(base+j,'NFG_LstComparativaEquipos','la jornada '+j);
-      if(!hj){aborted='La RFEF dejó de responder en la jornada '+j+'. Guarda lo leído y vuelve a pulsar en 15 minutos: seguirá por donde iba.';break}
-      pj=parseJornada(dom(hj),j);await sleep(4000)}
+      if(!hj){aborted='La RFEF dejó de responder en la jornada '+j+'.';break}
+      pj=parseJornada(dom(hj),j);await sleep(PAUSA)}
+    if(pj.length&&pj.every(function(m){return m.acta||m.susp})){CJ[j]=pj;LS('dhj_rfef_jor',CJ)}
     list=list.concat(pj);
-    if(pj.some(function(m){return m.acta}))sinActa=0;else if(++sinActa>=2)break;
+    var jid=pj.filter(function(m){return m.acta}).map(function(m){return m.acta});
+    if(jid.length)sinActa=0;else if(++sinActa>=2)break;
+    ids=ids.concat(jid);
+    var wj=await askWant(jid,jid.map(function(){return j}));
+    var todo=pj.filter(function(m){return m.acta&&(!wj||wj.indexOf(m.acta)>=0)});
+    for(var i=0;i<todo.length&&!aborted;i++){
+      var m=todo[i];
+      if(CA[m.acta]){continue}
+      say('Jornada '+j+': acta '+(i+1)+' de '+todo.length+' ('+m.local+' - '+m.visit+')… llevo '+nOk+' actas');
+      try{var aurl='/pnfg/NPcd/NFG_CmpPartido?cod_primaria=1000120&CodActa='+m.acta+'&cod_acta='+m.acta;
+        var html=await soft(aurl,'Titulares','el acta de '+m.local+' - '+m.visit);
+        if(!html){aborted='La RFEF dejó de responder en la jornada '+j+'.';break}
+        var p=parseActa(dom(html),m,html);
+        if(!p.acta.l[0].length||!p.acta.l[1].length){
+          if(!dbg){var bt=clean(dom(html).body?dom(html).body.textContent:'');dbg={acta:m.acta,url:aurl,status:200,ct:'',len:html.length,titulares:(html.match(/Titulares/g)||[]).length,jugador:(html.match(/jugador=/g)||[]).length,texto:bt.slice(0,600),html:html.slice(0,3000)}}
+          skipped.push(m.acta);continue}
+        p.flags=p.flags.map(function(f){return 'J'+m.jor+' '+m.local+'-'+m.visit+': '+f});
+        CA[m.acta]=p;LS('dhj_rfef_actas',CA);nOk++;
+      }catch(e){aborted='Error en un acta de la jornada '+j+': '+e;break}
+      await sleep(PAUSA);
+    }
+    todo.forEach(function(m){var p=CA[m.acta];if(!p)return;actas.push(p.acta);Object.assign(nombres,p.nombres);Object.assign(arbitros,p.arbitros);p.flags.forEach(function(f){flags.push(f)})});
   }
+  if(aborted)aborted+=' Guarda lo leído en administración y vuelve a pulsar el favorito más tarde: seguirá por donde iba.';
   if(!list.length){say('No encuentro los partidos. Recarga la página de la jornada y vuelve a pulsar el favorito.');setTimeout(function(){box.remove()},15000);return}
-  /* porteros del grupo (para marcar la posición P en las alineaciones) */
-  var gkTxt='';
-  try{var lastJ=list.filter(function(m){return m.acta}).reduce(function(x,m){return Math.max(x,m.jor)},0)||1;
-    var hp=await soft('/pnfg/NPcd/NFG_CMP_Porteros?cod_primaria=1000120&CodJornada='+lastJ+'&codcompeticion='+CC+'&codtemporada='+TEMP+'&codgrupo='+CG,'','los porteros');
-    if(hp) gkTxt=' '+flat(dom(hp).body.textContent)+' ';}catch(e){}
   var equipos={};list.forEach(function(m){if(m.L)equipos[m.L]=m.local;if(m.V)equipos[m.V]=m.visit});
-  var ids=list.filter(function(m){return m.acta}).map(function(m){return m.acta});
-  /* la página de administración dice qué actas faltan */
-  if(win&&ready){try{win.postMessage({dhList:1,ids:ids,jors:list.filter(function(m){return m.acta}).map(function(m){return m.jor})},AO)}catch(e){} for(var w2=0;w2<40&&!want;w2++)await sleep(500)}
-  var todo=list.filter(function(m){return m.acta&&(!want||want.indexOf(m.acta)>=0)});
-  var actas=[],nombres={},arbitros={},flags=[],skipped=[],dbg=null;
-  for(var i=0;i<todo.length&&!aborted;i++){
-    var m=todo[i];say('Leyendo acta '+(i+1)+' de '+todo.length+' (J'+m.jor+' '+m.local+' - '+m.visit+')…');
-    try{var aurl='/pnfg/NPcd/NFG_CmpPartido?cod_primaria=1000120&CodActa='+m.acta+'&cod_acta='+m.acta;
-      var html=await soft(aurl,'Titulares','el acta '+(i+1));
-      if(!html){aborted='La RFEF dejó de responder en el acta '+(i+1)+' de '+todo.length+'. Guarda lo leído y vuelve a pulsar en 15 minutos: seguirá por donde iba.';break}
-      var p=parseActa(dom(html||'<html><body></body></html>'),m,html);
-      var ra={url:aurl,status:html?200:0,headers:{get:function(){return 'marco'}}};
-      if(!p.acta.l[0].length||!p.acta.l[1].length){
-        if(!dbg){var bt=clean(dom(html).body?dom(html).body.textContent:'');dbg={acta:m.acta,url:ra.url,status:ra.status,ct:ra.headers.get('content-type'),len:html.length,titulares:(html.match(/Titulares/g)||[]).length,jugador:(html.match(/jugador=/g)||[]).length,texto:bt.slice(0,600),html:html.slice(0,3000)}}
-        skipped.push(m.acta);
-        if(skipped.length===3&&!actas.length){aborted='Las actas llegan sin alineaciones (la RFEF devuelve otra página). Paro para no gastar tiempo.';break}
-        continue}
-      if(gkTxt) p.acta.l.forEach(function(side){side.forEach(function(x,k){var q=x.split(':');if(gkTxt.indexOf(' '+flat(p.nombres[q[0]])+' ')>=0){q[3]='P';side[k]=q.join(':')}})});
-      actas.push(p.acta);Object.assign(nombres,p.nombres);Object.assign(arbitros,p.arbitros);
-      p.flags.forEach(function(f){flags.push('J'+m.jor+' '+m.local+'-'+m.visit+': '+f)});
-    }catch(e){aborted='Error en el acta '+(i+1)+': '+e;break}
-    if(i<todo.length-1)await sleep(PAUSA);
-  }
+  /* porteros del grupo (para marcar la posición P en las alineaciones) */
+  if(actas.length&&!aborted){try{var lastJ=list.filter(function(m){return m.acta}).reduce(function(x,m){return Math.max(x,m.jor)},0)||1;
+    var hp=await soft('/pnfg/NPcd/NFG_CMP_Porteros?cod_primaria=1000120&CodJornada='+lastJ+'&codcompeticion='+CC+'&codtemporada='+TEMP+'&codgrupo='+CG,'','los porteros');
+    var gkTxt=hp?' '+flat(dom(hp).body.textContent)+' ':'';
+    if(gkTxt)actas.forEach(function(ac){ac.l.forEach(function(side){side.forEach(function(x,k){var q=x.split(':');if(gkTxt.indexOf(' '+flat(nombres[q[0]])+' ')>=0){q[3]='P';side[k]=q.join(':')}})})});}catch(e){}}
   /* calendario: partidos sin acta (por jugar o suspendidos) */
   var cals={};list.forEach(function(m){if(m.acta)return;var c=m.ref?refCode(m.ref):'';if(c)arbitros[c]=m.ref;(cals[m.jor]=cals[m.jor]||[]).push([m.date,m.time,m.L,m.V].concat(c?[c]:[]))});
   var pack={ffcvActas:1,dh:1,jor:0,cal:[],cals:cals,equipos:equipos,actas:actas,sanc:[],nombres:nombres,arbitros:arbitros,skipped:skipped,flags:flags,dbg:dbg,aborted:aborted,total:ids.length,at:new Date().toISOString()};
