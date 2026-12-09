@@ -14,7 +14,9 @@ No comparte nada con el proyecto de 3ª RFEF: repositorio, proyecto Firebase, we
 | `index.html` | Pantalla de acceso del staff (usuario + contraseña) que carga la herramienta. |
 | `app.html` | La herramienta: At. Levante (Datos, Convocatoria, Planificación Semanal) y Rivales (Equipos, Datos Goles, Clasificación-Rankings, Pizarra Táctica, Árbitros). |
 | `admin.html` | Página del administrador para cargar actas y jornadas (FFCV / RFEF). |
-| `ffcv.js`, `rfef.js` | Favoritos «fijos» que se ejecutan en ffcv.es y marcadores.rfef.es y envían los datos a `admin.html`. |
+| `rfef-dh.js` | Favorito «Cargar actas DH»: lee en marcadores.rfef.es el calendario y las actas del Grupo 7 y los envía a `admin.html`. |
+| `ffcv.js`, `rfef.js` | Favoritos heredados de 3ª RFEF (FFCV); no hacen falta para DH. |
+| `escudos/` | Escudos de los 16 equipos y logo de la RFEF; se asignan solos. |
 | `firebase-config.js` | Conexión al proyecto Firebase del Juvenil y dominio de los usuarios del staff. |
 | `firestore.rules` | Reglas de seguridad de Firestore (se copian a mano en la consola de Firebase). |
 | `v.json` | Número de versión: al cambiarlo, las pestañas abiertas se recargan solas. |
@@ -47,9 +49,15 @@ En uno o dos minutos la web está en https://ptrenado.github.io/informes-rival-d
 
 ## 4. Cargar datos (administrador)
 
+Las actas, resultados, árbitros y calendario salen de la RFEF (marcadores.rfef.es).
+
 1. Abre `admin.html` y entra con tu email de administrador.
-2. Arrastra a la barra de favoritos los botones de la página (FFCV / RFEF).
-3. Abre la jornada en ffcv.es o marcadores.rfef.es y pulsa el favorito: los datos se envían a la página de administración.
+2. En el bloque **«Cargar actas de División de Honor (RFEF)»**, arrastra el botón **Cargar actas DH** a la barra de favoritos (solo la primera vez).
+3. Abre marcadores.rfef.es (cualquier página) y pulsa el favorito. Lee las 30 jornadas del Grupo 7 y solo las actas que aún no estén guardadas.
+4. Vuelve a la pestaña de administración, revisa el resumen y pulsa **Guardar**.
+
+El código del favorito está en `rfef-dh.js`. El código RFEF del Levante U.D. en el grupo está en `app.html` (`LEV_COD`).
+Datos como edad, altura, trayectoria y fotos de jugadores se completarán desde BeSoccer.
 
 ## 5. Publicar cambios
 

@@ -20,6 +20,14 @@ button{padding:9px 14px;border:0;border-radius:8px;background:#25317f;color:#fff
 <p class="warn">Sustituye los documentos que tengan el mismo nombre. Úsalo con cuidado.</p>
 <input id="file" type="file" accept=".json"><button id="imp" disabled>Cargar</button></div>
 <div class="box" id="b3" style="display:none"><b>3. Descargar copia de seguridad</b> de todo lo que hay ahora en la base de datos<br><button id="exp">Descargar copia</button></div>
+<div class="box" id="b5" style="display:none"><b>4. Cargar actas de División de Honor (RFEF)</b>
+<ol style="line-height:1.5;margin:8px 0 8px 18px;padding:0">
+<li>Arrastra este botón a tu barra de favoritos (solo la primera vez): <a id="bmdh" href="#" style="display:inline-block;padding:6px 12px;background:#8E1B3C;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">Cargar actas DH</a></li>
+<li>Abre <b>marcadores.rfef.es</b> (cualquier página, por ejemplo una jornada de DH Grupo 7) y pulsa ese favorito. Lee el calendario de las 30 jornadas y las actas que aún no estén guardadas (unos 3 segundos por acta; la primera vez, unos 5 minutos).</li>
+<li>Vuelve a esta pestaña: aparecerá el resumen para revisar y el botón para guardar.</li></ol>
+<label style="font-size:14px"><input type="checkbox" id="dhAll"> Volver a leer también las actas ya guardadas (solo si la RFEF ha corregido alguna)</label>
+</div>
+<details style="margin:12px 0"><summary style="cursor:pointer;color:#5a6290">Herramientas heredadas de 3ª RFEF (FFCV), no hacen falta para DH</summary>
 <div class="box" id="b4" style="display:none"><b>4. Actualizar jornada (actas de la FFCV)</b>
 <ol style="line-height:1.5;margin:8px 0 8px 18px;padding:0">
 <li>Arrastra este botón a tu barra de favoritos (solo la primera vez): <a id="bm" href="#" style="display:inline-block;padding:6px 12px;background:#25317f;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">Cargar jornada FFCV</a></li>
@@ -31,13 +39,14 @@ button{padding:9px 14px;border:0;border-radius:8px;background:#25317f;color:#fff
 <div style="font-size:13px;margin-top:6px">Arrastra uno a favoritos, abre la FFCV (o la RFEF) y púlsalo. Si sale el mensaje de «Cargando…» o la ventanita de siempre, funciona. Si sale «BLOQUEADO», esa web no permite cargarlo y seguimos con los favoritos normales.</div></div>
 <p><b>Árbitros en RFEF (DH Juvenil y 2ª RFEF, todo de una vez):</b> arrastra también <a id="bm2" href="#" style="display:inline-block;padding:6px 12px;background:#8E1B3C;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">Cargar jornada RFEF</a> a favoritos; abre en marcadores.rfef.es el listado de la jornada de División de Honor Juvenil Grupo 7 y púlsalo; el favorito mira solo las mismas fechas en 2ª RFEF (5 grupos) y solo descarga las actas de árbitros del Grupo 6.</p>
 <details><summary>Si no llegan los datos, pégalos aquí</summary><textarea id="paste" rows="3" style="width:100%" placeholder="Pega aquí lo copiado"></textarea><button id="pasteGo">Usar lo pegado</button></details>
-<div id="rev"></div><div id="rev2"></div></div>
+<div id="rev2"></div></div></details>
+<div id="rev"></div>
 <h2>Registro</h2><div id="log"></div>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)}, L=function(t){var l=$('log');l.textContent+=t+'\n';l.scrollTop=l.scrollHeight};
 firebase.initializeApp(window.FIREBASE_CONFIG); var auth=firebase.auth(), db=firebase.firestore();
-auth.onAuthStateChanged(function(u){ $('b2').style.display=$('b3').style.display=$('b4').style.display=u?'block':'none'; $('who').textContent=u?('Sesión: '+u.email):''; });
+auth.onAuthStateChanged(function(u){ $('b2').style.display=$('b3').style.display=$('b4').style.display=$('b5').style.display=u?'block':'none'; $('who').textContent=u?('Sesión: '+u.email):''; });
 $('in').onclick=function(){auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value).then(function(){L('Sesión iniciada.')}).catch(function(e){L('No se pudo entrar: '+(e.code||e.message))})};
 var DATA=null;
 $('file').onchange=function(){var f=this.files[0]; if(!f)return; var r=new FileReader(); r.onload=function(){try{DATA=JSON.parse(r.result);var n=0;Object.keys(DATA.docs).forEach(function(c){n+=Object.keys(DATA.docs[c]).length});n+=Object.keys(DATA.imgs||{}).length;L('Archivo leído: '+n+' documentos.');$('imp').disabled=false}catch(e){L('Archivo no válido.')}}; r.readAsText(f)};
@@ -115,6 +124,8 @@ $('bm').href='javascript:void('+encodeURIComponent('('+COLLECT+')('+JSON.stringi
 $('bm2').href='javascript:void('+encodeURIComponent('('+COLLECT2+')('+JSON.stringify(ADMIN_URL)+')')+')';
 function LOAD(f){return "javascript:void(function(){var u='https://ptrenado.github.io/informes-rival-dh/"+f+"?'+Date.now();var s=document.createElement('script');s.src=u;s.onerror=function(){alert('BLOQUEADO: esta web no deja cargar el favorito fijo. Usa el favorito normal de la página de administración.')};(document.head||document.documentElement).appendChild(s)}())"}
 $('bmf1').href=LOAD('ffcv.js');$('bmf2').href=LOAD('rfef.js');
+fetch('rfef-dh.js?'+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(src){$('bmdh').href='javascript:void('+encodeURIComponent('('+src.trim()+')('+JSON.stringify(ADMIN_URL)+')')+')'}).catch(function(){L('No se pudo preparar el favorito de DH.')});
+$('bmdh').onclick=function(e){e.preventDefault();alert('No lo pulses aquí: arrástralo a la barra de favoritos.')};
 $('bm2').onclick=function(e){e.preventDefault();alert('No lo pulses aquí: arrástralo a la barra de favoritos.')};
 $('bm').onclick=function(e){e.preventDefault();alert('No lo pulses aquí: arrástralo a la barra de favoritos.')};
 window.addEventListener('message',function(ev){
@@ -123,11 +134,18 @@ window.addEventListener('message',function(ev){
   if(d.ffcvActas) review(d);
   if(d.rfefDH) reviewRfef(d);
   if(d.rfefList) rfefWant(d,ev);
+  if(d.dhList) dhWant(d,ev);
 });
 $('pasteGo').onclick=function(){try{review(JSON.parse($('paste').value))}catch(e){L('Lo pegado no es válido.')}};
 function norm(a){var o=JSON.parse(JSON.stringify(a));['s0','s1','g0','g1','t0','t1'].forEach(function(k){if(o[k])o[k]=o[k].slice().sort()});return JSON.stringify(o,Object.keys(o).sort())}
 function getDoc(c,id){return db.collection(c).doc(id).get().then(function(s){if(!s.exists)return null;var v=s.data();return v&&v.j?JSON.parse(v.j):v})}
 function putDoc(c,id,o){return db.collection(c).doc(id).set({j:JSON.stringify(o)})}
+async function dhWant(d,ev){
+  var have={}; if(!$('dhAll').checked){var sn=await db.collection('actas').get(); sn.forEach(function(x){have[x.id]=1})}
+  var ids=d.ids.filter(function(id){return !have['a'+id]});
+  L('RFEF: '+d.ids.length+' actas cerradas en la RFEF; faltan '+ids.length+'. Leyéndolas…');
+  try{ev.source.postMessage({dhWant:ids.length?ids:['ninguna']},ev.origin)}catch(e){}
+}
 var PEND=null;
 async function sancReview(d){
   var S=d.sanc||[]; if(!S.length) return null;
@@ -160,7 +178,7 @@ async function sancReview(d){
 async function review(d){
   d.actas=(d.actas||[]).filter(function(x){return x.l&&x.l[0]&&x.l[0].length&&x.l[1]&&x.l[1].length});
   L('Recibidas '+d.actas.length+' actas'+(d.aborted?' (incompleto: '+d.aborted+')':'')+'. Comparando…');
-  var eq=((await getDoc('ffcv','equipos'))||{}).map||{}, rows=[], news=[], ch=[];
+  var eq=Object.assign({},((await getDoc('ffcv','equipos'))||{}).map||{},d.equipos||{}), rows=[], news=[], ch=[];
   for(var i=0;i<d.actas.length;i++){
     var a=d.actas[i], old=await getDoc('actas','a'+a.c), st=!old?'NUEVA':(norm(old)===norm(a)?'sin cambios':'CAMBIADA');
     var f=old&&st==='CAMBIADA'?Object.keys(a).filter(function(k){return norm({x:old[k]})!==norm({x:a[k]})}):[];
@@ -170,6 +188,15 @@ async function review(d){
   var nn=((await getDoc('ffcv','nombres'))||{map:{}}), aa=((await getDoc('ffcv','arbitros'))||{map:{}});
   var addN=Object.keys(d.nombres||{}).filter(function(k){return !(k in nn.map)}), addA=Object.keys(d.arbitros||{}).filter(function(k){return !(k in aa.map)});
   var calDoc=null,calRows=[],calCh=0;
+  var dhCal=null,dhCalCh=0,eqDoc=null,eqAdd=[];
+  if(d.dh){
+    if(d.cals){dhCal=(await getDoc('ffcv','calendario'))||{map:{}};dhCal.map=dhCal.map||{};
+      Object.keys(d.cals).forEach(function(j){if(JSON.stringify(dhCal.map[j]||[])!==JSON.stringify(d.cals[j])){dhCal.map[j]=d.cals[j];dhCalCh++}});
+      rows.push('--- Calendario: '+Object.keys(d.cals).length+' jornadas con partidos por jugar, '+dhCalCh+' cambiadas')}
+    if(d.equipos){eqDoc=(await getDoc('ffcv','equipos'))||{map:{}};eqDoc.map=eqDoc.map||{};eqAdd=Object.keys(d.equipos).filter(function(k){return eqDoc.map[k]!==d.equipos[k]});
+      if(eqAdd.length)rows.push('--- Equipos: '+eqAdd.length+' códigos nuevos')}
+    if(d.flags&&d.flags.length)rows.push('--- Para revisar:\n  ⚠ '+d.flags.join('\n  ⚠ '));
+  }
   if(d.cal&&d.cal.length&&d.jor){
     calDoc=(await getDoc('ffcv','calendario'))||{map:{}}; var old=calDoc.map[String(d.jor)]||[];
     calRows=d.cal.map(function(r){var o=old.find(function(x){return x[2]===r[2]&&x[3]===r[3]});if(o&&!r[4]&&o[4]){r=r.slice(0,4).concat(o.slice(4))}return r});
@@ -177,9 +204,9 @@ async function review(d){
     rows.push('--- Calendario jornada '+d.jor+': '+d.cal.length+' partidos, '+calCh+' nuevos o cambiados ('+calRows.filter(function(r){return r[4]}).length+' con árbitro designado)');
   }
   var SR=null;try{SR=await sancReview(d)}catch(e){L('Sanciones: error al comparar ('+(e.code||e.message)+')')}
-  PEND={SR:SR,d:d,news:news,ch:ch,nn:nn,aa:aa,addN:addN,addA:addA,calDoc:calDoc,calRows:calRows,calCh:calCh};
+  PEND={dhCal:dhCal,dhCalCh:dhCalCh,eqDoc:eqDoc,eqAdd:eqAdd,SR:SR,d:d,news:news,ch:ch,nn:nn,aa:aa,addN:addN,addA:addA,calDoc:calDoc,calRows:calRows,calCh:calCh};
   $('rev').innerHTML='<pre style="white-space:pre-wrap;background:#fff;border:1px solid #cfd6f5;border-radius:8px;padding:8px;margin:8px 0">'+rows.join('\n').replace(/</g,'&lt;')+'\n\nNombres de jugador nuevos: '+addN.length+' · árbitros nuevos: '+addA.length+(d.skipped&&d.skipped.length?'\nSin jugar / sin acta: '+d.skipped.length:'')+'</pre>'+(SR?'<div style="background:#fff;border:1px solid #cfd6f5;border-radius:8px;padding:8px;margin:8px 0"><b>Sanciones del Comité (hasta J'+SR.maxJ+'): '+SR.total+' leídas (jugadores y técnicos) · '+SR.add.length+' nuevas'+(SR.diff.length?' · '+SR.diff.length+' con artículos distintos (no se tocan)':'')+'</b>'+(SR.warn.length?'<ul style="margin:6px 0 0 18px">'+SR.warn.map(function(w){return '<li>⚠ '+w.replace(/</g,'&lt;')+'</li>'}).join('')+'</ul>':'<div>Sin avisos: amarillas, dobles amarillas y sanciones cuadran.</div>')+'</div>':'')+
-    (news.length+ch.length+addN.length+addA.length+calCh+(SR?SR.add.length:0)?'<button id="apply">Guardar en la base de datos ('+news.length+' nuevas, '+ch.length+' cambiadas)</button>':'<b>No hay nada que guardar.</b>');
+    (news.length+ch.length+addN.length+addA.length+calCh+dhCalCh+eqAdd.length+(SR?SR.add.length:0)?'<button id="apply">Guardar en la base de datos ('+news.length+' nuevas, '+ch.length+' cambiadas)</button>':'<b>No hay nada que guardar.</b>');
   var b=$('apply'); if(b) b.onclick=apply; var same=d.actas.length-news.length-ch.length; L('Resultado: '+news.length+' nuevas · '+ch.length+' cambiadas · '+same+' sin cambios. '+(b?'Revisa el resumen y pulsa Guardar.':'Nada que guardar: todo coincide con lo que ya hay.'));
   $('rev').insertAdjacentHTML('afterbegin','<div style="padding:8px 10px;margin:8px 0;border-radius:8px;background:#e6f4ea;color:#14532d;font-weight:700">'+news.length+' nuevas · '+ch.length+' cambiadas · '+same+' sin cambios</div>');
 }
@@ -190,6 +217,8 @@ async function apply(){
     for(var i=0;i<all.length;i++){await putDoc('actas','a'+all[i].c,all[i])}
     if(P.addN.length){P.addN.forEach(function(k){P.nn.map[k]=P.d.nombres[k]});await putDoc('ffcv','nombres',P.nn)}
     if(P.addA.length){P.addA.forEach(function(k){P.aa.map[k]=P.d.arbitros[k]});await putDoc('ffcv','arbitros',P.aa)}
+    if(P.eqAdd&&P.eqAdd.length){P.eqAdd.forEach(function(k){P.eqDoc.map[k]=P.d.equipos[k]});await putDoc('ffcv','equipos',P.eqDoc)}
+    if(P.dhCalCh){P.dhCal.actualizado=new Date().toISOString().slice(0,10);await putDoc('ffcv','calendario',P.dhCal)}
     if(P.calCh){P.calDoc.map[String(P.d.jor)]=P.calRows;P.calDoc.actualizado=new Date().toISOString().slice(0,10);await putDoc('ffcv','calendario',P.calDoc)}
     if(P.SR&&P.SR.add.length){P.SR.add.forEach(function(k){P.SR.st.map[k]=P.SR.nm[k]});P.SR.st.upd=new Date().toISOString().slice(0,10);await putDoc('ffcv','sanciones',P.SR.st)}
     L('✔ Guardado: '+all.length+' actas, '+P.addN.length+' nombres, '+P.addA.length+' árbitros.'); PEND=null; $('rev').innerHTML='<b>Guardado ✔</b>';

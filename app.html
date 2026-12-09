@@ -1122,7 +1122,7 @@ function syncRoster(){
     const nx=Object.assign({id:newId('p'),teamId:t.id,number:dor,desc:''},x||{},{ffcod:p.cod,age:age!=null?age:((x&&x.age)||''),name:(x&&x.name&&!(x.ffcod&&!flat(x.name).split(' ').some(w=>w.length>2&&flat(nm).split(' ').indexOf(w)>=0)))?x.name:nm,short:(x&&x.short&&x.name&&!(x.ffcod&&!flat(x.name).split(' ').some(w=>w.length>2&&flat(nm).split(' ').indexOf(w)>=0)))?x.short:sh,pos:(x&&x.pos)||pos,foot:(x&&x.foot)||foot,height:(x&&x.height)||hgt,photo:(x&&x.photo)||photo});
     if(!x||JSON.stringify(x)!==JSON.stringify(nx)) commit('players',nx,{silent:true});
   });
-  /* un solo jugador por persona: mismo nombre → se queda el de la ficha FFCV más reciente y se le pasan los datos que le falten */
+  /* un solo jugador por persona: mismo nombre → se queda el de la ficha RFEF más reciente y se le pasan los datos que le falten */
   const g={}; S.players.filter(q=>q.teamId===t.id).forEach(q=>{const k=flat(q.name); if(k)(g[k]=g[k]||[]).push(q)});
   Object.values(g).forEach(l=>{ if(l.length<2) return;
     const sc=q=>q.ffcod&&inSt.has(String(q.ffcod))?4:q.ffcod?2:0; l.sort((a,b)=>sc(b)-sc(a));
@@ -1152,7 +1152,7 @@ function completarPanel(t){
 function viewCampo(){
   const t=team(); if(!t) return emptyTeamHTML();
   syncRoster();
-  if(!teamPlayers().length) return '<div class="empty"><h2>No hay jugadores todavía</h2><p>Los jugadores de '+esc(t.name)+' se cargan solos desde las actas de la FFCV en cuanto haya alguna de este equipo.</p></div>'+bajasHTML();
+  if(!teamPlayers().length) return '<div class="empty"><h2>No hay jugadores todavía</h2><p>Los jugadores de '+esc(t.name)+' se cargan solos desde las actas de la RFEF en cuanto haya alguna de este equipo.</p></div>'+bajasHTML();
   const dis=S.downloads?'':' disabled title="Esta vista no permite guardar archivos"';
   let h='<div class="sheet-tools" style="margin-top:0"><h2>Plantilla de '+esc(t.name)+' sobre el campo</h2><div class="btns"><button class="btn" data-act="reset-campo">Recolocar por posición</button><button class="btn" data-act="exp-campo-png"'+dis+'>Guardar imagen</button><button class="btn primary" data-act="exp-campo-pdf"'+dis+'>Guardar PDF</button></div></div>';
   h+=coachPanel(t);
@@ -1257,7 +1257,7 @@ function emptyTeamHTML(){
 function metaPanel(m){
   const fS=parseForm(m.formStart);
   const fxs=team()?calFor(team().name):[]; const doneJ=new Set(teamMatches().map(x=>String(parseInt(x.jornada,10)||0)));
-  const calSel=fxs.length?'<label class="fld" style="grid-column:1/-1"><span>Rellenar desde el calendario de la FFCV</span><select class="in" data-calsel="1" aria-label="Calendario"><option value="">Elige una jornada…</option>'+fxs.map(x=>'<option value="'+x.j+'"'+(String(x.j)===String(parseInt(m.jornada,10))?' selected':'')+'>'+esc(fixtureLabel(x,doneJ.has(String(x.j))))+'</option>').join('')+'</select></label>':'';
+  const calSel=fxs.length?'<label class="fld" style="grid-column:1/-1"><span>Rellenar desde el calendario de la RFEF</span><select class="in" data-calsel="1" aria-label="Calendario"><option value="">Elige una jornada…</option>'+fxs.map(x=>'<option value="'+x.j+'"'+(String(x.j)===String(parseInt(m.jornada,10))?' selected':'')+'>'+esc(fixtureLabel(x,doneJ.has(String(x.j))))+'</option>').join('')+'</select></label>':'';
   const on=oppNames(); const oppSel='<label class="fld"><span>Contrario</span><select class="in" id="f-m-opp" data-f="m:opp" data-k="m:opp"><option value=""'+(m.opp?'':' selected')+'>Elige equipo…</option>'+(m.opp&&!on.some(n=>flat(n)===flat(m.opp))?'<option value="'+esc(m.opp)+'" selected>'+esc(m.opp)+'</option>':'')+on.map(n=>'<option value="'+esc(n)+'"'+(flat(n)===flat(m.opp)?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>';
   return '<section class="panel" aria-label="Datos del partido"><h2>Datos del partido</h2><div class="metagrid">'+calSel
    +fld('Jornada','m:jornada',m.jornada,'inputmode="numeric" maxlength="3"')
@@ -1543,7 +1543,7 @@ function coverHTML(mode){
   let h='<div class="cover cv-home'+(eq?' cv-eq':'')+'">'+coverBG()+'<div class="cv-bar">'+(eq?'<button class="btn" data-act="home" style="font-weight:700">← Portada</button>':'<button class="btn" data-act="start" style="font-weight:700;margin-right:auto">← Inicio</button>')+updBtn()+(S.assets?(S.coverEdit?'<label class="btn" style="cursor:pointer">'+(ligaDoc().bg?'Cambiar':'Subir')+' escudo de fondo<input type="file" accept="image/*" hidden data-liga="bg" aria-label="Escudo de fondo"></label>'+(ligaDoc().bg?'<button class="btn" data-act="bg-del">Quitar fondo</button>':''):'')+'<button class="btn" data-act="cover-edit">'+(S.coverEdit?'Terminar edición':'Editar portada')+'</button>':'')+'</div>'
    +'<div class="cv-head">'+logoHTML('rfef','RFEF')+'<div class="cv-title"><b>'+(eq?'Equipos':'Rivales')+'</b><span>División de Honor Juvenil · Grupo 7 · Temporada 2026-2027</span></div></div>';
   if(!eq){
-    const refSub=(()=>{let sub='Datos de la FFCV';try{if(S.loaded.actas){const q=refStats();const tt=refTotals(); sub=tt.total+' árbitros · '+q.T.pj+' partidos'}}catch(e){}return sub})();
+    const refSub=(()=>{let sub='Datos de la RFEF';try{if(S.loaded.actas){const q=refStats();const tt=refTotals(); sub=tt.total+' árbitros · '+q.T.pj+' partidos'}}catch(e){}return sub})();
     const chips=a=>'<small class="chips">'+a.map(x=>'<i>'+x+'</i>').join('')+'</small>';
     const tile=(act,ic,ti,sub,col,soon)=>'<div class="big'+(soon?' soon':'')+'" '+(soon?'aria-disabled="true"':'role="button" tabindex="0" data-act="'+act+'"')+' style="--tb:'+col+'"><span class="ic">'+ic+'</span><b>'+ti+'</b>'+sub+(soon?'<em class="soon-b">Próximamente</em>':'')+'</div>';
     const rf=ligaDoc().rfef||ESC_RFEF, icEq=rf?'<span class="rf" style="background-image:url(\'/_blob/'+esc(rf)+'\')"></span>':'<span class="rf empty">RFEF</span>';
@@ -1675,7 +1675,7 @@ function applyChrome(){
   } else if(gl||S.view==='refs'||S.view==='liga'||S.view==='pizarra'||S.view==='conv'||S.view==='plan'){ { const pb=$('#posbox'); if(pb) pb.innerHTML='' }
     const g=$('#gbg'); if(gl&&g&&!g.dataset.on){g.dataset.on='1'; g.innerHTML='<div class="g"></div><div class="pl"><svg viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#1E7A4C" stroke-width="5"><rect x="40" y="40" width="920" height="560"/><line x1="500" y1="40" x2="500" y2="600"/><circle cx="500" cy="320" r="90"/><rect x="40" y="170" width="150" height="300"/><rect x="810" y="170" width="150" height="300"/></g></svg></div><div class="lg"></div>'}
     if(gl&&g){const lg=g.querySelector('.lg'), rf=ligaDoc().rfef||ESC_RFEF; if(lg&&rf) lg.setAttribute('style','background-image:url(\'/_blob/'+rf+'\')')}
-    h1.className='big'; if(gl) h1.textContent='⚽ Datos goles 26‑27'; else if(S.view==='liga') h1.textContent='🏆 Clasificación y rankings'; else if(S.view==='pizarra') h1.textContent='📐 Pizarra táctica'; else if(S.view==='conv') h1.textContent='📋 Convocatoria'; else if(S.view==='plan') h1.textContent='📅 Planificación Semanal'; else h1.innerHTML='<span class="tcr" style="background:none">'+ICARB+'</span><span>Árbitros</span>'; sb.textContent=GEN+' · 3ª RFEF Grupo 6';
+    h1.className='big'; if(gl) h1.textContent='⚽ Datos goles 26‑27'; else if(S.view==='liga') h1.textContent='🏆 Clasificación y rankings'; else if(S.view==='pizarra') h1.textContent='📐 Pizarra táctica'; else if(S.view==='conv') h1.textContent='📋 Convocatoria'; else if(S.view==='plan') h1.textContent='📅 Planificación Semanal'; else h1.innerHTML='<span class="tcr" style="background:none">'+ICARB+'</span><span>Árbitros</span>'; sb.textContent=GEN+' · DH Juvenil Grupo 7';
   } else { { const pb=$('#posbox'); if(pb) pb.innerHTML='' } h1.className=''; h1.textContent=GEN; sb.textContent='Alineaciones del rival y fichas de jugador, listas para guardar en imagen o PDF.' }
 }
 function render(){
@@ -2093,13 +2093,13 @@ function genFinalFor(m){
 }
 
 
-/* ---------- cargar alineación desde las actas de la FFCV ---------- */
+/* ---------- cargar alineación desde las actas de la RFEF ---------- */
 const POSLONG={MP:'Mediapunta',P:'Portero',DFC:'Central',LD:'Lateral derecho',LI:'Lateral izquierdo',MC:'Medio centro',MD:'Medio derecho',MI:'Medio izquierdo',DC:'Delantero',ED:'Extremo derecho',EI:'Extremo izquierdo'};
 function ffcvLoadPanel(t){
   if(!S.loaded.actas||!S.loaded.ffcv) return ''; const cod=ffCodOf(t); if(!cod) return '';
   const g=(S.actas||[]).filter(a=>a.L===cod||a.V===cod).sort((x,y)=>y.j-x.j); if(!g.length) return '';
   const have=new Set(teamMatches().map(m=>String(parseInt(m.jornada,10)||0)));
-  return '<section class="panel"><h2>Cargar desde la base de datos FFCV</h2><p class="hint" style="margin:0 0 10px">Crea el partido con once inicial, posiciones, cambios, goles y tarjetas de las actas ya descargadas. Después puedes arrastrar a cualquier jugador para corregir su posición o el sistema.</p><div class="mlist">'
+  return '<section class="panel"><h2>Cargar desde la base de datos RFEF</h2><p class="hint" style="margin:0 0 10px">Crea el partido con once inicial, posiciones, cambios, goles y tarjetas de las actas ya descargadas. Después puedes arrastrar a cualquier jugador para corregir su posición o el sistema.</p><div class="mlist">'
    +g.map((a,k)=>{const home=a.L===cod, opp=home?a.V:a.L; return '<button class="mchip" data-act="load-acta" data-c="'+a.c+'" title="'+esc(FFNAME(opp))+'">'+(have.has(String(a.j))?'✓ ':'')+'J'+a.j+' · '+(home?'vs ':'@ ')+esc(FFNAME(opp).replace(/^(C\.D\.|U\.D\.|C\.F\.|S\.C\.|At\.|Athletic Club)\s*/,'').slice(0,14))+' · '+(home?a.gl+'-'+a.gv:a.gv+'-'+a.gl)+(k===0?' (último)':'')+'</button>'}).join('')+'</div></section>';
 }
 function loadActa(c){
@@ -2130,7 +2130,7 @@ function loadActa(c){
   const m={id:newId('m'),teamId:S.teamId,jornada:String(a.j),date:a.d,opp:FFNAME(opp),cond:i===0?'L':'V',gf:String(i===0?a.gl:a.gv),gc:String(i===0?a.gv:a.gl),
     formStart:form,formEnd:form,start:norm(placed),end:norm(placed),subs:subs,events:events,obs:'',createdAt:Date.now()};
   S.matchId=m.id; lsSet('fr.match',m.id); commit('matches',m,{silent:true}); genFinalFor(m);
-  toast('J'+a.j+' cargada de la FFCV: once, '+subs.length+' cambios y '+events.length+' incidencias.'+(created?' Jugadores nuevos: '+created+'.':'')+' Corrige posiciones arrastrando.');
+  toast('J'+a.j+' cargada de la RFEF: once, '+subs.length+' cambios y '+events.length+' incidencias.'+(created?' Jugadores nuevos: '+created+'.':'')+' Corrige posiciones arrastrando.');
 }
 
 /* ---------- acciones ---------- */
@@ -2451,7 +2451,7 @@ function migrateNames(){ /* una vez: nombres largos de la FFCV → nombre + 1.º
   (S.players||[]).slice().forEach(q=>{ if(!q.ffcod||!nm[q.ffcod]) return; if(flat(q.name)===flat(niceName(nm[q.ffcod]))){const c=compactName(nm[q.ffcod]); if(c&&c!==q.name) commit('players',Object.assign({},q,{name:c}),{silent:true})} });
   const g={}; (S.players||[]).forEach(q=>{const k=q.teamId+'|'+flat(q.name); if(flat(q.name))(g[k]=g[k]||[]).push(q)});
   Object.values(g).forEach(l=>{ if(l.length<2) return;
-    const fc=[...new Set(l.filter(q=>q.ffcod).map(q=>String(q.ffcod)))]; if(fc.length>1&&new Set(fc.map(c=>flat(niceName(nm[c]||c)))).size>1) return; /* dos fichas FFCV de personas distintas: no se tocan */
+    const fc=[...new Set(l.filter(q=>q.ffcod).map(q=>String(q.ffcod)))]; if(fc.length>1&&new Set(fc.map(c=>flat(niceName(nm[c]||c)))).size>1) return; /* dos fichas RFEF de personas distintas: no se tocan */
     const sc=q=>(q.ffcod?2:0)+(q.photo?1:0); l.sort((a,b)=>sc(b)-sc(a));
     const keep=Object.assign({},l[0]);
     l.slice(1).forEach(o=>{['photo','pos','foot','height','age','cx','cy','desc','noCampo','baja'].forEach(k=>{if((keep[k]===undefined||keep[k]===''||keep[k]===null)&&o[k]!==undefined&&o[k]!==''&&o[k]!==null) keep[k]=o[k]}); mergePlayerRefs(o.id,keep.id); removeDoc('players',o.id)});
@@ -2818,7 +2818,7 @@ function bsPlayerPanel(st,cod,p,b,n){
     if(rows.length) h+='<div class="pf-rows">'+rows.map(r=>'<span><small>'+esc(r[0])+'</small><b>'+esc(r[1])+'</b></span>').join('')+'</div>';
     if(b.cl) h+='<h3 class="st-h3">Trayectoria (partidos por club)</h3><div class="pf-cl">'+b.cl.split(',').map(x=>{const i=x.lastIndexOf(':');return '<span>'+esc(x.slice(0,i))+' <b>'+esc(x.slice(i+1))+'</b></span>'}).join('')+'</div>';
   }
-  h+='<p class="st-note">Minutos, partidos, goles y tarjetas: actas de la FFCV (edad: FFCV). Foto, altura, pie, valor, rating, asistencias, equipo anterior y trayectoria: BeSoccer'+(b?'':' (no encontrado todavía para este jugador)')+'.</p></div>';
+  h+='<p class="st-note">Minutos, partidos, goles y tarjetas: actas de la RFEF (edad: RFEF). Foto, altura, pie, valor, rating, asistencias, equipo anterior y trayectoria: BeSoccer'+(b?'':' (no encontrado todavía para este jugador)')+'.</p></div>';
   return h;
 }
 const SORT_TXT={name:1,dorsal:1,pos:1};
@@ -2938,7 +2938,7 @@ function marcadorHTML(st,cod,col,split){
   const flagRows=l=>l.map(x=>'<tr><td>J'+x.g.j+'</td><td class="pn">'+mkCF(x.g)+rv(x.g)+'</td><td>'+x.ev.map(e=>'<span class="mk-s '+(e.own?'f':'c')+'">'+e.m+'\'</span>').join(' ')+'</td><td>'+fin(x.g)+'</td></tr>');
   const H2=sub=>'<div class="panel"><h2 class="hb" style="--c:#7B4FD6"><span class="em">'+IC('⏱️')+'</span>Evolución del marcador'+sub+'</h2>';
   const intro=''
-   +'<p class="st-note">Cómo ha ido cada partido gol a gol (minutos de las actas de la FFCV; los goles en propia puerta cuentan para el rival). «Se adelanta» = pasa de empate a ir por delante. <span class=\"mk-cf h\">C</span> casa · <span class=\"mk-cf a\">F</span> fuera; los marcadores van siempre local-visitante. Resultado final = cómo terminó ese partido.</p><p class="st-note mk-lg">Casillas en <span class="mk-g">verde</span> = entre los 3 mejores del grupo en ese dato · en <span class="mk-r">rojo</span> = entre los 3 peores (solo se remarca si destaca de verdad; pasa el ratón para ver el puesto y la media del grupo).</p>';
+   +'<p class="st-note">Cómo ha ido cada partido gol a gol (minutos de las actas de la RFEF; los goles en propia puerta cuentan para el rival). «Se adelanta» = pasa de empate a ir por delante. <span class=\"mk-cf h\">C</span> casa · <span class=\"mk-cf a\">F</span> fuera; los marcadores van siempre local-visitante. Resultado final = cómo terminó ese partido.</p><p class="st-note mk-lg">Casillas en <span class="mk-g">verde</span> = entre los 3 mejores del grupo en ese dato · en <span class="mk-r">rojo</span> = entre los 3 peores (solo se remarca si destaca de verdad; pasa el ratón para ver el puesto y la media del grupo).</p>';
   const kp=''
    +'<div class="kc mk-kc">'
    +tile(nA+' <small style="font-size:12px">en '+aheadM.length+' part.</small>','Veces que se adelanta','#1E7A4C','ah')
@@ -3052,7 +3052,7 @@ function juegoHTML(cod,rep){
 }
 function viewJuego(){
   const t=team(); if(!t) return '<div class="empty">Elige un equipo.</div>';
-  const cod=ffCodOf(t); if(!cod) return '<div class="empty">Este equipo no tiene todavía datos de la FFCV.</div>';
+  const cod=ffCodOf(t); if(!cod) return '<div class="empty">Este equipo no tiene todavía datos de la RFEF.</div>';
   return '<p class="st-note">Notas propias del rival por contexto de juego. Se guardan al salir de cada casilla y, si hay algo escrito, salen en el informe como una hoja justo después de la plantilla.</p>'+juegoHTML(cod,false);
 }
 function viewStats(){
@@ -3060,7 +3060,7 @@ function viewStats(){
   try{syncRoster()}catch(e){}
   if(!S.loaded.actas||!S.loaded.ffcv) return '<div class="empty">Cargando estadísticas…</div>';
   const cod=ffCodOf(t);
-  if(!cod) return '<div class="empty">Este equipo no tiene todavía datos de la FFCV.</div>';
+  if(!cod) return '<div class="empty">Este equipo no tiene todavía datos de la RFEF.</div>';
   const st=statsFor(cod);
   if(!st.games.length) return '<div class="empty">Aún no hay actas cargadas de este equipo. Pídeme que las actualice.</div>';
   const col=statsTeamColor(t), n=st.games.length;
@@ -3069,7 +3069,7 @@ function viewStats(){
   let h='<div class="panel st-head"><div class="st-kpis kc">'
    +'<div style="--c:#2540D9"><b>'+n+'</b><small>Partidos</small></div><div style="--c:#1E7A4C"><b>'+w+'-'+e+'-'+l+'</b><small>G-E-P</small></div><div style="--c:#D9541E"><b>'+gf+'-'+gc+'</b><small>Goles (dif. '+(gf-gc>0?'+':'')+(gf-gc)+')</small></div><div style="--c:#7B4FD6"><b>'+esc(st.esq||'–')+'</b><small>Sistema habitual</small></div>'
    +'<div class="st-form" style="--c:#C9A227"><small>Últimos 5</small><div class="fm5">'+st.games.slice(-5).map(g=>'<span class="rs '+g.res+'" title="J'+g.j+'">'+g.res+'</span>').join('')+'</div></div></div>'
-   +'<p class="st-note mk-lg">Casillas en <span class="mk-g">verde</span> = entre los 3 mejores de la columna · en <span class="mk-r">rojo</span> = entre los 3 peores.</p><p class="st-note">Datos de las actas de la FFCV · jornadas 1 a '+st.games[n-1].j+' · minutos con duración '+STAT_END+'\' (estimados a partir de los cambios y rojas del acta).</p>'+bsTeamHTML(cod)+'</div>';
+   +'<p class="st-note mk-lg">Casillas en <span class="mk-g">verde</span> = entre los 3 mejores de la columna · en <span class="mk-r">rojo</span> = entre los 3 peores.</p><p class="st-note">Datos de las actas de la RFEF · jornadas 1 a '+st.games[n-1].j+' · minutos con duración '+STAT_END+'\' (estimados a partir de los cambios y rojas del acta).</p>'+bsTeamHTML(cod)+'</div>';
   try{h+=checksHTML(t,st,cod)}catch(e){}
   h+=summaryHTML(st,cod,col);
   try{h+=marcadorHTML(st,cod,col)}catch(e){console.error(e)}
@@ -3149,12 +3149,12 @@ function checksFor(t,st,cod){
   /* nombre de la plantilla distinto del de la FFCV */
   const names=new Set(); st.players.forEach(p=>names.add(String(p.cod)));
   mine.forEach(q=>{ if(!q.ffcod) return; const nm=flat(niceName(FFPLAYER(q.ffcod))).split(' '); const hit=flat(q.name).split(' ').some(w=>w.length>2&&nm.indexOf(w)>=0);
-    if(!hit&&String(FFPLAYER(q.ffcod)).indexOf('Jugador ')!==0) add('err','«'+q.name+'» tiene la ficha FFCV de '+niceName(FFPLAYER(q.ffcod))+': revisa que sea la misma persona.') });
-  /* sin ficha FFCV */
-  const sf=mine.filter(q=>!q.ffcod&&!q.noCampo); if(sf.length) add('info',sf.length+' jugador'+(sf.length===1?'':'es')+' de la plantilla sin ficha FFCV (puestos a mano): '+sf.map(q=>q.name).join(', ')+'.');
-  /* fichas FFCV unificadas en estadísticas */
+    if(!hit&&String(FFPLAYER(q.ffcod)).indexOf('Jugador ')!==0) add('err','«'+q.name+'» tiene la ficha RFEF de '+niceName(FFPLAYER(q.ffcod))+': revisa que sea la misma persona.') });
+  /* sin ficha RFEF */
+  const sf=mine.filter(q=>!q.ffcod&&!q.noCampo); if(sf.length) add('info',sf.length+' jugador'+(sf.length===1?'':'es')+' de la plantilla sin ficha RFEF (puestos a mano): '+sf.map(q=>q.name).join(', ')+'.');
+  /* fichas RFEF unificadas en estadísticas */
   const nk={}; (S.actas||[]).filter(a=>a.L===cod||a.V===cod).forEach(a=>{const i=a.L===cod?0:1; a.l[i].forEach(s=>{const c=s.split(':')[0]; const k=flat(niceName(FFPLAYER(c))); (nk[k]=nk[k]||new Set()).add(c)})});
-  Object.keys(nk).forEach(k=>{if(nk[k].size>1) add('info','«'+niceName(FFPLAYER([...nk[k]][0]))+'» aparece con '+nk[k].size+' fichas FFCV ('+[...nk[k]].join(', ')+'): sus estadísticas se han sumado.')});
+  Object.keys(nk).forEach(k=>{if(nk[k].size>1) add('info','«'+niceName(FFPLAYER([...nk[k]][0]))+'» aparece con '+nk[k].size+' fichas RFEF ('+[...nk[k]].join(', ')+'): sus estadísticas se han sumado.')});
   /* datos que faltan */
   const act=mine.filter(q=>!q.noCampo);
   const mf=(k,lab)=>{const l=act.filter(q=>!q[k]); if(l.length) add('info','Falta '+lab+' en '+l.length+' jugador'+(l.length===1?'':'es')+': '+l.slice(0,8).map(q=>shortOf(q)).join(', ')+(l.length>8?'…':'')+'.')};
@@ -3190,7 +3190,7 @@ function compareHTML(st,cod,col){
   const pm=(x,n)=>n?(Math.round(10*x/n)/10).toFixed(1):'–';
   const row=(lab,a,b,hi)=>{const better=hi===0?'':(hi>0?(a>b?'a':a<b?'b':''):(a<b?'a':a>b?'b':'')); return '<tr><td class="pn">'+lab+'</td><td'+(better==='a'?' class="cmp-w"':'')+'>'+a+'</td><td'+(better==='b'?' class="cmp-w"':'')+'>'+b+'</td></tr>'};
   const lab=["1-15'","16-30'","31-45'","46-60'","61-75'","76-90'"];
-  return '<div class="panel"><h2 class="hb" style="--c:#2540D9"><span class="em">'+IC('⚖️')+'</span>Comparación con '+esc(FFNAME(LEV_COD))+'</h2><p class="st-note">Solo con datos de actas de la FFCV. En verde, el mejor valor de cada fila.</p><div class="st-scroll"><table class="st ctr cmp"><thead><tr><th></th><th>'+esc(FFNAME(cod))+'</th><th>'+esc(FFNAME(LEV_COD))+'</th></tr></thead><tbody>'
+  return '<div class="panel"><h2 class="hb" style="--c:#2540D9"><span class="em">'+IC('⚖️')+'</span>Comparación con '+esc(FFNAME(LEV_COD))+'</h2><p class="st-note">Solo con datos de actas de la RFEF. En verde, el mejor valor de cada fila.</p><div class="st-scroll"><table class="st ctr cmp"><thead><tr><th></th><th>'+esc(FFNAME(cod))+'</th><th>'+esc(FFNAME(LEV_COD))+'</th></tr></thead><tbody>'
    +row('Partidos',A.n,M.n,0)+row('G-E-P',A.w+'-'+A.e+'-'+A.l,M.w+'-'+M.e+'-'+M.l,0)+row('Puntos por partido',pm(A.pts,A.n),pm(M.pts,M.n),+((A.pts/A.n)-(M.pts/M.n))===0?0:1).replace(/<td( class="cmp-w")?>/g,m=>m)
    +row('Goles a favor / partido',pm(A.gf,A.n),pm(M.gf,M.n),1)+row('Goles en contra / partido',pm(A.gc,A.n),pm(M.gc,M.n),-1)
    +row('Porterías a cero',A.cs+' ('+Math.round(100*A.cs/A.n)+'%)',M.cs+' ('+Math.round(100*M.cs/M.n)+'%)',0)
@@ -3239,7 +3239,7 @@ function viewInforme(){
   let h='<section class="panel"><h2>Informe de '+esc(t.name)+'</h2><p class="st-note">Genera un PDF con todo lo que tenemos del rival. Marca las secciones que quieres incluir.</p><div class="mlist">';
   RPS.forEach(s=>{h+='<label class="mchip" style="cursor:pointer;display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-act="rp-toggle" data-k="'+s[0]+'"'+(rpOn(s[0])?' checked':'')+' aria-label="'+esc(s[1])+'">'+esc(s[1])+'</label>'});
   h+='</div><div class="pbtns"><button class="btn primary" data-act="rp-pdf"'+dis+'>Guardar como PDF</button></div>'
-   +(cod?'':'<p class="st-note">Este equipo no tiene datos de la FFCV: el informe solo tendrá las alineaciones y la plantilla.</p>')
+   +(cod?'':'<p class="st-note">Este equipo no tiene datos de la RFEF: el informe solo tendrá las alineaciones y la plantilla.</p>')
    +'<p class="hint">Páginas apaisadas A4 (la plantilla en el campo, vertical). Abajo ves el informe tal como saldrá; se actualiza solo al cambiar secciones, portada o notas.</p></section>'
    +'<section class="panel"><h2>Vista previa del informe</h2><div id="rp-prev">'+rpPrevHTML(t)+'</div></section>';
   rpPreviewKick();
@@ -3634,7 +3634,7 @@ async function rpRenderPages(t,prog,opts){
 }
 
 /* ---------- árbitros ---------- */
-const LEV_COD=10393;
+const LEV_COD=205667; /* código RFEF del Levante U.D. en DH Juvenil Grupo 7 (26-27) */
 function refStats(){
   const A=(S.actas||[]).filter(a=>a&&a.c&&a.l&&a.l.length===2);
   const byRef={}; const T={pj:0,y:0,y2:0,r:0,pen:0,g:0,w1:0,x:0,w2:0};
@@ -3694,7 +3694,7 @@ function lpSection(cod,ent){
   const tot=rows.reduce((a,x)=>({pj:a.pj+1,y:a.y+x[7],r:a.r+x[10]}),{pj:0,y:0,r:0});
   const tb=Object.keys(grp).sort((a,b)=>grp[b].pj-grp[a].pj).map(k=>'<tr><td class="pn">'+lab(k)+'</td><td><b>'+grp[k].pj+'</b></td><td>'+grp[k].y+'</td><td>'+(grp[k].r||'')+'</td><td><b>'+pm(grp[k].y+grp[k].r,grp[k].pj)+'</b></td></tr>').join('');
   const fm=d=>String(d).split('-').reverse().join('/');
-  return '<h3 class="st-h3">Otras categorías · temporadas 25-26 y 26-27</h3><p class="st-note">Datos de lapreferente.com (no oficiales) y de actas de la RFEF: 2ª RFEF, 3ª RFEF, División de Honor Juvenil Gr. 7 y Lliga Comunitat Senior (Norte y Sud). En la 3ª RFEF Gr. 6 de 26-27 mandan las actas de la FFCV (arriba). Amarillas y rojas tal como las recoge esa web.</p>'
+  return '<h3 class="st-h3">Otras categorías · temporadas 25-26 y 26-27</h3><p class="st-note">Datos de lapreferente.com (no oficiales) y de actas de la RFEF: 2ª RFEF, 3ª RFEF, División de Honor Juvenil Gr. 7 y Lliga Comunitat Senior (Norte y Sud). En la 3ª RFEF Gr. 6 de 26-27 mandan las actas de la RFEF (arriba). Amarillas y rojas tal como las recoge esa web.</p>'
    +'<div class="st-scroll"><table class="st"><thead><tr><th>Competición</th><th>PJ</th><th>Amarillas</th><th>Rojas</th><th>Tarj./p.</th></tr></thead><tbody>'+tb+'<tr class="lev"><td class="pn"><b>Total</b></td><td><b>'+tot.pj+'</b></td><td><b>'+tot.y+'</b></td><td><b>'+tot.r+'</b></td><td><b>'+pm(tot.y+tot.r,tot.pj)+'</b></td></tr></tbody></table></div>'
    +'<div class="st-scroll" style="margin-top:12px"><table class="st"><thead><tr><th>Fecha</th><th>Competición</th><th>J</th><th>Local</th><th>Res.</th><th>Visitante</th><th>Am. L/V</th><th>Rojas L/V</th></tr></thead><tbody>'
    +rows.map(x=>{const lev=/Levante/.test(x[3]+' '+x[5]); return '<tr'+(lev?' class="lev"':'')+'><td>'+fm(x[0])+'</td><td class="pn">'+lab(String(x[1]).replace(/ Senior.*$/,'').replace(/^Play-Offs de ascenso a 2ª RFEF.*/,'Play-off ascenso 2ª RFEF'))+'</td><td>'+(x[2]||'')+'</td><td class="pn">'+esc(x[3])+'</td><td><b>'+(x[4]==null||x[6]==null?'–':x[4]+'-'+x[6])+'</b></td><td class="pn">'+esc(x[5])+'</td><td>'+x[8]+' / '+x[9]+'</td><td>'+(x[10]?x[11]+' / '+x[12]:'')+'</td></tr>'}).join('')
@@ -3727,8 +3727,8 @@ function refFicha(r,ent,INF){
   const trAll=tramos(tyAll,'Tarjetas con minuto registrado en '+nCov+' de '+nAll+' partidos (3ª RFEF 26-27 completos; el resto, según las actas disponibles).'); if(!INF) h+=trAll;
   /* resumen por categoría */
   const ln=(n,g,b)=>'<tr'+(b?' class="lev"':'')+'><td class="pn">'+(b?'<b>'+esc(n)+'</b>':esc(n))+'</td><td>'+(b?'<b>'+g.pj+'</b>':g.pj)+'</td><td>'+g.y+'</td><td>'+(g.y2||'')+'</td><td>'+(g.r||'')+'</td><td><b>'+pm2(g.t,g.pj)+'</b></td></tr>';
-  const L=[]; if(r) L.push(['3ª RFEF Gr. 6 · 26-27',{pj:r.pj,y:r.y,y2:r.y2,r:r.r,t:tot3}]); blocks.forEach(b=>{const o=catStats(b.rows); L.push([b.name+' · '+b.sea,{pj:o.pj,y:o.y,y2:0,r:o.r,t:o.y+o.r}])});
-  const sumH='<h3 class="st-h3" style="margin-top:14px">Resumen por categoría</h3><div class="st-scroll"><table class="st"><thead><tr><th>Categoría</th><th>PJ</th><th>Amarillas</th><th>2.ª am.</th><th>Rojas</th><th>Tarj./p.</th></tr></thead><tbody>'+L.map(x=>ln(x[0],x[1],false)).join('')+ln('Total',{pj:A.pj,y:A.y,y2:A.y2||0,r:A.r,t:tot3+(A.xt||0)||A.y+A.r},true)+'</tbody></table></div><p class="st-note">3ª RFEF Gr. 6 26-27: actas oficiales de la FFCV (tarjetas con cuerpo técnico). Resto: lapreferente.com y actas RFEF (no oficial; amarillas y rojas tal como las recoge esa web).</p>';
+  const L=[]; if(r) L.push(['DH Juvenil Gr. 7 · 26-27',{pj:r.pj,y:r.y,y2:r.y2,r:r.r,t:tot3}]); blocks.forEach(b=>{const o=catStats(b.rows); L.push([b.name+' · '+b.sea,{pj:o.pj,y:o.y,y2:0,r:o.r,t:o.y+o.r}])});
+  const sumH='<h3 class="st-h3" style="margin-top:14px">Resumen por categoría</h3><div class="st-scroll"><table class="st"><thead><tr><th>Categoría</th><th>PJ</th><th>Amarillas</th><th>2.ª am.</th><th>Rojas</th><th>Tarj./p.</th></tr></thead><tbody>'+L.map(x=>ln(x[0],x[1],false)).join('')+ln('Total',{pj:A.pj,y:A.y,y2:A.y2||0,r:A.r,t:tot3+(A.xt||0)||A.y+A.r},true)+'</tbody></table></div><p class="st-note">DH Juvenil Gr. 7 26-27: actas oficiales de la RFEF (tarjetas con cuerpo técnico). Resto: lapreferente.com y actas RFEF (no oficial; amarillas y rojas tal como las recoge esa web).</p>';
   h+=INF?(trAll?'<div class="rf-2c"><div>'+sumH+'</div><div>'+trAll+'</div></div>':sumH):sumH;
   /* detalle por categoría (desplegables) */
   h+='<h3 class="st-h3" style="margin-top:14px">Detalle por categoría</h3>';
@@ -3740,7 +3740,7 @@ function refFicha(r,ent,INF){
      +r.rows.map(x=>{const a=x.a, lev=a.L===LEV_COD||a.V===LEV_COD; return '<tr'+(lev?' class="lev"':'')+'><td>J'+a.j+'</td><td>'+esc(fm(a.d))+'</td><td class="pn">'+esc(FFNAME(a.L))+'</td><td><b>'+a.gl+'-'+a.gv+'</b></td><td class="pn">'+esc(FFNAME(a.V))+'</td><td>'+x.y[0]+' / '+x.y[1]+'</td><td>'+x.y2[0]+' / '+x.y2[1]+'</td><td>'+x.r[0]+' / '+x.r[1]+'</td><td>'+x.pen[0]+' / '+x.pen[1]+'</td></tr>'}).join('')+'</tbody></table></div><p class="st-note">Fila resaltada = partido del Levante U.D..</p>'
      +'<h4 class="st-h3" style="margin-top:12px">Equipos que ha arbitrado</h4><div class="st-scroll"><table class="st"><thead><tr><th>Equipo</th><th>PJ</th><th>Amarillas</th><th>2.ª am.</th><th>Rojas</th><th>Penaltis a favor</th></tr></thead><tbody>'
      +Object.entries(r.teams).sort((a,b)=>b[1].pj-a[1].pj||b[1].y-a[1].y).map(([c,t])=>'<tr><td class="pn">'+tcrest(+c)+esc(FFNAME(+c))+'</td><td>'+t.pj+'</td><td>'+t.y+'</td><td>'+(t.y2||'')+'</td><td>'+(t.r||'')+'</td><td>'+(t.pen||'')+'</td></tr>').join('')+'</tbody></table></div>';
-    h+=det('3ª RFEF Gr. 6 · 26-27 · '+r.pj+' partidos (actas FFCV)',true,INF?two2(INF===true?body.replace(/<h4 class="st-h3"[^>]*>Equipos que ha arbitrado<\/h4><div class="st-scroll"><table[\s\S]*?<\/table><\/div>/g,''):body):body);
+    h+=det('DH Juvenil Gr. 7 · 26-27 · '+r.pj+' partidos (actas RFEF)',true,INF?two2(INF===true?body.replace(/<h4 class="st-h3"[^>]*>Equipos que ha arbitrado<\/h4><div class="st-scroll"><table[\s\S]*?<\/table><\/div>/g,''):body):body);
   }
   blocks.forEach(b=>{ const o=catStats(b.rows), m2=minTy(b.rows);
     let body=kpis(o,'')+tramos(m2.ty,m2.cov?'Con minuto en '+m2.cov+' de '+o.pj+' partidos.':'Sin minutos de tarjeta para esta categoría todavía.')+rowsT(b.rows)+teamsT(b.rows);
@@ -3767,7 +3767,7 @@ function levLine(cod,ent){
 }
 function viewRefs(){
   if(!S.loaded.actas||!S.loaded.ffcv) return '<div class="empty">Cargando árbitros…</div>';
-  if(S.refSel&&String(S.refSel).indexOf('lp:')===0){ const ent=Object.values(lpAll()).find(x=>'lp:'+x.id===S.refSel); if(ent){ const nm=niceName(ent.n); return '<div class="rfv"><button class="btn rf-back" data-act="ref-sel" data-cod="'+esc(S.refSel)+'">← Cerrar y ver todos los árbitros</button><div class="panel"><div class="rf-hd"><div class="rf-hd-l">'+refAv(nm,FOTOS()['rlp'+ent.id]?'/_blob/'+FOTOS()['rlp'+ent.id]:'')+'<div class="rf-hd-t"><h2 class="hb" style="--c:#2540D9"><span class="em">'+IC('whistle')+'</span>'+esc(nm)+'</h2>'+lpUp(ent.id)+'<div class="pbtns" style="margin:0"><button class="btn primary" data-act="ref-pdf" data-cod="'+esc(S.refSel)+'">Sacar informe · Guardar como PDF</button></div></div></div>'+refNote('ref:lp'+ent.id)+'</div><p class="st-note">Sin partidos en el Grupo 6 de 3ª RFEF esta temporada según las actas de la FFCV.</p>'+refFicha(null,ent)+'</div></div>'; } }
+  if(S.refSel&&String(S.refSel).indexOf('lp:')===0){ const ent=Object.values(lpAll()).find(x=>'lp:'+x.id===S.refSel); if(ent){ const nm=niceName(ent.n); return '<div class="rfv"><button class="btn rf-back" data-act="ref-sel" data-cod="'+esc(S.refSel)+'">← Cerrar y ver todos los árbitros</button><div class="panel"><div class="rf-hd"><div class="rf-hd-l">'+refAv(nm,FOTOS()['rlp'+ent.id]?'/_blob/'+FOTOS()['rlp'+ent.id]:'')+'<div class="rf-hd-t"><h2 class="hb" style="--c:#2540D9"><span class="em">'+IC('whistle')+'</span>'+esc(nm)+'</h2>'+lpUp(ent.id)+'<div class="pbtns" style="margin:0"><button class="btn primary" data-act="ref-pdf" data-cod="'+esc(S.refSel)+'">Sacar informe · Guardar como PDF</button></div></div></div>'+refNote('ref:lp'+ent.id)+'</div><p class="st-note">Sin partidos en el Grupo 7 de DH Juvenil esta temporada según las actas de la RFEF.</p>'+refFicha(null,ent)+'</div></div>'; } }
   const RS=refStats(), T=RS.T; const list=Object.values(RS.byRef).filter(r=>r.pj>0).sort((a,b)=>FFREF(a.cod).localeCompare(FFREF(b.cod),'es'));
   const pm=(x,n)=>n?(Math.round(10*x/n)/10).toFixed(1):'–';
   const nameOf=c=>niceName(FFREF(c));
@@ -3783,7 +3783,7 @@ function viewRefs(){
    +'<div style="--c:#C9A227"><b>'+pm(T.y+T.y2+T.r,T.pj)+'</b><small>Tarjetas / partido</small></div><div style="--c:#B8860B"><b>'+pm(T.y,T.pj)+'</b><small>Amarillas / partido</small></div>'
    +'<div style="--c:#C0392B"><b>'+(T.y2+T.r)+'</b><small>Expulsiones</small></div><div style="--c:#7B4FD6"><b>'+T.pen+'</b><small>Penaltis (goles)</small></div>'
    +'<div style="--c:#1E7A4C"><b>'+T.w1+'-'+T.x+'-'+T.w2+'</b><small>Local-Empate-Visitante</small></div></div>'
-   +'<p class="st-note" style="margin-top:12px">Árbitros: '+list.length+' han pitado en el Grupo 6 esta temporada + '+(Object.values(lpAll()).filter(x=>!list.some(r=>flat(FFREF(r.cod))===flat(x.n))).length)+' de otras categorías. Datos de las actas cerradas de la FFCV. «Tarjetas» incluyen las del cuerpo técnico. «Penaltis» = goles de penalti anotados (el acta no recoge los fallados). Pulsa un árbitro para ver su detalle.</p></div>';
+   +'<p class="st-note" style="margin-top:12px">Árbitros: '+list.length+' han pitado en el Grupo 7 esta temporada + '+(Object.values(lpAll()).filter(x=>!list.some(r=>flat(FFREF(r.cod))===flat(x.n))).length)+' de otras categorías. Datos de las actas cerradas de la RFEF. «Tarjetas» incluyen las del cuerpo técnico. «Penaltis» = goles de penalti anotados (el acta no recoge los fallados). Pulsa un árbitro para ver su detalle.</p></div>';
   h+='<div class="panel"><h2 class="hb" style="--c:#2540D9"><span class="em">'+IC('star')+'</span>Quién es quién</h2><div class="kp3">'
    +(tarj?'<div style="--c:#C9A227">'+avq(tarj.cod)+'<div><small>Más tarjetero</small><b>'+esc(nameOf(tarj.cod))+'</b><em>'+pm(tpp(tarj)*tarj.pj,tarj.pj)+' tarjetas por partido</em></div></div>':'')
    +(pen&&pen.pen?'<div style="--c:#7B4FD6">'+avq(pen.cod)+'<div><small>Más penaltis</small><b>'+esc(nameOf(pen.cod))+'</b><em>'+pen.pen+' penaltis en '+pen.pj+' partidos</em></div></div>':'')
@@ -3803,13 +3803,13 @@ function viewRefs(){
       return '<div class="rf-n"><div style="--k:#2540D9"><b>'+A.pj+'</b><small>Partidos</small></div><div style="--k:#C9A227"><b>'+A.y+'</b><small>Amarillas</small></div><div style="--k:#E0742B"><b>'+A.y2+'</b><small>2.ª am.</small></div><div style="--k:#C0392B"><b>'+A.r+'</b><small>Rojas</small></div></div>'
      +'<div class="rf-lbl"><span>Tarjetas por partido</span><b>'+(Math.round(100*ta)/100).toFixed(2)+'</b></div><div class="rf-bar"><i style="width:'+Math.min(100,Math.round(100*ta/mx))+'%;background:'+lvl[0]+'"></i></div>'
      +'<div class="rf-lbl"><span>Local · Empate · Visitante</span><b>'+A.w1+'-'+A.x+'-'+A.w2+'</b></div><div class="rf-bar"><i style="width:'+(100*A.w1/tt)+'%;background:#1E7A4C"></i><i style="width:'+(100*A.x/tt)+'%;background:#C9A227"></i><i style="width:'+(100*A.w2/tt)+'%;background:#2540D9"></i></div>'
-     +'<div class="rf-lbl"><span>Penaltis pitados (3ª RFEF Gr. 6)</span><b>'+(r.pen||0)+'</b></div><div class="rf-bar"><i style="width:'+Math.min(100,Math.round(100*(r.pen||0)/mxp))+'%;background:#7B4FD6"></i></div>'
+     +'<div class="rf-lbl"><span>Penaltis pitados (DH Juvenil Gr. 7)</span><b>'+(r.pen||0)+'</b></div><div class="rf-bar"><i style="width:'+Math.min(100,Math.round(100*(r.pen||0)/mxp))+'%;background:#7B4FD6"></i></div>'
      +'<div class="rf-lbl"><span>Goles por partido</span><b>'+pm(A.gl+A.gv,A.pjs)+'</b></div><div class="rf-bar"><i style="width:'+Math.min(100,Math.round(100*(A.pjs?(A.gl+A.gv)/A.pjs:0)/mxg))+'%;background:#1E7A4C"></i></div>'
-     +levLine(r.cod,null)+'<div class="rf-lev">Todas las categorías: '+r.pj+' en 3ª RFEF Gr. 6'+(A.n?' + '+A.n+' en otras':'')+'</div></div>'})();
+     +levLine(r.cod,null)+'<div class="rf-lev">Todas las categorías: '+r.pj+' en DH Juvenil Gr. 7'+(A.n?' + '+A.n+' en otras':'')+'</div></div>'})();
   });
   const have={}; list.forEach(r=>have[flat(FFREF(r.cod))]=1);
   const extra=Object.values(lpAll()).filter(x=>!have[flat(x.n)]).sort((a,b)=>flat(a.n).localeCompare(flat(b.n)));
-  if(extra.length){ h+='</div><h3 class="st-h3" style="margin:18px 0 10px">Otros árbitros del Grupo 6 · sin partido en el grupo esta temporada</h3><div class="rf-grid">';
+  if(extra.length){ h+='</div><h3 class="st-h3" style="margin:18px 0 10px">Otros árbitros del Grupo 7 · sin partido en el grupo esta temporada</h3><div class="rf-grid">';
     extra.forEach(x=>{ const nmm=niceName(x.n), ini=nmm.split(' ').filter(Boolean).slice(0,2).map(q=>q.charAt(0)).join('').toUpperCase(); const rows=(x.m||[]).filter(lpKeep); const y=rows.reduce((a,z)=>a+z[7],0), rj=rows.reduce((a,z)=>a+z[10],0);
       h+='<div class="rf-card" style="--c:#6B7280" data-act="ref-sel" data-cod="lp:'+esc(x.id)+'" data-q="'+esc(flat(nmm+' '+x.n))+'"'+(S.refQ&&flat(nmm+' '+x.n).indexOf(flat(S.refQ))<0?' hidden':'')+'><div class="rf-top"><div class="rf-av"'+(FOTOS()['rlp'+x.id]?' data-act="ref-zoom" data-src="/_blob/'+esc(FOTOS()['rlp'+x.id])+'" title="Ampliar foto" style="cursor:zoom-in"':'')+'><span>'+esc(ini)+'</span>'+(FOTOS()['rlp'+x.id]?'<img src="/_blob/'+esc(FOTOS()['rlp'+x.id])+'" alt="">':'')+'</div><div><h3>'+esc(nmm)+'</h3><span class="rf-tag">Solo otras categorías</span>'+lpUp(x.id)+'</div></div><div class="rf-n"><div style="--k:#2540D9"><b>'+rows.length+'</b><small>Partidos</small></div><div style="--k:#C9A227"><b>'+y+'</b><small>Amarillas</small></div><div style="--k:#C0392B"><b>'+rj+'</b><small>Rojas</small></div><div style="--k:#6B7280"><b>'+(rows.length?(Math.round(10*(y+rj)/rows.length)/10).toFixed(1):'–')+'</b><small>Tarj./p.</small></div></div>'+levLine(null,x)+'<div class="rf-lev">'+(rows.length?'Partidos en 2ª RFEF, DH Juvenil, Lliga Comunitat Senior y 3ª RFEF 25-26 (lapreferente.com)':'Sin partidos en esas categorías')+'</div></div>'; }); }
   h+='</div></div>';
@@ -3927,7 +3927,7 @@ function viewLiga(){
   const tab=S.ligaTab||'clas', mode=S.clasMode||'gen';
   let h='<div class="panel st-head"><div class="lg-tabs">'
    +[['clas','Clasificación'],['rank','Rankings']].map(t=>'<button class="btn" aria-pressed="'+(tab===t[0])+'" data-act="liga-tab" data-v="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>'
-   +'<p class="st-note" style="margin:0">Calculado con las actas cargadas de la FFCV ('+(S.actas||[]).length+' partidos). Si falta algún acta o hay partidos aplazados, puede diferir de la clasificación oficial.</p></div>';
+   +'<p class="st-note" style="margin:0">Calculado con las actas cargadas de la RFEF ('+(S.actas||[]).length+' partidos). Si falta algún acta o hay partidos aplazados, puede diferir de la clasificación oficial.</p></div>';
   if(tab==='clas'){
     const rows=clasif(mode);
     h+='<div class="panel"><div class="lg-tabs">'+[['gen','General'],['loc','Como local'],['vis','Como visitante']].map(t=>'<button class="btn" aria-pressed="'+(mode===t[0])+'" data-act="clas-mode" data-m="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>'
@@ -4281,7 +4281,7 @@ function cvTime(v){
   return h+':'+mi;
 }
 
-/* próximo partido de Levante U.D. según el calendario de la FFCV */
+/* próximo partido de Levante U.D. según el calendario de la RFEF */
 function cvNext(){
   try{
     const cal=FFmap('calendario'), today=new Date().toISOString().slice(0,10); let nx=null;
@@ -4498,7 +4498,7 @@ function plBase(){ const t=new Date(); t.setHours(12,0,0,0); const w=(t.getDay()
 function plWs(){ const b=plBase(), o=S.plOff||0; return o?plAdd(b,7*o):b }
 function plMc(d,ws){ let n=parseInt(d.mc,10), w=d.mcw; if(isNaN(n)){ n=21; w='2026-12-07' } else if(!w) return String(n); return String(n+Math.round((new Date(ws+'T12:00:00')-new Date(w+'T12:00:00'))/604800000)) }
 function plDates(ws){ const a=new Date(ws+'T12:00:00'), b=new Date(plAdd(ws,6)+'T12:00:00'); const p=n=>String(n).padStart(2,'0'); return '('+p(a.getDate())+'-'+p(a.getMonth()+1)+' / '+p(b.getDate())+'-'+p(b.getMonth()+1)+'-'+b.getFullYear()+')' }
-/* partido de Levante U.D. dentro de la semana, según el calendario de la FFCV */
+/* partido de Levante U.D. dentro de la semana, según el calendario de la RFEF */
 function plHome(){ const w=plWeekMatch(plWs()); return !!(w&&w.home===1) }
 function plWeekMatch(ws){
   try{
