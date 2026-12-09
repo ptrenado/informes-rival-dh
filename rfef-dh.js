@@ -13,6 +13,18 @@
   var refCode=function(n){var s=flat(n),h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))%90000000}return 900000000+h};
   var dec=async function(r){var cs=(/charset=([\w-]+)/i.exec(r.headers.get('content-type')||'')||[])[1]||'iso-8859-15';try{return new TextDecoder(cs).decode(await r.arrayBuffer())}catch(e){return new TextDecoder('iso-8859-15').decode(await r.arrayBuffer())}};
   var dom=function(h){var d=new DOMParser().parseFromString(h,'text/html');d.querySelectorAll('script,style').forEach(function(e){e.remove()});return d};
+  /* la RFEF devuelve vacío a las peticiones «fetch» de algunas páginas: se abren en un marco oculto, como una visita normal */
+  var viaFrame=function(url,need){return new Promise(function(res){
+    var f=document.createElement('iframe');f.style.cssText='position:fixed;width:20px;height:20px;left:-60px;top:-60px;opacity:0';
+    var done=false,fin=function(h){if(done)return;done=true;clearInterval(iv);setTimeout(function(){f.remove()},50);res(h||'')};
+    var iv=setInterval(function(){try{var d=f.contentDocument;if(d&&d.readyState==='complete'&&d.body&&(!need||d.body.innerHTML.indexOf(need)>=0||d.body.innerHTML.length>5000)&&d.location.href!=='about:blank'){fin(d.documentElement.outerHTML)}}catch(e){fin('')}},400);
+    setTimeout(function(){try{fin(f.contentDocument.documentElement.outerHTML)}catch(e){fin('')}},25000);
+    f.src=url;document.body.appendChild(f);
+  })};
+  var getHtml=async function(url,need){
+    try{var r=await fetch(url,{cache:'no-cache',credentials:'include'});if(r.status===200){var h=await dec(r);if(h.length>3000&&(!need||h.indexOf(need)>=0))return h}}catch(e){}
+    return await viaFrame(url,need);
+  };
   var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
   var iso=function(s){var m=/(\d\d)-(\d\d)-(\d{4})/.exec(s||'');return m?m[3]+'-'+m[2]+'-'+m[1]:''};
   var minOf=function(s){var m=/(\d+)'(?:\+(\d+))?/.exec(s||'');return m?Number(m[1]):0};
@@ -121,17 +133,20 @@
   for(var w=0;w<30&&!ready&&win;w++){try{win.postMessage({ffcvPing:1},AO)}catch(e){}await sleep(500)}
   var base='/pnfg/NPcd/NFG_CmpJornada?cod_primaria=1000120&CodTemporada='+TEMP+'&CodCompeticion='+CC+'&CodGrupo='+CG+'&CodJornada=';
   var list=[],aborted=null;
+  var sinActa=0;
   for(var j=1;j<=NJOR&&!aborted;j++){
-    say('Leyendo el calendario: jornada '+j+' de '+NJOR+'…');
-    try{var r=await fetch(base+j,{cache:'no-cache'});if(r.status!==200){aborted='La RFEF respondió '+r.status+' en la jornada '+j;break}
-      list=list.concat(parseJornada(dom(await dec(r)),j))}catch(e){aborted='Error en la jornada '+j+': '+e;break}
-    await sleep(700);
+    say('Leyendo el calendario: jornada '+j+'…');
+    var hj=await getHtml(base+j,'NFG_LstComparativaEquipos');
+    if(!hj){aborted='La RFEF no devolvió la jornada '+j+'. Espera unos minutos y vuelve a pulsar.';break}
+    var pj=parseJornada(dom(hj),j); list=list.concat(pj);
+    if(pj.some(function(m){return m.acta}))sinActa=0;else if(++sinActa>=3)break;
+    await sleep(1200);
   }
   /* porteros del grupo (para marcar la posición P en las alineaciones) */
   var gkTxt='';
   try{var lastJ=list.filter(function(m){return m.acta}).reduce(function(x,m){return Math.max(x,m.jor)},0)||1;
-    var rp=await fetch('/pnfg/NPcd/NFG_CMP_Porteros?cod_primaria=1000120&CodJornada='+lastJ+'&codcompeticion='+CC+'&codtemporada='+TEMP+'&codgrupo='+CG,{cache:'no-cache'});
-    if(rp.status===200) gkTxt=' '+flat(dom(await dec(rp)).body.textContent)+' ';}catch(e){}
+    var hp=await getHtml('/pnfg/NPcd/NFG_CMP_Porteros?cod_primaria=1000120&CodJornada='+lastJ+'&codcompeticion='+CC+'&codtemporada='+TEMP+'&codgrupo='+CG,'');
+    if(hp) gkTxt=' '+flat(dom(hp).body.textContent)+' ';}catch(e){}
   var equipos={};list.forEach(function(m){if(m.L)equipos[m.L]=m.local;if(m.V)equipos[m.V]=m.visit});
   var ids=list.filter(function(m){return m.acta}).map(function(m){return m.acta});
   /* la página de administración dice qué actas faltan */
@@ -140,9 +155,9 @@
   var actas=[],nombres={},arbitros={},flags=[],skipped=[],dbg=null;
   for(var i=0;i<todo.length&&!aborted;i++){
     var m=todo[i];say('Leyendo acta '+(i+1)+' de '+todo.length+' (J'+m.jor+' '+m.local+' - '+m.visit+')…');
-    try{var ra=await fetch('/pnfg/NPcd/NFG_CmpPartido?cod_primaria=1000120&CodActa='+m.acta+'&cod_acta='+m.acta,{cache:'no-cache'});
-      if(ra.status!==200){aborted='La RFEF respondió '+ra.status+' en el acta '+(i+1)+'. Espera unos minutos y vuelve a pulsar.';break}
-      var html=await dec(ra), p=parseActa(dom(html),m,html);
+    try{var aurl='/pnfg/NPcd/NFG_CmpPartido?cod_primaria=1000120&CodActa='+m.acta+'&cod_acta='+m.acta;
+      var html=await getHtml(aurl,'Titulares'), p=parseActa(dom(html||'<html><body></body></html>'),m,html);
+      var ra={url:aurl,status:html?200:0,headers:{get:function(){return 'marco'}}};
       if(!p.acta.l[0].length||!p.acta.l[1].length){
         if(!dbg){var bt=clean(dom(html).body?dom(html).body.textContent:'');dbg={acta:m.acta,url:ra.url,status:ra.status,ct:ra.headers.get('content-type'),len:html.length,titulares:(html.match(/Titulares/g)||[]).length,jugador:(html.match(/jugador=/g)||[]).length,texto:bt.slice(0,600),html:html.slice(0,3000)}}
         skipped.push(m.acta);
