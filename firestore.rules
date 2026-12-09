@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return request.auth != null && request.auth.token.email == 'CAMBIA_ESTO_POR_TU_EMAIL_DE_ADMIN'; }
+
+    // DATOS OFICIALES (FFCV/RFEF): lo ve todo el staff, solo lo escribe el administrador.
+    match /actas/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /ffcv/{id}  { allow read: if signedIn(); allow write: if isAdmin() || (signedIn() && id == 'solicitud'); }
+
+    // DATOS EDITABLES POR EL STAFF
+    match /teams/{id}   { allow read, write: if signedIn(); }
+    match /players/{id} { allow read, write: if signedIn(); }
+    match /matches/{id} { allow read, write: if signedIn(); }
+    match /liga/{id}    { allow read, write: if signedIn(); }
+    match /imgs/{id}    { allow read, write: if signedIn(); }
+    match /export/{id}  { allow read, write: if isAdmin(); }
+  }
+}
