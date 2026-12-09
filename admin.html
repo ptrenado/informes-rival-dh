@@ -25,6 +25,7 @@ button{padding:9px 14px;border:0;border-radius:8px;background:#25317f;color:#fff
 <li>Arrastra este botón a tu barra de favoritos (solo la primera vez): <a id="bmdh" href="#" style="display:inline-block;padding:6px 12px;background:#8E1B3C;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">Cargar actas DH</a></li>
 <li>Abre <b>marcadores.rfef.es</b> (cualquier página, por ejemplo una jornada de DH Grupo 7) y pulsa ese favorito. Lee el calendario de las 30 jornadas y las actas que aún no estén guardadas (unos 3 segundos por acta; la primera vez, unos 5 minutos).</li>
 <li>Vuelve a esta pestaña: aparecerá el resumen para revisar y el botón para guardar.</li></ol>
+<details style="margin:8px 0"><summary>Si no llegan los datos, pégalos aquí</summary><textarea id="paste" rows="3" style="width:100%" placeholder="Pega aquí lo copiado"></textarea><button id="pasteGo">Usar lo pegado</button></details>
 <label style="font-size:14px"><input type="checkbox" id="dhAll"> Volver a leer también las actas ya guardadas (solo si la RFEF ha corregido alguna)</label>
 </div>
 <details style="margin:12px 0"><summary style="cursor:pointer;color:#5a6290">Herramientas heredadas de 3ª RFEF (FFCV), no hacen falta para DH</summary>
@@ -38,7 +39,6 @@ button{padding:9px 14px;border:0;border-radius:8px;background:#25317f;color:#fff
 <a id="bmf2" href="#" style="display:inline-block;margin:6px 0 0;padding:6px 12px;background:#8E1B3C;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">RFEF (fijo)</a>
 <div style="font-size:13px;margin-top:6px">Arrastra uno a favoritos, abre la FFCV (o la RFEF) y púlsalo. Si sale el mensaje de «Cargando…» o la ventanita de siempre, funciona. Si sale «BLOQUEADO», esa web no permite cargarlo y seguimos con los favoritos normales.</div></div>
 <p><b>Árbitros en RFEF (DH Juvenil y 2ª RFEF, todo de una vez):</b> arrastra también <a id="bm2" href="#" style="display:inline-block;padding:6px 12px;background:#8E1B3C;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">Cargar jornada RFEF</a> a favoritos; abre en marcadores.rfef.es el listado de la jornada de División de Honor Juvenil Grupo 7 y púlsalo; el favorito mira solo las mismas fechas en 2ª RFEF (5 grupos) y solo descarga las actas de árbitros del Grupo 6.</p>
-<details><summary>Si no llegan los datos, pégalos aquí</summary><textarea id="paste" rows="3" style="width:100%" placeholder="Pega aquí lo copiado"></textarea><button id="pasteGo">Usar lo pegado</button></details>
 <div id="rev2"></div></div></details>
 <div id="rev"></div>
 <h2>Registro</h2><div id="log"></div>
@@ -129,7 +129,7 @@ $('bmdh').onclick=function(e){e.preventDefault();alert('No lo pulses aquí: arr�
 $('bm2').onclick=function(e){e.preventDefault();alert('No lo pulses aquí: arrástralo a la barra de favoritos.')};
 $('bm').onclick=function(e){e.preventDefault();alert('No lo pulses aquí: arrástralo a la barra de favoritos.')};
 window.addEventListener('message',function(ev){
-  if(ev.origin!=='https://ffcv.es'&&ev.origin!=='https://marcadores.rfef.es') return; var d=ev.data||{};
+  if(ev.origin!=='https://ffcv.es'&&!/^https:\/\/([a-z0-9-]+\.)*rfef\.es$/.test(ev.origin)) return; var d=ev.data||{};
   if(d.ffcvPing){try{ev.source.postMessage({ffcvReady:1},ev.origin)}catch(e){}return}
   if(d.ffcvActas) review(d);
   if(d.rfefDH) reviewRfef(d);
@@ -176,6 +176,7 @@ async function sancReview(d){
   return {st:st,nm:nm,add:add,diff:diff,warn:warn,maxJ:maxJ,total:S.length};
 }
 async function review(d){
+  try{window.focus();$('rev').scrollIntoView({behavior:'smooth'})}catch(e){} $('rev').innerHTML='<b>Datos recibidos, comparando con lo guardado…</b>';
   d.actas=(d.actas||[]).filter(function(x){return x.l&&x.l[0]&&x.l[0].length&&x.l[1]&&x.l[1].length});
   L('Recibidas '+d.actas.length+' actas'+(d.aborted?' (incompleto: '+d.aborted+')':'')+'. Comparando…');
   var eq=Object.assign({},((await getDoc('ffcv','equipos'))||{}).map||{},d.equipos||{}), rows=[], news=[], ch=[];

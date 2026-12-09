@@ -144,9 +144,25 @@
   /* calendario: partidos sin acta (por jugar o suspendidos) */
   var cals={};list.forEach(function(m){if(m.acta)return;var c=m.ref?refCode(m.ref):'';if(c)arbitros[c]=m.ref;(cals[m.jor]=cals[m.jor]||[]).push([m.date,m.time,m.L,m.V].concat(c?[c]:[]))});
   var pack={ffcvActas:1,dh:1,jor:0,cal:[],cals:cals,equipos:equipos,actas:actas,sanc:[],nombres:nombres,arbitros:arbitros,skipped:skipped,flags:flags,aborted:aborted,total:ids.length,at:new Date().toISOString()};
-  window.__dhPack=pack;var sent=false;
-  if(win&&ready){try{win.postMessage(pack,AO);sent=true}catch(e){}}
-  if(!sent){try{await navigator.clipboard.writeText(JSON.stringify(pack))}catch(e){}}
-  say((aborted?aborted+' ':'')+list.length+' partidos en el calendario, '+actas.length+' actas leídas'+(want?' (las que faltaban)':'')+'. '+(sent?'Enviadas a la página de administración.':'No se pudo enviar: copiadas al portapapeles; pégalas en la página de administración.'));
-  setTimeout(function(){box.remove()},30000);
+  window.__dhPack=pack;
+  var txt=JSON.stringify(pack);
+  /* envío: se vuelve a buscar la pestaña de administración por si se recargó o tardó en abrir */
+  var send=async function(){
+    ready=false;
+    try{win=window.open(ADMIN,'dh_admin')}catch(e){}
+    for(var w3=0;w3<40&&!ready&&win;w3++){try{win.postMessage({ffcvPing:1},AO)}catch(e){}await sleep(500)}
+    if(win&&ready){try{win.postMessage(pack,AO);return true}catch(e){}}
+    return false;
+  };
+  say('Enviando a la página de administración…');
+  var sent=await send();
+  /* recuadro final: se queda hasta que lo cierres */
+  box.textContent='';box.style.maxWidth='380px';
+  var msg=document.createElement('div');box.appendChild(msg);
+  var mk=function(t,fn){var b=document.createElement('button');b.textContent=t;b.style.cssText='margin:10px 8px 0 0;padding:7px 12px;border:0;border-radius:8px;background:#fff;color:#0b1233;font:700 13px system-ui;cursor:pointer';b.onclick=fn;box.appendChild(b);return b};
+  var head=(aborted?'⚠ '+aborted+' ':'')+list.length+' partidos en el calendario, '+actas.length+' actas leídas'+(want?' (las que faltaban)':'')+'. ';
+  msg.textContent=head+(sent?'✔ Enviadas a la página de administración: vuelve a esa pestaña.':'No se pudo enviar a la página de administración. Ábrela, entra con tu email y pulsa «Reintentar envío», o copia los datos y pégalos allí.');
+  mk('Reintentar envío',async function(){msg.textContent='Enviando…';var ok=await send();msg.textContent=head+(ok?'✔ Enviadas a la página de administración: vuelve a esa pestaña.':'Sigue sin responder la página de administración. Usa «Copiar datos».')});
+  mk('Copiar datos',async function(){try{await navigator.clipboard.writeText(txt);msg.textContent=head+'✔ Copiados. En la página de administración abre «Si no llegan los datos, pégalos aquí» y pégalos.'}catch(e){msg.textContent='No se pudo copiar: '+e}});
+  mk('Cerrar',function(){box.remove()});
 })
