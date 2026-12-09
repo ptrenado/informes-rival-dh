@@ -53,7 +53,7 @@ Las actas, resultados, árbitros y calendario salen de la RFEF (marcadores.rfef.
 
 1. Abre `admin.html` y entra con tu email de administrador.
 2. En el bloque **«Cargar actas de División de Honor (RFEF)»**, arrastra el botón **Cargar actas DH** a la barra de favoritos (solo la primera vez).
-3. En marcadores.rfef.es abre el listado de una jornada de DH Juvenil Grupo 7 y pulsa el favorito. Lee solo las actas de esa jornada que aún no estén guardadas (jornada a jornada, como en 3ª RFEF; leerlas todas de golpe hace que la RFEF corte las respuestas).
+3. En marcadores.rfef.es abre el listado de cualquier jornada de DH Juvenil Grupo 7 y pulsa el favorito. Recorre las jornadas despacio (modo suave) y lee solo las actas que falten; si la RFEF se corta, guarda lo leído y vuelve a pulsar más tarde.
 4. Vuelve a la pestaña de administración, revisa el resumen y pulsa **Guardar**.
 
 El código del favorito está en `rfef-dh.js`. El código RFEF del Levante U.D. en el grupo está en `app.html` (`LEV_COD`).
