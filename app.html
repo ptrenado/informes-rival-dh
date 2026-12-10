@@ -467,6 +467,7 @@ textarea.in{min-height:110px;resize:vertical}
   .prow .c-av{grid-row:1}
 }
 
+.st-nav{position:sticky;top:0;z-index:30;display:flex;flex-wrap:nowrap;gap:6px;align-items:center;overflow-x:auto;padding:8px 10px;margin:0 0 10px;background:var(--bg,#fff);border:1px solid var(--line,#dde2e8);border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);scrollbar-width:thin}.st-nav-t{font:700 12px var(--f-body);opacity:.6;white-space:nowrap}.st-chip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border:1px solid var(--line,#dde2e8);background:transparent;border-radius:999px;padding:5px 11px;font:600 13px var(--f-body);cursor:pointer;color:inherit}.st-chip:hover{background:rgba(37,64,217,.08)}.st-chip .em{display:inline-flex;width:16px;height:16px}.st-chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}.panel h2.hb{scroll-margin-top:70px}
 .st-head{padding:14px 16px}.st-kpis{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:flex-end}.st-kpis b{display:block;font:700 30px/1 var(--f-display)}.st-kpis small,.st-form small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
 .st-form{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.st-form small{flex-basis:100%}
 .rs{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:5px;color:#fff;font:700 13px/1 var(--f-display)}.rs.G{background:#1E7A4C}.rs.E{background:#9A7A12}.rs.P{background:#B8352A}
@@ -2324,6 +2325,7 @@ function act(name,el,ev){
     case 'del-player': {const p=player(el.dataset.id);if(p){commit('players',Object.assign({},p,{baja:'1'}));toast(p.name+' pasa a la lista de bajas.');render()}break}
     case 'alta-player': {const p=player(el.dataset.id);if(p){const q=Object.assign({},p);delete q.baja;commit('players',q);toast(p.name+' vuelve a la plantilla.');render()}break}
     case 'open-goles': if(S.coverEdit) break; S.view='refs'; S.goles=true; S.gTab=S.gTab||'res'; render(); window.scrollTo(0,0); break;
+    case 'st-go': { const t=document.getElementById(el.dataset.v); if(t){ const nb=document.querySelector('.st-nav'), off=(nb?nb.getBoundingClientRect().height:0)+8, y=t.getBoundingClientRect().top+window.scrollY-off-6; window.scrollTo({top:Math.max(0,y),behavior:'smooth'}) } break; }
     case 'g-tab': S.gTab=el.dataset.v; render(); window.scrollTo(0,0); break;
     case 'g-side': S.gSide=el.dataset.v; render(); break;
     case 'g-mode': S.gMode=el.dataset.v; render(); break;
@@ -3105,6 +3107,21 @@ function viewJuego(){
   const cod=ffCodOf(t); if(!cod) return '<div class="empty">Este equipo no tiene todavía datos de la RFEF.</div>';
   return '<p class="st-note">Notas propias del rival por contexto de juego. Se guardan al salir de cada casilla y, si hay algo escrito, salen en el informe como una hoja justo después de la plantilla.</p>'+juegoHTML(cod,false);
 }
+function stNav(h){
+  const items=[]; let n=0;
+  h=h.replace(/<h2 class="hb"([^>]*)>([\s\S]*?)<\/h2>/g,(m,at,inner)=>{
+    const txt=inner.replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
+    if(/^Completar datos/i.test(txt)||/^Comparación con/i.test(txt)) return m;
+    const ic=(inner.match(/<span class="em">([\s\S]*?)<\/span>/)||[])[1]||'';
+    let lab=txt.split(' · ')[0].replace(/\s*\(.*$/,'').replace(/^Evolución del marcador.*/,'Evolución del marcador').trim();
+    const id='stsec-'+(++n); items.push({id:id,lab:lab,ic:ic});
+    return '<h2 class="hb" id="'+id+'"'+at+'>'+inner+'</h2>';
+  });
+  if(items.length<3) return h;
+  const nav='<div class="st-nav" role="navigation" aria-label="Ir a un apartado"><span class="st-nav-t">Ir a:</span>'
+    +items.map(x=>'<button type="button" class="st-chip" data-act="st-go" data-v="'+x.id+'"><span class="em">'+x.ic+'</span>'+esc(x.lab)+'</button>').join('')+'</div>';
+  return nav+h;
+}
 function viewStats(){
   const t=team(); if(!t) return '<div class="empty">Elige un equipo.</div>';
   try{syncRoster()}catch(e){}
@@ -3183,7 +3200,7 @@ function viewStats(){
    +st.games.map(g=>'<tr><td>J'+g.j+'</td><td>'+esc(g.d.split('-').reverse().join('/'))+'</td><td>'+(g.home?'Casa':'Fuera')+'</td><td class="pn">'+esc(FFNAME(g.opp))+'</td><td><span class="rs '+g.res+'">'+g.res+'</span> '+g.gf+'-'+g.gc+'</td><td>'+esc(g.esq)+'</td><td>'+(g.sub1!=null?g.sub1+'\'':'–')+'</td><td>'+esc(g.ref?FFREF(g.ref.split(':')[0]):'–')+'</td></tr>').join('')
    +'</tbody></table></div></div>';
   h+=fichajesHTML(cod);
-  return h;
+  return stNav(h);
 }
 
 /* ---------- revisión de datos y comparación con mi equipo ---------- */
@@ -3279,7 +3296,7 @@ async function uploadEst(cod,file){
 async function delEst(cod){
   const e=Object.assign({},EST()), old=(e[cod]||{}).photo; if(!old) return; e[cod]=Object.assign({},e[cod]); delete e[cod].photo; ligaSet('est',e); render(); try{await S.assets.delete(old)}catch(x){}
 }
-const RPS=[['port','Portada y resumen'],['alin','Últimas 5 alineaciones'],['campo','Plantilla en el campo'],['juego','Contextos de juego (hoja de notas)'],['xi','XI más utilizado'],['jug','Estadísticas de jugadores (jornada a jornada)'],['tarj','Tarjetas, sanciones y disponibilidad'],['cambios','Cambios'],['equipo','Equipo: goles por tramos, casa/fuera y goleadores'],['goles','Datos de goles 26-27 (franjas, origen, zonas y todos los goles)'],['marc','Evolución del marcador (adelantamientos, remontadas…)'],['partidos','Partido a partido'],['arb','Árbitro del próximo partido'],['conc','Conclusiones (resumen final)']];
+const RPS=[['port','Portada y resumen'],['alin','Últimas 5 alineaciones'],['campo','Plantilla en el campo'],['juego','Contextos de juego (hoja de notas)'],['xi','XI más utilizado'],['jug','Estadísticas de jugadores (jornada a jornada)'],['tarj','Sancionados y Apercibidos (tarjetas y disponibilidad)'],['cambios','Cambios'],['equipo','Equipo: goles por tramos, casa/fuera y goleadores'],['goles','Datos de goles 26-27 (franjas, origen, zonas y todos los goles)'],['marc','Evolución del marcador (adelantamientos, remontadas…)'],['partidos','Partido a partido'],['arb','Árbitro del próximo partido'],['conc','Conclusiones (resumen final)']];
 const rpOn=k=>!(S.rpOff&&S.rpOff[k]);
 function viewInforme(){
   const t=team(); if(!t) return emptyTeamHTML();
@@ -3887,7 +3904,7 @@ function availability(st){
   return out;
 }
 function nextMatchHTML(st,cod){
-  const av=availability(st); let h='<div class="panel nm-big"><h2 class="hb" style="--c:#2540D9"><span class="em">'+IC('📅')+'</span>Para el próximo partido</h2>';
+  const av=availability(st); let h='<div class="panel nm-big"><h2 class="hb" style="--c:#2540D9"><span class="em">'+IC('card')+'</span>Sancionados y Apercibidos</h2>';
   const cal=FFmap('calendario'); const today=new Date().toISOString().slice(0,10); let nx=null;
   Object.keys(cal).sort((a,b)=>a-b).forEach(j=>{(cal[j]||[]).forEach(m=>{ if(!nx&&(+m[2]===cod||+m[3]===cod)&&(+m[2]===LEV_COD||+m[3]===LEV_COD)&&m[0]>=today&&!(S.actas||[]).some(a=>a.j==j&&(a.L===cod||a.V===cod))) nx={j:j,m:m} })});
   if(nx){const m=nx.m, home=+m[2]===cod, opp=home?m[3]:m[2];
