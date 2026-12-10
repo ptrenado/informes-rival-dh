@@ -756,11 +756,12 @@ function posSelect(id,val,name){
   if(val&&!known) o+='<option value="'+esc(val)+'" selected>'+esc(val)+' (sin clasificar)</option>';
   return o;
 }
-const TABS2=[['partido','Partido'],['campo','Plantilla'],['stats','Estadísticas'],['informe','Informe']];
+const TABS2=[['partido','Partido'],['fichas','Fichas de jugador'],['campo','Plantilla'],['stats','Estadísticas'],['juego','Juego'],['alin','Alineación'],['informe','Informe']];
+const TABS_LEV=[['partido','Partido'],['campo','Plantilla'],['stats','Estadísticas'],['informe','Informe']];
 const TABICON={golesL:'⚽',clasL:'🏆',partido:'⚽',fichas:'🪪',campo:'👥',plantilla:'👥',stats:'📊',juego:'🎯',alin:'📋',informe:'📄'};
 const LEVX=[['golesL','Goles'],['clasL','Clasificación']];
 const isLevT=t=>{try{return !!t&&ffCodOf(t)===LEV_COD}catch(e){return false}};
-const tabsList=()=>((S.view==='app'&&isLevT(team()))?TABS2.concat(LEVX):TABS2).filter(t=>!(window.__MOB&&t[0]==='pizarra'));
+const tabsList=()=>((S.view==='app'&&isLevT(team()))?TABS_LEV.concat(LEVX):TABS2).filter(t=>!(window.__MOB&&t[0]==='pizarra'));
 const PLN=()=>S.fmt==='2'?'Jugadores':'Plantilla';
 
 const S={teams:[],players:[],matches:[],liga:[],actas:[],ffcv:[],view:'start',coverEdit:false,teamId:null,matchId:null,tab:'partido',
@@ -1729,7 +1730,7 @@ function render(){
   document.body.classList.toggle('home',S.view==='start'||S.view==='lev'||S.view==='home'||S.view==='equipos'); document.body.classList.toggle('homefull',S.view==='start'||S.view==='lev'||S.view==='home'||S.view==='equipos');
   try{ applyChrome() }catch(e){}
   if((S.tab==='golesL'||S.tab==='clasL')&&!isLevT(team())) S.tab='partido';
-  if(S.tab==='fichas'||S.tab==='juego'||S.tab==='alin') S.tab='partido';
+  if((S.tab==='fichas'||S.tab==='juego'||S.tab==='alin')&&S.view==='app'&&isLevT(team())) S.tab='partido';
   if(S.view==='start') v.innerHTML=startHTML();
   else if(S.view==='lev') v.innerHTML=levMenuHTML();
   else if(S.view==='conv') v.innerHTML=viewConv();
