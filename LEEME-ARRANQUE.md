@@ -15,6 +15,7 @@ No comparte nada con el proyecto de 3ª RFEF: repositorio, proyecto Firebase, we
 | `app.html` | La herramienta: At. Levante (Datos, Convocatoria, Planificación Semanal) y Rivales (Equipos, Datos Goles, Clasificación-Rankings, Pizarra Táctica, Árbitros). |
 | `admin.html` | Página del administrador para cargar actas y jornadas (FFCV / RFEF). |
 | `rfef-dh.js` | Favorito «Cargar actas DH»: lee en marcadores.rfef.es el calendario y las actas del Grupo 7 y los envía a `admin.html`. |
+| `besoccer-dh.js` | Favorito «Cargar BeSoccer DH»: lee en es.besoccer.com las plantillas del Grupo 7 y las envía a `admin.html`. |
 | `ffcv.js`, `rfef.js` | Favoritos heredados de 3ª RFEF (FFCV); no hacen falta para DH. |
 | `escudos/` | Escudos de los 16 equipos y logo de la RFEF; se asignan solos. |
 | `firebase-config.js` | Conexión al proyecto Firebase del Juvenil y dominio de los usuarios del staff. |
@@ -64,6 +65,15 @@ Datos como edad, altura, trayectoria y fotos de jugadores se completarán desde 
 - Guardada: jornada 1 (8 actas). Faltan las jornadas 2 a 12.
 - Paso para seguir: en marcadores.rfef.es abre la jornada 2 de DH Juvenil Grupo 7 y pulsa el favorito «Cargar actas DH» (no hace falta volver a arrastrarlo: baja solo la última versión). Lee esa jornada en menos de un minuto y la página pasa sola a la siguiente; ahí vuelves a pulsar el favorito, hasta la 12. Al final, en administración, pulsa Guardar una vez.
 - Por qué así: la RFEF bloquea que el favorito pida otras jornadas por detrás; leer la jornada abierta y solo sus actas sí funciona.
+
+## 4b. Fotos y datos de jugadores (BeSoccer)
+
+1. En `admin.html`, bloque **«5. Cargar fotos y datos de los jugadores (BeSoccer)»**: arrastra el botón **Cargar BeSoccer DH** a la barra de favoritos (una sola vez; baja siempre la última versión de `besoccer-dh.js`).
+2. Abre es.besoccer.com (cualquier página) y pulsa el favorito. Lee las plantillas de los 16 equipos del Grupo 7 y, de cada jugador, foto, edad, altura, pie, valor, ELO, equipo anterior y trayectoria. Tarda unos minutos.
+3. Vuelve a `admin.html`, revisa el resumen y pulsa **Guardar datos de BeSoccer**. Se guarda como `ffcv/bs_<código RFEF del equipo>`; los equipos se emparejan por nombre con los de las actas, así que las actas tienen que estar cargadas antes.
+4. En la web, al abrir cada equipo, `app.html` copia las fotos de BeSoccer a la ficha del jugador (así salen también en el campo) y rellena la edad que falte.
+
+BeSoccer no tiene foto ni altura de todos los jugadores (en el Levante U19: 15 de 27 con foto, 5 con altura); lo que falte se completa a mano o desde la FFCV.
 
 ## 5. Publicar cambios
 

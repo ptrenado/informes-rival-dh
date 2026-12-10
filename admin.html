@@ -28,6 +28,12 @@ button{padding:9px 14px;border:0;border-radius:8px;background:#25317f;color:#fff
 <details style="margin:8px 0"><summary>Si no llegan los datos, pégalos aquí</summary><textarea id="paste" rows="3" style="width:100%" placeholder="Pega aquí lo copiado"></textarea><button id="pasteGo">Usar lo pegado</button></details>
 <label style="font-size:14px"><input type="checkbox" id="dhAll"> Volver a leer también las actas ya guardadas (solo si la RFEF ha corregido alguna)</label>
 </div>
+<div class="box" id="b6" style="display:none"><b>5. Cargar fotos y datos de los jugadores (BeSoccer)</b>
+<ol style="line-height:1.5;margin:8px 0 8px 18px;padding:0">
+<li>Arrastra este botón a tu barra de favoritos (una sola vez; se actualiza solo): <a id="bmbs" href="#" style="display:inline-block;padding:6px 12px;background:#1E7A4C;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">Cargar BeSoccer DH</a></li>
+<li>Abre <b>es.besoccer.com</b> (cualquier página) y pulsa el favorito. Lee las plantillas de los 16 equipos del Grupo 7 (foto, edad, altura, pie, valor, equipo anterior y trayectoria de cada jugador). Tarda unos minutos; deja la pestaña abierta.</li>
+<li>Vuelve a esta pestaña: aparecerá el resumen y el botón para guardar. Las actas de la RFEF tienen que estar cargadas antes (de ahí salen los códigos de equipo).</li></ol>
+<div id="rev3"></div></div>
 <details style="margin:12px 0"><summary style="cursor:pointer;color:#5a6290">Herramientas heredadas de 3ª RFEF (FFCV), no hacen falta para DH</summary>
 <div class="box" id="b4" style="display:none"><b>4. Actualizar jornada (actas de la FFCV)</b>
 <ol style="line-height:1.5;margin:8px 0 8px 18px;padding:0">
@@ -46,7 +52,7 @@ button{padding:9px 14px;border:0;border-radius:8px;background:#25317f;color:#fff
 (function(){
 var $=function(i){return document.getElementById(i)}, L=function(t){var l=$('log');l.textContent+=t+'\n';l.scrollTop=l.scrollHeight};
 firebase.initializeApp(window.FIREBASE_CONFIG); var auth=firebase.auth(), db=firebase.firestore();
-auth.onAuthStateChanged(function(u){ $('b2').style.display=$('b3').style.display=$('b4').style.display=$('b5').style.display=u?'block':'none'; $('who').textContent=u?('Sesión: '+u.email):''; });
+auth.onAuthStateChanged(function(u){ $('b2').style.display=$('b3').style.display=$('b4').style.display=$('b5').style.display=$('b6').style.display=u?'block':'none'; $('who').textContent=u?('Sesión: '+u.email):''; });
 $('in').onclick=function(){auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value).then(function(){L('Sesión iniciada.')}).catch(function(e){L('No se pudo entrar: '+(e.code||e.message))})};
 var DATA=null;
 $('file').onchange=function(){var f=this.files[0]; if(!f)return; var r=new FileReader(); r.onload=function(){try{DATA=JSON.parse(r.result);var n=0;Object.keys(DATA.docs).forEach(function(c){n+=Object.keys(DATA.docs[c]).length});n+=Object.keys(DATA.imgs||{}).length;L('Archivo leído: '+n+' documentos.');$('imp').disabled=false}catch(e){L('Archivo no válido.')}}; r.readAsText(f)};
@@ -127,13 +133,17 @@ $('bmf1').href=LOAD('ffcv.js');$('bmf2').href=LOAD('rfef.js');
 /* el favorito es solo un cargador: baja siempre la última versión de rfef-dh.js, así no hay que volver a arrastrarlo */
 var DH_LOADER="(function(){var U="+JSON.stringify(ADMIN_URL)+";fetch(U.replace('admin.html','rfef-dh.js')+'?'+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw r.status;return r.text()}).then(function(s){(0,eval)(s.trim())(U)}).catch(function(e){alert('No se pudo descargar el lector de actas ('+e+'). Vuelve a pulsar.')})})()";
 $('bmdh').href='javascript:void('+encodeURIComponent(DH_LOADER)+')';
+var BS_LOADER="(function(){var U="+JSON.stringify(ADMIN_URL)+";fetch(U.replace('admin.html','besoccer-dh.js')+'?'+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw r.status;return r.text()}).then(function(s){(0,eval)(s.trim())(U)}).catch(function(e){alert('No se pudo descargar el lector de BeSoccer ('+e+'). Vuelve a pulsar.')})})()";
+$('bmbs').href='javascript:void('+encodeURIComponent(BS_LOADER)+')';
+$('bmbs').onclick=function(e){e.preventDefault();alert('No lo pulses aquí: arrástralo a la barra de favoritos.')};
 $('bmdh').onclick=function(e){e.preventDefault();alert('No lo pulses aquí: arrástralo a la barra de favoritos.')};
 $('bm2').onclick=function(e){e.preventDefault();alert('No lo pulses aquí: arrástralo a la barra de favoritos.')};
 $('bm').onclick=function(e){e.preventDefault();alert('No lo pulses aquí: arrástralo a la barra de favoritos.')};
 window.addEventListener('message',function(ev){
-  if(ev.origin!=='https://ffcv.es'&&!/^https:\/\/([a-z0-9-]+\.)*rfef\.es$/.test(ev.origin)) return; var d=ev.data||{};
+  if(ev.origin!=='https://ffcv.es'&&ev.origin!=='https://es.besoccer.com'&&!/^https:\/\/([a-z0-9-]+\.)*rfef\.es$/.test(ev.origin)) return; var d=ev.data||{};
   if(d.ffcvPing){try{ev.source.postMessage({ffcvReady:1},ev.origin)}catch(e){}return}
   if(d.ffcvActas) review(d);
+  if(d.bsDh) bsReview(d);
   if(d.rfefDH) reviewRfef(d);
   if(d.rfefList) rfefWant(d,ev);
   if(d.dhList) dhWant(d,ev);
@@ -147,6 +157,37 @@ async function dhWant(d,ev){
   var ids=d.ids.filter(function(id){return !have['a'+id]});
   L('RFEF: '+d.ids.length+' actas cerradas en la RFEF; faltan '+ids.length+'. Leyéndolas…');
   try{ev.source.postMessage({dhWant:ids.length?ids:['ninguna']},ev.origin)}catch(e){}
+}
+/* ---- datos de jugadores de BeSoccer ---- */
+var BSPEND=null;
+function bsKey(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'').replace('clubdefutbol','cf')}
+async function bsReview(d){
+  L('BeSoccer: recibidos '+d.teams.length+' equipos. Comparando con los equipos de la RFEF…');
+  var eq=((await getDoc('ffcv','equipos'))||{}).map||{}, rows=[], work=[], tot=0, fot=0;
+  d.teams.forEach(function(t){
+    var cod=Object.keys(eq).filter(function(c){return bsKey(eq[c])===bsKey(t.name)})[0];
+    var n=t.pl.length, f=t.pl.filter(function(p){return p.ph}).length, e=t.pl.filter(function(p){return p.a!==''&&p.a!=null}).length, h=t.pl.filter(function(p){return p.cm}).length;
+    tot+=n; fot+=f;
+    rows.push('<tr><td>'+t.name+'</td><td>'+(cod?cod:'<b class="warn">sin equipo en la RFEF</b>')+'</td><td>'+n+'</td><td>'+f+'</td><td>'+e+'</td><td>'+h+'</td></tr>');
+    if(cod&&n) work.push({cod:cod,t:t});
+  });
+  BSPEND={work:work,at:d.at};
+  var fails=(d.fallos||[]).length;
+  $('rev3').innerHTML='<table style="border-collapse:collapse;font-size:13px;margin:8px 0" cellpadding="4"><tr style="text-align:left"><th>Equipo</th><th>Código</th><th>Jugadores</th><th>Con foto</th><th>Con edad</th><th>Con altura</th></tr>'+rows.join('')+'</table>'
+    +'<p>Total: '+tot+' jugadores, '+fot+' con foto.'+(fails?' <span class="warn">'+fails+' fallos de lectura (se guardan los demás).</span>':'')+'</p>'
+    +(work.length?'<button id="applyBs">Guardar datos de BeSoccer ('+work.length+' equipos)</button>':'<b class="warn">No hay equipos que casen con los de la RFEF: carga antes las actas.</b>');
+  if(work.length) $('applyBs').onclick=bsApply;
+}
+async function bsApply(){
+  var P=BSPEND; if(!P) return; $('applyBs').disabled=true;
+  try{
+    for(var i=0;i<P.work.length;i++){
+      var w=P.work[i];
+      await putDoc('ffcv','bs_'+w.cod,{map:{pl:w.t.pl,at:P.at,fuente:'BeSoccer'}});
+      L('✔ BeSoccer '+w.t.name+': '+w.t.pl.length+' jugadores');
+    }
+    BSPEND=null; $('rev3').innerHTML='<b>Guardado ✔</b> Abre la web: las fotos y los datos se colocan solos al abrir cada equipo.';
+  }catch(e){L('ERROR: '+(e.code||e.message)); $('applyBs').disabled=false}
 }
 var PEND=null;
 async function sancReview(d){

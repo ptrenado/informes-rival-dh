@@ -1104,6 +1104,30 @@ function mergePlayerRefs(fromId,toId){
   const walk=o=>Array.isArray(o)?o.map(walk):(o&&typeof o==='object')?Object.keys(o).reduce((r,k)=>{r[k]=walk(o[k]);return r},{}):(o===fromId?toId:o);
   (S.matches||[]).forEach(m=>{ if(JSON.stringify(m).indexOf(fromId)<0) return; commit('matches',walk(m),{silent:true}) });
 }
+/* Fotos de BeSoccer en la plantilla del campo: se descargan una vez y se guardan en el jugador (p.photo),
+   porque el campo solo pinta fotos guardadas; la ficha sí enseñaba la de BeSoccer directamente. */
+const BSBUSY={}, BSFAIL={};
+async function copyBsPhotos(teamId,st,BSM){
+  if(!S.assets||window.__MOB||BSBUSY[teamId]) return;
+  const todo=[]; st.players.forEach(p=>{ const b=BSM[p.cod]; if(!b||!b.ph||BSFAIL[b.ph]) return;
+    const x=S.players.find(q=>q.teamId===teamId&&String(q.ffcod)===String(p.cod)); if(x&&!x.photo) todo.push({id:x.id,ph:b.ph}) });
+  if(!todo.length) return;
+  BSBUSY[teamId]=1; let n=0;
+  try{
+    for(const it of todo){
+      try{
+        const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),12000);
+        const r=await fetch('https://cdn.resfu.com/img_data/players/medium/'+it.ph+'.jpg?size=340x&lossy=1',{signal:ac.signal}); clearTimeout(tm);
+        if(!r.ok) throw new Error('HTTP '+r.status);
+        const blob=await r.blob(); if(!/^image\//.test(blob.type)) throw new Error('tipo');
+        const a=await S.assets.upload(blob,{type:blob.type||'image/jpeg'});
+        const cur=S.players.find(q=>q.id===it.id);
+        if(!cur||cur.photo){ try{await S.assets.delete(a.id)}catch(e){} continue }
+        commit('players',Object.assign({},cur,{photo:a.id}),{silent:true}); n++;
+      }catch(e){ BSFAIL[it.ph]=1 }
+    }
+  }finally{ BSBUSY[teamId]=0; if(n) render() }
+}
 function syncRoster(){
   try{migrateNames()}catch(e){}
   const t=team(); if(!t||!S.loaded.actas||!S.loaded.ffcv||!S.loaded.players) return;
@@ -1116,12 +1140,14 @@ function syncRoster(){
     const foot=b&&b.pie?(/izq|zurd/i.test(b.pie)?'Zurdo':(/der|diest/i.test(b.pie)?'Diestro':'')):'';
     const hgt=b&&b.cm?String(b.cm):'';
     const pos=S.fmt==='2'?mapPos2(POSLONG[p.mainPos]||''):(POSLONG[p.mainPos]||'');
-    const age=ageOf(p.cod), photo=pFoto(p.cod,null).replace('/_blob/','');
+    let age=ageOf(p.cod); if(age==null&&b&&b.a!==''&&b.a!=null&&!isNaN(+b.a)) age=+b.a;
+    const photo=pFoto(p.cod,null).replace('/_blob/','');
     let x=findPlayerDoc(t.id,p.cod,niceName(raw),dor);
     if(x&&x.name&&flat(x.name)===flat(niceName(raw))&&nm!==x.name) x=Object.assign({},x,{name:nm});
     const nx=Object.assign({id:newId('p'),teamId:t.id,number:dor,desc:''},x||{},{ffcod:p.cod,age:age!=null?age:((x&&x.age)||''),name:(x&&x.name&&!(x.ffcod&&!flat(x.name).split(' ').some(w=>w.length>2&&flat(nm).split(' ').indexOf(w)>=0)))?x.name:nm,short:(x&&x.short&&x.name&&!(x.ffcod&&!flat(x.name).split(' ').some(w=>w.length>2&&flat(nm).split(' ').indexOf(w)>=0)))?x.short:sh,pos:(x&&x.pos)||pos,foot:(x&&x.foot)||foot,height:(x&&x.height)||hgt,photo:(x&&x.photo)||photo});
     if(!x||JSON.stringify(x)!==JSON.stringify(nx)) commit('players',nx,{silent:true});
   });
+  try{copyBsPhotos(t.id,st,BSM)}catch(e){}
   /* un solo jugador por persona: mismo nombre → se queda el de la ficha RFEF más reciente y se le pasan los datos que le falten */
   const g={}; S.players.filter(q=>q.teamId===t.id).forEach(q=>{const k=flat(q.name); if(k)(g[k]=g[k]||[]).push(q)});
   Object.values(g).forEach(l=>{ if(l.length<2) return;
