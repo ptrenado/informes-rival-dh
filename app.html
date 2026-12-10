@@ -1110,7 +1110,7 @@ function mergePlayerRefs(fromId,toId){
 const BSBUSY={}, BSFAIL={};
 async function copyBsPhotos(teamId,st,BSM){
   if(!S.assets||window.__MOB||BSBUSY[teamId]) return;
-  const todo=[]; st.players.forEach(p=>{ const b=BSM[p.cod]; if(!b||!b.ph||BSFAIL[b.ph]) return;
+  const todo=[]; st.players.forEach(p=>{ const b=BSM[p.cod]; if(!b||!b.ph||BSFAIL[b.ph]||FFmap('fotos_rfef')[p.cod]) return;
     const x=S.players.find(q=>q.teamId===teamId&&String(q.ffcod)===String(p.cod)); if(x&&!x.photo) todo.push({id:x.id,ph:b.ph}) });
   if(!todo.length) return;
   BSBUSY[teamId]=1; let n=0;
@@ -1124,7 +1124,7 @@ async function copyBsPhotos(teamId,st,BSM){
         const a=await S.assets.upload(blob,{type:blob.type||'image/jpeg'});
         const cur=S.players.find(q=>q.id===it.id);
         if(!cur||cur.photo){ try{await S.assets.delete(a.id)}catch(e){} continue }
-        commit('players',Object.assign({},cur,{photo:a.id}),{silent:true}); n++;
+        commit('players',Object.assign({},cur,{photo:a.id,photoSrc:'bs'}),{silent:true}); n++;
       }catch(e){ BSFAIL[it.ph]=1 }
     }
   }finally{ BSBUSY[teamId]=0; if(n) render() }
@@ -1132,7 +1132,7 @@ async function copyBsPhotos(teamId,st,BSM){
 function syncRoster(){
   try{migrateNames()}catch(e){}
   const t=team(); if(!t||!S.loaded.actas||!S.loaded.ffcv||!S.loaded.players) return;
-  const cod=ffCodOf(t); if(!cod) return; let nA=(S.actas||[]).length; try{ nA=nA+'|'+((BSD(cod)||{pl:[]}).pl.length)+'|'+(S.assets?1:0) }catch(e){} if(SYNCED[t.id]===nA) return;
+  const cod=ffCodOf(t); if(!cod) return; let nA=(S.actas||[]).length; try{ nA=nA+'|'+((BSD(cod)||{pl:[]}).pl.length)+'|'+(S.assets?1:0)+'|'+Object.keys(FFmap('fotos_rfef')).length }catch(e){} if(SYNCED[t.id]===nA) return;
   let st; try{st=statsFor(cod)}catch(e){return} if(!st.players.length) return; SYNCED[t.id]=nA;
   let BSM={}; try{BSM=bsMapFor(cod,st)}catch(e){}
   const inSt=new Set(st.players.map(p=>String(p.cod)));
@@ -1146,6 +1146,7 @@ function syncRoster(){
     let x=findPlayerDoc(t.id,p.cod,niceName(raw),dor);
     if(x&&x.name&&flat(x.name)===flat(niceName(raw))&&nm!==x.name) x=Object.assign({},x,{name:nm});
     const nx=Object.assign({id:newId('p'),teamId:t.id,number:dor,desc:''},x||{},{ffcod:p.cod,age:age!=null?age:((x&&x.age)||''),name:(x&&x.name&&!(x.ffcod&&!flat(x.name).split(' ').some(w=>w.length>2&&flat(nm).split(' ').indexOf(w)>=0)))?x.name:nm,short:(x&&x.short&&x.name&&!(x.ffcod&&!flat(x.name).split(' ').some(w=>w.length>2&&flat(nm).split(' ').indexOf(w)>=0)))?x.short:sh,pos:(x&&x.pos)||pos,foot:(x&&x.foot)||foot,height:(x&&x.height)||hgt,photo:(x&&x.photo)||photo});
+    { const rf=FFmap('fotos_rfef')[p.cod]; if(rf&&(!nx.photo||nx.photo===rf||nx.photoSrc==='bs')){ nx.photo=rf; nx.photoSrc='rfef' } }
     if(!x||JSON.stringify(x)!==JSON.stringify(nx)) commit('players',nx,{silent:true});
   });
   try{copyBsPhotos(t.id,st,BSM)}catch(e){}
@@ -2786,7 +2787,7 @@ const pFotoNom=cod=>{
   if(r||(S.ffcv||[]).length) _pfn[cod]=r;
   return r;
 };
-const pFoto=(cod,b)=>{ if(FOTOS()[cod]) return '/_blob/'+FOTOS()[cod]; const x=S.players.find(q=>String(q.ffcod)===String(cod)&&q.photo); if(x) return '/_blob/'+x.photo; const y=pFotoNom(cod); if(y) return '/_blob/'+y; return b&&b.ph?BSIMG(b.ph):'' };
+const pFoto=(cod,b)=>{ if(FOTOS()[cod]) return '/_blob/'+FOTOS()[cod]; const x=S.players.find(q=>String(q.ffcod)===String(cod)&&q.photo); if(x&&x.photoSrc!=='bs') return '/_blob/'+x.photo; const rf=FFmap('fotos_rfef')[cod]; if(rf) return '/_blob/'+rf; if(x) return '/_blob/'+x.photo; const y=pFotoNom(cod); if(y) return '/_blob/'+y; return b&&b.ph?BSIMG(b.ph):'' };
 const linkFoto=(cod,id)=>{ S.players.filter(q=>String(q.ffcod)===String(cod)).forEach(q=>{ if((q.photo||'')!==(id||'')) commit('players',Object.assign({},q,{photo:id||''}),{silent:true}) }) };
 async function resizePhoto(file){
   const url=URL.createObjectURL(file);

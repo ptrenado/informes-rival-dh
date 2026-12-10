@@ -16,6 +16,7 @@ No comparte nada con el proyecto de 3ª RFEF: repositorio, proyecto Firebase, we
 | `admin.html` | Página del administrador para cargar actas y jornadas (FFCV / RFEF). |
 | `rfef-dh.js` | Favorito «Cargar actas DH»: lee en marcadores.rfef.es el calendario y las actas del Grupo 7 y los envía a `admin.html`. |
 | `besoccer-dh.js` | Favorito «Cargar BeSoccer DH»: lee en es.besoccer.com las plantillas del Grupo 7 y las envía a `admin.html`. |
+| `rfef-fotos.js` | Favorito «Cargar fotos RFEF»: lee las actas necesarias y saca la foto de cada jugador. |
 | `ffcv.js`, `rfef.js` | Favoritos heredados de 3ª RFEF (FFCV); no hacen falta para DH. |
 | `escudos/` | Escudos de los 16 equipos y logo de la RFEF; se asignan solos. |
 | `firebase-config.js` | Conexión al proyecto Firebase del Juvenil y dominio de los usuarios del staff. |
@@ -72,6 +73,15 @@ Datos como edad, altura, trayectoria y fotos de jugadores se completarán desde 
 2. Abre es.besoccer.com (cualquier página) y pulsa el favorito. Lee las plantillas de los 16 equipos del Grupo 7 y, de cada jugador, foto, edad, altura, pie, valor, ELO, equipo anterior y trayectoria. Tarda unos minutos.
 3. Vuelve a `admin.html`, revisa el resumen y pulsa **Guardar datos de BeSoccer**. Se guarda como `ffcv/bs_<código RFEF del equipo>`; los equipos se emparejan por nombre con los de las actas, así que las actas tienen que estar cargadas antes.
 4. En la web, al abrir cada equipo, `app.html` copia las fotos de BeSoccer a la ficha del jugador (así salen también en el campo) y rellena la edad que falte.
+
+## 4c. Fotos de los jugadores desde las actas de la RFEF
+
+Las actas de la RFEF llevan la foto de cada jugador convocado (de todos los equipos). Es la fuente principal: va por código RFEF, sin adivinar nombres.
+
+1. En `admin.html`, bloque **«6. Cargar fotos de los jugadores (RFEF)»**: arrastra el botón **Cargar fotos RFEF** a favoritos (una sola vez).
+2. En marcadores.rfef.es (cualquier página) pulsa el favorito. Administración calcula las actas mínimas que cubren a los jugadores sin foto y el favorito las lee despacio (`rfef-fotos.js`).
+3. En administración, revisa la muestra y pulsa **Guardar fotos**. Se guardan como imágenes (`imgs/…`) y el mapa código→imagen en `ffcv/fotos_rfef`.
+4. La web las usa sola: salen en la plantilla del campo y en estadísticas. Prioridad: foto subida a mano > foto RFEF > foto de BeSoccer.
 
 BeSoccer no tiene foto ni altura de todos los jugadores (en el Levante U19: 15 de 27 con foto, 5 con altura); lo que falte se completa a mano o desde la FFCV.
 
