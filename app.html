@@ -1132,7 +1132,7 @@ async function copyBsPhotos(teamId,st,BSM){
 function syncRoster(){
   try{migrateNames()}catch(e){}
   const t=team(); if(!t||!S.loaded.actas||!S.loaded.ffcv||!S.loaded.players) return;
-  const cod=ffCodOf(t); if(!cod) return; const nA=(S.actas||[]).length; if(SYNCED[t.id]===nA) return;
+  const cod=ffCodOf(t); if(!cod) return; let nA=(S.actas||[]).length; try{ nA=nA+'|'+((BSD(cod)||{pl:[]}).pl.length)+'|'+(S.assets?1:0) }catch(e){} if(SYNCED[t.id]===nA) return;
   let st; try{st=statsFor(cod)}catch(e){return} if(!st.players.length) return; SYNCED[t.id]=nA;
   let BSM={}; try{BSM=bsMapFor(cod,st)}catch(e){}
   const inSt=new Set(st.players.map(p=>String(p.cod)));
