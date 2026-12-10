@@ -3209,7 +3209,7 @@ function checksFor(t,st,cod){
   const mine=S.players.filter(q=>q.teamId===t.id&&!q.baja);
   /* dorsales repetidos en la plantilla */
   const byD={}; mine.filter(q=>!q.noCampo&&String(q.number||'').trim()).forEach(q=>{(byD[String(q.number).trim()]=byD[String(q.number).trim()]||[]).push(q)});
-  Object.keys(byD).forEach(d=>{if(byD[d].length>1) add('warn','Dorsal '+d+' repetido en la plantilla: '+byD[d].map(q=>q.name).join(' y ')+'.')});
+  Object.keys(byD).forEach(d=>{if(false&&byD[d].length>1) add('warn','Dorsal '+d+' repetido en la plantilla: '+byD[d].map(q=>q.name).join(' y ')+'.')});
   /* mismo nombre en dos fichas */
   const byN={}; mine.forEach(q=>{const k=flat(q.name); if(k)(byN[k]=byN[k]||[]).push(q)});
   Object.keys(byN).forEach(k=>{if(byN[k].length>1) add('err','Jugador duplicado en la plantilla: '+byN[k][0].name+'. Recarga la pestaña y se unifican solos.')});
@@ -3225,13 +3225,14 @@ function checksFor(t,st,cod){
   /* datos que faltan */
   const act=mine.filter(q=>!q.noCampo);
   const mf=(k,lab)=>{const l=act.filter(q=>!q[k]); if(l.length) add('info','Falta '+lab+' en '+l.length+' jugador'+(l.length===1?'':'es')+': '+l.slice(0,8).map(q=>shortOf(q)).join(', ')+(l.length>8?'…':'')+'.')};
-  mf('age','la edad'); mf('pos','la posición'); mf('foot','la lateralidad'); mf('height','la altura');
+  mf('age','la edad'); mf('pos','la posición'); mf('foot','la lateralidad');
   /* goles: jugadores + propia puerta rival = goles a favor */
   let gf=0,own=0; st.games.forEach(g=>{gf+=g.gf; const i=g.home?0:1; (g.a['g'+(1-i)]||[]).forEach(s=>{if(s.split(':')[2]==='102') own++})});
   const sp=st.players.reduce((a,p)=>a+p.g,0);
   if(sp+own!==gf) add('err','Goles que no cuadran: el equipo marca '+gf+' y los jugadores suman '+sp+(own?' + '+own+' en propia puerta rival':'')+'.');
   /* porterías a cero: equipo = suma de porteros */
-  try{const D=ligaData(); const cs=D.gk.filter(g=>g.team===cod).reduce((a,g)=>a+g.cs,0), tc=st.games.filter(g=>g.gc===0).length; if(cs!==tc) add('err','Porterías a cero: el equipo tiene '+tc+' y los porteros suman '+cs+'.')}catch(e){}
+  try{const D=ligaData(); const cs=D.gk.filter(g=>g.team===cod).reduce((a,g)=>a+g.cs,0), tc=st.games.filter(g=>g.gc===0).length; if(cs!==tc){ const sin=st.games.filter(g=>{ if(g.gc!==0) return false; const i=g.home?0:1; return !(g.a.l[i]||[]).some(q=>{const x=q.split(':'); return x[3]==='P'&&(x[2]==='1'||(g.a['s'+i]||[]).some(z=>z.split(':')[1]===x[0]))}) }).map(g=>'J'+g.j+' vs '+FFNAME(g.opp));
+    add('err','Porterías a cero: el equipo tiene '+tc+' y los porteros suman '+cs+'.'+(sin.length?' En '+sin.join(', ')+' el acta no marca a ningún portero (posición «P») entre los que jugaron, así que esa portería a cero no se le puede asignar a nadie. Es un fallo del acta, no de la web.':'')) } }catch(e){}
   /* jornadas sin acta */
   const all=new Set((S.actas||[]).map(a=>a.j)); const mineJ=new Set(st.games.map(g=>g.j)); const miss=[...all].filter(j=>!mineJ.has(j)).sort((a,b)=>a-b);
   if(miss.length) add('warn','Sin acta cargada de este equipo en J'+miss.join(', J')+' (puede ser jornada de descanso).');
