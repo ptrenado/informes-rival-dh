@@ -2326,6 +2326,8 @@ function act(name,el,ev){
     case 'alta-player': {const p=player(el.dataset.id);if(p){const q=Object.assign({},p);delete q.baja;commit('players',q);toast(p.name+' vuelve a la plantilla.');render()}break}
     case 'open-goles': if(S.coverEdit) break; S.view='refs'; S.goles=true; S.gTab=S.gTab||'res'; render(); window.scrollTo(0,0); break;
     case 'st-go': { const t=document.getElementById(el.dataset.v); if(t){ const nb=document.querySelector('.st-nav'), off=(nb?nb.getBoundingClientRect().height:0)+8, y=t.getBoundingClientRect().top+window.scrollY-off-6; window.scrollTo({top:Math.max(0,y),behavior:'smooth'}) } break; }
+    case 'gk-fix': { const sel=document.getElementById('gkf-'+el.dataset.k); if(!sel||!sel.value) break; const o=Object.assign({},ligaDoc().gkfix||{}); o[el.dataset.k]=sel.value; ligaSet('gkfix',o); LGC=null; render(); break; }
+    case 'gk-unfix': { const o=Object.assign({},ligaDoc().gkfix||{}); delete o[el.dataset.k]; ligaSet('gkfix',o); LGC=null; render(); break; }
     case 'g-tab': S.gTab=el.dataset.v; render(); window.scrollTo(0,0); break;
     case 'g-side': S.gSide=el.dataset.v; render(); break;
     case 'g-mode': S.gMode=el.dataset.v; render(); break;
@@ -3205,7 +3207,7 @@ function viewStats(){
 
 /* ---------- revisión de datos y comparación con mi equipo ---------- */
 function checksFor(t,st,cod){
-  const out=[]; const add=(lvl,msg)=>out.push({lvl:lvl,msg:msg});
+  const out=[]; const add=(lvl,msg,html)=>out.push({lvl:lvl,msg:msg,html:html||''});
   const mine=S.players.filter(q=>q.teamId===t.id&&!q.baja);
   /* dorsales repetidos en la plantilla */
   const byD={}; mine.filter(q=>!q.noCampo&&String(q.number||'').trim()).forEach(q=>{(byD[String(q.number).trim()]=byD[String(q.number).trim()]||[]).push(q)});
@@ -3231,8 +3233,17 @@ function checksFor(t,st,cod){
   const sp=st.players.reduce((a,p)=>a+p.g,0);
   if(sp+own!==gf) add('err','Goles que no cuadran: el equipo marca '+gf+' y los jugadores suman '+sp+(own?' + '+own+' en propia puerta rival':'')+'.');
   /* porterías a cero: equipo = suma de porteros */
-  try{const D=ligaData(); const cs=D.gk.filter(g=>g.team===cod).reduce((a,g)=>a+g.cs,0), tc=st.games.filter(g=>g.gc===0).length; if(cs!==tc){ const sin=st.games.filter(g=>{ if(g.gc!==0) return false; const i=g.home?0:1; return !(g.a.l[i]||[]).some(q=>{const x=q.split(':'); return x[3]==='P'&&(x[2]==='1'||(g.a['s'+i]||[]).some(z=>z.split(':')[1]===x[0]))}) }).map(g=>'J'+g.j+' vs '+FFNAME(g.opp));
-    add('err','Porterías a cero: el equipo tiene '+tc+' y los porteros suman '+cs+'.'+(sin.length?' En '+sin.join(', ')+' el acta no marca a ningún portero (posición «P») entre los que jugaron, así que esa portería a cero no se le puede asignar a nadie. Es un fallo del acta, no de la web.':'')) } }catch(e){}
+  try{const D=ligaData(); const cs=D.gk.filter(g=>g.team===cod).reduce((a,g)=>a+g.cs,0), tc=st.games.filter(g=>g.gc===0).length; if(cs!==tc){
+    const fixes=ligaDoc().gkfix||{};
+    st.games.forEach(g=>{ if(g.gc!==0) return; const i=g.home?0:1, key=g.a.c+'|'+i; if(fixes[key]) return;
+      const hasGk=(g.a.l[i]||[]).some(q=>{const x=q.split(':'); return x[3]==='P'&&(x[2]==='1'||(g.a['s'+i]||[]).some(z=>z.split(':')[1]===x[0]))}); if(hasGk) return;
+      const cand=(g.a.l[i]||[]).map(q=>q.split(':')).filter(x=>x[2]==='1'||(g.a['s'+i]||[]).some(z=>z.split(':')[1]===x[0])).map(x=>x[0]);
+      const sel='<select class="in" id="gkf-'+esc(key)+'" aria-label="Portero que jugó">'+cand.map(c=>'<option value="'+esc(c)+'">'+esc(PNAME(c))+'</option>').join('')+'</select> <button type="button" class="btn" data-act="gk-fix" data-k="'+esc(key)+'">Anotarle la portería a cero</button>';
+      add('err','Porterías a cero: en la J'+g.j+' contra '+FFNAME(g.opp)+' el equipo dejó la portería a cero, pero el acta no marca a ningún portero. Elige quién jugó de portero ese día:','<div class="gkfix" style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+sel+'</div>') });
+    if(!out.some(o=>/^Porterías a cero/.test(o.msg))) add('err','Porterías a cero: el equipo tiene '+tc+' y los porteros suman '+cs+'.');
+  }
+  const fx=ligaDoc().gkfix||{}; Object.keys(fx).forEach(k=>{ const g=st.games.find(q=>q.a.c+'|'+(q.home?0:1)===k); if(g) add('info','Portería a cero de la J'+g.j+' asignada a mano a '+PNAME(fx[k])+'.',' <button type="button" class="btn" data-act="gk-unfix" data-k="'+esc(k)+'">Quitar</button>') });
+  }catch(e){}
   /* jornadas sin acta */
   const all=new Set((S.actas||[]).map(a=>a.j)); const mineJ=new Set(st.games.map(g=>g.j)); const miss=[...all].filter(j=>!mineJ.has(j)).sort((a,b)=>a-b);
   if(miss.length) add('warn','Sin acta cargada de este equipo en J'+miss.join(', J')+' (puede ser jornada de descanso).');
@@ -3242,7 +3253,7 @@ function checksHTML(t,st,cod){
   const L=checksFor(t,st,cod); const maxJ=Math.max(0,...(S.actas||[]).map(a=>a.j)); const nx=maxJ+1;
   const ic={err:'⛔',warn:'⚠️',info:'ℹ️'}; const bad=L.filter(x=>x.lvl!=='info').length;
   return '<details class="panel ck"'+(bad?' open':'')+'><summary><b>Revisión de datos</b> · '+(bad?bad+' aviso'+(bad===1?'':'s')+' importante'+(bad===1?'':'s'):'todo cuadra')+(L.length>bad?' · '+(L.length-bad)+' nota'+(L.length-bad===1?'':'s'):'')+'</summary>'
-   +(L.length?'<ul class="ck-l">'+L.map(x=>'<li class="'+x.lvl+'">'+ic[x.lvl]+' '+esc(x.msg)+'</li>').join('')+'</ul>':'<p class="st-note">Sin incidencias.</p>')
+   +(L.length?'<ul class="ck-l">'+L.map(x=>'<li class="'+x.lvl+'">'+ic[x.lvl]+' '+esc(x.msg)+(x.html||'')+'</li>').join('')+'</ul>':'<p class="st-note">Sin incidencias.</p>')
    +'<p class="st-note">Datos cargados hasta la jornada '+maxJ+'.</p></details>';
 }
 function cmpTeam(cod){
@@ -3948,7 +3959,7 @@ const tcrest=cod=>{const u=crestOf(cod); return u?'<img class="tcr" src="'+esc(u
 const mineTag=cod=>cod===LEV_COD?'<span class="mine">Mi equipo</span>':'';
 let LGC=null;
 function ligaData(){
-  const key=(S.actas||[]).length+':'+(S.ffcv||[]).length; if(LGC&&LGC.key===key) return LGC;
+  const key=(S.actas||[]).length+':'+(S.ffcv||[]).length+':'+JSON.stringify(ligaDoc().gkfix||{}); if(LGC&&LGC.key===key) return LGC;
   const cods={}; (S.actas||[]).forEach(a=>{cods[a.L]=1;cods[a.V]=1});
   const pl=[]; const gk={};
   Object.keys(cods).map(Number).forEach(c=>{ let st; try{st=statsFor(c)}catch(e){return}
@@ -3968,7 +3979,9 @@ function ligaData(){
       g.min+=en-st0; g.pj++; g.gc+=conc.filter(m=>m>st0&&m<=en).length; segs.push({g:g,d:en-st0,s:st0});
     });
     /* portería a cero del equipo: se la anota el portero que más minutos jugó ese partido (así la suma de porteros = la del equipo) */
-    if(total===0&&segs.length){segs.sort((x,y)=>y.d-x.d||x.s-y.s); segs[0].g.cs++}
+    if(total===0){ const fx=(ligaDoc().gkfix||{})[a.c+'|'+i];
+      if(fx){ const g=gk[fx]||(gk[fx]={cod:fx,team:team,min:0,gc:0,pj:0,cs:0}); g.cs++ }
+      else if(segs.length){segs.sort((x,y)=>y.d-x.d||x.s-y.s); segs[0].g.cs++} }
   }));
   LGC={key:key,pl:pl,gk:Object.values(gk)}; return LGC;
 }
