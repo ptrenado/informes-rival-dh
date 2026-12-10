@@ -954,14 +954,14 @@ function scoreHTML(m,t){
   const hs=m.cond==='V'?m.gc:m.gf, as=m.cond==='V'?m.gf:m.gc;
   const has=String(hs||'').trim()!==''&&String(as||'').trim()!=='';
   const meH=m.cond!=='V';
-  const oc=m.oppCrest||(teamByName(m.opp)||{}).crest; const cH=meH?t.crest:oc, cA=meH?oc:t.crest;
+  const oc=m.oppCrest||(teamByName(m.opp)||{}).crest||escIdFor(m.opp), mc=t.crest||escIdFor(t.name); const cH=meH?mc:oc, cA=meH?oc:mc;
   return '<span class="tm'+(meH?' me':'')+'">'+crestHTML(cH)+esc(home||'—')+'</span><span class="sc">'+(has?esc(hs)+' – '+esc(as):'vs')+'</span><span class="tm'+(meH?'':' me')+'">'+esc(away||'—')+crestHTML(cA)+'</span>';
 }
 function sheetHTML(m,t,stat){
   if(S.fmt==='2') return sheetHTML2(m,t,stat);
   const meta=[m.jornada?'Jornada '+esc(m.jornada):'',fmtDate(m.date)].filter(Boolean).join(' · ')||'Informe de partido';
   return '<div class="sheet'+(stat?' exporting':'')+'"'+(stat?'':' id="sheet"')+'>'
-   +'<div class="sh-head"><div><div class="sh-team">'+crestHTML(t.crest)+esc(t.name)+'</div><div class="sh-meta">'+meta+'</div></div><div class="sh-score">'+scoreHTML(m,t)+'</div></div>'
+   +'<div class="sh-head"><div><div class="sh-team">'+crestHTML(t.crest||escIdFor(t.name))+esc(t.name)+'</div><div class="sh-meta">'+meta+'</div></div><div class="sh-score">'+scoreHTML(m,t)+'</div></div>'
    +'<div class="sh-main">'
    +'<div class="sh-col"><div class="col-h"><span>Once inicial</span><span class="fm">'+esc(parseForm(m.formStart)?m.formStart:'—')+'</span></div>'+pitchHTML(m,'start',stat)+'</div>'
    +'<div class="sh-mid"><div class="box subs'+((m.subs||[]).length>3?' many':'')+((m.subs||[]).length>6?' tight':'')+'"><h3>Cambios</h3>'+subsSheet(m,stat)+'</div></div>'
@@ -982,7 +982,7 @@ function cardHTML(p,stat){
 function sheetHTML2(m,t,stat,wide){
   const meta=[m.jornada?'Jornada '+esc(m.jornada):'',fmtDate(m.date)].filter(Boolean).join(' · ')||'Informe de partido';
   return '<div class="sheet f2'+(wide?' wide':'')+(stat?' exporting':'')+'"'+(stat?'':' id="sheet"')+'>'
-   +'<div class="sh-head"><div><div class="sh-team">'+crestHTML(t.crest)+esc(t.name)+'</div><div class="sh-meta">'+meta+'</div></div><div class="sh-score">'+scoreHTML(m,t)+'</div></div>'
+   +'<div class="sh-head"><div><div class="sh-team">'+crestHTML(t.crest||escIdFor(t.name))+esc(t.name)+'</div><div class="sh-meta">'+meta+'</div></div><div class="sh-score">'+scoreHTML(m,t)+'</div></div>'
    +'<div class="sh-main">'
    +'<div class="sh-col"><div class="col-h"><span>Once inicial</span><span class="fm">'+esc(parseForm(m.formStart)?m.formStart:'—')+'</span></div>'+pitchHTML(m,'start',stat,wide)+'</div>'
    +'<div class="sh-mid"><div class="box subs'+((m.subs||[]).length>3?' many':'')+((m.subs||[]).length>6?' tight':'')+'"><h3>Cambios</h3>'+subsSheet(m,stat)+'</div>'+cardsBox(m)+'</div>'
@@ -1083,7 +1083,7 @@ function campoSheet(t){
       toks+=place(p,x,y);
     });
   });
-  return '<div class="pl-sheet" id="sheet"><div class="pl-head"><div class="sh-team">'+crestHTML(t.crest)+esc(t.name)+'</div>'+coachHeadHTML(t)+'</div>'
+  return '<div class="pl-sheet" id="sheet"><div class="pl-head"><div class="sh-team">'+crestHTML(t.crest||escIdFor(t.name))+esc(t.name)+'</div>'+coachHeadHTML(t)+'</div>'
    +'<div class="pitch big" style="width:'+TK.W+'px;height:'+TK.H+'px">'+PITCH+toks+'</div>'
    +(bench.length?'<div class="pl-bench"><b>Sin posición asignada</b>'+bench.map(p=>tokenHTML(p)).join('')+'</div>':'')+'</div>';
 }
@@ -1447,7 +1447,13 @@ function darkText(hex){const c=hex.replace('#','');const v=[0,2,4].map(i=>parseI
 const ligaDoc=()=>S.liga.find(x=>x.id==='g6')||{id:'g6'};
 /* Escudos incluidos en la web: cada equipo del grupo recibe el suyo automáticamente si no tiene otro */
 const ESC_ID={"UCAM C.F.": "709467aa13cc42bcfef71dba88b0cd03", "Patacona C.F.": "41985730658536b9c815c095b6954b2e", "R.C.D. Mallorca": "31bc432e631e425f305dc5b201e40590", "Murcia Promises C.F.": "f4bbc6977f964b74967b77a576e2ef1e", "Villarreal C.F.": "836346b0cc85b5ca0989de14171b0634", "Kelme C.F.": "83f1b57053632f7056ec9db8ca126e0a", "Real Murcia C.F.": "5e2c3453a62d5ce4b11f19f59ea52b0e", "Penya Arrabal": "01036b437da2f40805075274df45ed14", "Elche C.F.": "83f5dddc8658acb5adcbccb00850c531", "C.D. Castellón": "5c55fbb6c322d196aa6ad97fe95d62cc", "C.D. San Francisco": "5123fe4e57caab60d1e49758499185fe", "Levante U.D.": "93830318319233e18f22dd67d55648d8", "Torrent C.F.": "1f4300dc76f64d0de307bba3e1214c37", "Valencia C.F.": "5f2e8e1d0daf70df83ba6bcbbcd0feeb", "F.C. Cartagena": "9f28960de1602fa8c3c393a556397469", "C.D. Roda": "5abd6ebefed500e6d7c394874f540b5a"}, ESC_RFEF='a7ef90629686cdafeba3f8e96b974d22';
-const escIdFor=n=>{const k=flat(ALIAS(n));const e=Object.keys(ESC_ID).find(x=>flat(ALIAS(x))===k);return e?ESC_ID[e]:null};
+/* Emparejado flexible: los nombres largos de la RFEF («Real Murcia Club de Fútbol, S.A.D.») también reciben el escudo de su equipo */
+const ESC_KEYS=[['murcia promises','Murcia Promises C.F.'],['ucam','UCAM C.F.'],['universidad catolica','UCAM C.F.'],['real murcia','Real Murcia C.F.'],['kelme','Kelme C.F.'],['cartagena','F.C. Cartagena'],['patacona','Patacona C.F.'],['roda','C.D. Roda'],['torrent','Torrent C.F.'],['penya arrabal','Penya Arrabal'],['san francisco','C.D. San Francisco'],['castellon','C.D. Castellón'],['mallorca','R.C.D. Mallorca'],['elche','Elche C.F.'],['villarreal','Villarreal C.F.'],['levante','Levante U.D.'],['valencia','Valencia C.F.']];
+const escIdFor=n=>{
+  const k=flat(ALIAS(n)); const e=Object.keys(ESC_ID).find(x=>flat(ALIAS(x))===k); if(e) return ESC_ID[e];
+  const f=' '+flat(n||'')+' '; const h=ESC_KEYS.find(x=>f.indexOf(' '+x[0]+' ')>=0);
+  return h?ESC_ID[h[1]]:null;
+};
 const crestTeam=n=>{const t=teamByName(n); if(t&&t.crest) return t; const id=escIdFor(n); return id?Object.assign({name:n},t||{},{crest:id}):t};
 let escSeeded=false;
 function seedEsc(){
@@ -3449,7 +3455,7 @@ function rpBlocks(t){
   if(rpOn('port')){B.push({sec:'Portada',cover:true,html:rpCoverPage(t,st)}); if(st){const L2=rpEstadio(t)+rpCover(t,st,col)+summaryHTML(st,cod,col,'k'), R2=summaryHTML(st,cod,col,'a')+nextMatchHTML(st,cod); B.push({sec:'Resumen del rival',np:true,fill:true,natW:820,cols:{L:L2,R:R2},html:'<div class="rp-2c"><div class="rp-c1">'+L2+'</div><div class="rp-c2">'+R2+'</div></div>'})} else {B.push({sec:'Resumen del rival',np:true,html:rpEstadio(t)}); B.push({html:rpCover(t,st,col)})}}
   if(st&&rpOn('arb')&&cod!==LEV_COD){rpRefBlock(st,cod).forEach(b=>B.push(b))}
   if(rpOn('alin')&&ffCodOf(t)!==LEV_COD){const ms=matchesAsc().slice(-5).reverse(); const hoy=new Date().toLocaleDateString('es-ES'); for(let q=0;q<ms.length;q+=2){const pr=ms.slice(q,q+2), one=pr.length===1, k=one?1:(1075-16)/2/740, wd=740*k, X0=one?24+(1075-740)/2:24;
-      B.push({sec:'Últimas 5 alineaciones',cover:true,html:'<div style="position:relative;width:1123px;height:794px;background:#F8F9F6"><div class="rp-hd" style="position:absolute;left:24px;top:24px;width:1075px;box-sizing:border-box"><span class="rp-hl">'+crestHTML(t.crest)+'<b>'+esc(t.name)+'</b> · informe del rival · Últimas 5 alineaciones</span><span>Levante U.D. · '+esc(hoy)+'</span></div>'
+      B.push({sec:'Últimas 5 alineaciones',cover:true,html:'<div style="position:relative;width:1123px;height:794px;background:#F8F9F6"><div class="rp-hd" style="position:absolute;left:24px;top:24px;width:1075px;box-sizing:border-box"><span class="rp-hl">'+crestHTML(t.crest||escIdFor(t.name))+'<b>'+esc(t.name)+'</b> · informe del rival · Últimas 5 alineaciones</span><span>Levante U.D. · '+esc(hoy)+'</span></div>'
         +pr.map((m,n)=>'<div style="position:absolute;left:'+Math.round(X0+n*(wd+16))+'px;top:78px;transform:scale('+k.toFixed(4)+');transform-origin:0 0">'+sheetHTML(m,t,true).replace('class="sheet f2 exporting"','class="sheet f2 exporting" style="height:'+Math.round(690/k)+'px"')+'</div>').join('')+'</div>'})}}
   if(rpOn('campo')&&ffCodOf(t)!==LEV_COD){B.push({sec:'Plantilla en el campo',portrait:true,html:campoSheet(t)})}
   if(rpOn('juego')){try{const jh=juegoHTML(cod,true); if(jh) B.push({sec:'Contextos de juego',np:true,fill:true,html:jh})}catch(e){console.error(e)}}
@@ -3624,7 +3630,7 @@ async function rpRenderPages(t,prog,opts){
     const OUT=[];
     for(let i=0;i<pages.length;i++){
       const pg=pages[i]; const host=document.createElement('div'); host.className='rp-host exporting'; host.style.cssText='position:absolute;left:-10000px;top:0';
-      const hd='<div class="rp-hd"><span class="rp-hl">'+((opts&&opts.hdl)||crestHTML(t.crest)+'<b>'+esc(t.name)+'</b> · informe del rival')+(pg.sec?' · '+esc(pg.sec):'')+'</span><span>'+esc(me)+' · '+esc(hoy)+' · pág. '+(i+1)+'/'+pages.length+'</span></div>';
+      const hd='<div class="rp-hd"><span class="rp-hl">'+((opts&&opts.hdl)||crestHTML(t.crest||escIdFor(t.name))+'<b>'+esc(t.name)+'</b> · informe del rival')+(pg.sec?' · '+esc(pg.sec):'')+'</span><span>'+esc(me)+' · '+esc(hoy)+' · pág. '+(i+1)+'/'+pages.length+'</span></div>';
       const bodyOpen='<div class="rp-body" style="position:relative;width:'+BW+'px;height:'+(PH-2*PAD-HD)+'px;overflow:hidden">';
       if(pg.portrait) host.innerHTML='<div class="rp-page rp-port" style="width:794px;height:1123px">'+pg.html+'</div>';
       else if(pg.cover) host.innerHTML='<div class="rp-page" style="width:'+PW+'px;height:'+PH+'px">'+pg.html+'</div>';
