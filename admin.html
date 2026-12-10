@@ -288,6 +288,7 @@ async function dlApply(){
     DLPEND=null; $('rev6').innerHTML='<b>Guardado ✔</b> Abre la web: sección Dieligen.';
   }catch(e){L('ERROR: '+(e.code||e.message)); $('rev6').innerHTML='<b class="warn">Error al guardar: '+(e.code||e.message)+'</b>'; }
 }
+try{ if(window.name&&window.name.indexOf('{"dlPack"')===0){ var pk=JSON.parse(window.name); window.name=''; dlReview(pk) } }catch(e){ L('No se pudieron leer los datos de Dieligen: '+e.message) }
 var LPPEND=null;
 async function lpReview(d){
   L('LaPreferente: recibidos '+d.teams.length+' equipos. Comparando con los equipos de la RFEF…');
