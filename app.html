@@ -1583,7 +1583,7 @@ async function updClick(){
 function coverHTML(mode){
   const eq=mode==='eq';
   let h='<div class="cover cv-home'+(eq?' cv-eq':'')+'">'+coverBG()+'<div class="cv-bar">'+(eq?'<button class="btn" data-act="home" style="font-weight:700">← Portada</button>':'<button class="btn" data-act="start" style="font-weight:700;margin-right:auto">← Inicio</button>')+updBtn()+(S.assets?(S.coverEdit?'<label class="btn" style="cursor:pointer">'+(ligaDoc().bg?'Cambiar':'Subir')+' escudo de fondo<input type="file" accept="image/*" hidden data-liga="bg" aria-label="Escudo de fondo"></label>'+(ligaDoc().bg?'<button class="btn" data-act="bg-del">Quitar fondo</button>':''):'')+'<button class="btn" data-act="cover-edit">'+(S.coverEdit?'Terminar edición':'Editar portada')+'</button>':'')+'</div>'
-   +'<div class="cv-head">'+logoHTML('rfef','RFEF')+'<div class="cv-title"><b>'+(eq?'Equipos':'Rivales')+'</b><span>División de Honor Juvenil · Grupo 7 · Temporada 2026-2027</span></div></div>';
+   +'<div class="cv-head">'+logoHTML('rfef','RFEF')+'<div class="cv-title"><b>Rivales</b><span>División de Honor Juvenil · Grupo 7 · Temporada 2026-2027</span></div></div>';
   if(!eq){
     const refSub=(()=>{let sub='Datos de la RFEF';try{if(S.loaded.actas){const q=refStats();const tt=refTotals(); sub=tt.total+' árbitros · '+q.T.pj+' partidos'}}catch(e){}return sub})();
     const chips=a=>'<small class="chips">'+a.map(x=>'<i>'+x+'</i>').join('')+'</small>';
@@ -1592,7 +1592,7 @@ function coverHTML(mode){
     const icPiz='<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="2" y="2" width="116" height="86" rx="9" fill="#37474F"/><rect x="8" y="8" width="104" height="74" rx="4" fill="#2E7D32"/><g fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.6"><rect x="12" y="12" width="96" height="66"/><path d="M60 12V78"/><circle cx="60" cy="45" r="10"/><rect x="12" y="28" width="16" height="34"/><rect x="92" y="28" width="16" height="34"/></g><g stroke="#fff" stroke-width="1.5"><circle cx="30" cy="36" r="4.5" fill="#1E88E5"/><circle cx="30" cy="56" r="4.5" fill="#1E88E5"/><circle cx="52" cy="45" r="4.5" fill="#1E88E5"/><circle cx="74" cy="30" r="4.5" fill="#E53935"/><circle cx="76" cy="58" r="4.5" fill="#E53935"/><circle cx="92" cy="45" r="4.5" fill="#E53935"/></g><path d="M56 45 C66 38 80 36 88 40" fill="none" stroke="#FDD835" stroke-width="2.4" stroke-dasharray="4 3" stroke-linecap="round"/><path d="M88 40 L81 37.5 M88 40 L83 46" stroke="#FDD835" stroke-width="2.4" stroke-linecap="round"/></svg>';
     const icArb=ICARB;
     return h+'<div class="cv5">'
-      +tile('open-equipos',icEq,'Equipos',chips([G6.length+' Equipos','Fichas','Alineaciones','Informes']),'#1E3A8A')
+      +tile('open-equipos',icEq,'Rivales',chips([(G6.length-1)+' equipos','Fichas','Alineaciones','Informes']),'#1E3A8A')
       +tile('open-goles','⚽','Datos goles 26‑27',chips(['Franjas','Origen','Comparativas']),'#C2410C')
       +tile('open-liga','🏆','Clasificación y rankings',chips(['Liga','Goleadores','Tarjetas','Porteros']),'#1B5E20')
       +tile('open-pizarra',icPiz,'Pizarra táctica',chips(['Jugadas','Fotogramas','Animación']),'#6B21A8')
@@ -1600,7 +1600,7 @@ function coverHTML(mode){
       +'</div></div>';
   }
   h+='<div class="cv-grid">';
-  G6SORT().forEach(n=>{
+  G6SORT().filter(x=>x!=='Levante U.D.').forEach(n=>{
     const t=teamByName(n), col=(t&&t.color)||G6COL[n]||'#2F6DB5', TB=teamBg(n,col), tc=TB.light?'#16202a':'#fff';
     const np=t?S.matches.filter(m=>m.teamId===t.id).length:0, nj=t?S.players.filter(p=>p.teamId===t.id&&!p.baja).length:0;
     const sub=t&&(np||nj)?np+' partido'+(np===1?'':'s')+' · '+nj+' jugador'+(nj===1?'':'es'):'Sin datos todavía';
