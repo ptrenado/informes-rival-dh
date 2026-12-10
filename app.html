@@ -793,7 +793,7 @@ function posSelect(id,val,name){
 const TABS2=[['partido','Partido'],['fichas','Fichas de jugador'],['campo','Plantilla'],['stats','Datos'],['juego','Juego'],['alin','Alineación'],['informe','Informe']];
 const TABS_LEV=[['partido','Partido'],['campo','Plantilla'],['stats','Datos'],['informe','Informe']];
 const TABICON={golesL:'⚽',clasL:'🏆',partido:'⚽',fichas:'🪪',campo:'👥',plantilla:'👥',stats:'📊',juego:'🎯',alin:'📋',informe:'📄'};
-const LEVX=[['golesL','Goles'],['clasL','Clasificación']];
+const LEVX=[];
 const isLevT=t=>{try{return !!t&&ffCodOf(t)===LEV_COD}catch(e){return false}};
 const tabsList=()=>((S.view==='app'&&isLevT(team()))?TABS_LEV.concat(LEVX):TABS2).filter(t=>!(window.__MOB&&t[0]==='pizarra'));
 const PLN=()=>S.fmt==='2'?'Jugadores':'Plantilla';
@@ -1773,7 +1773,7 @@ function render(){
   const v=$('#view');
   document.body.classList.toggle('home',S.view==='start'||S.view==='lev'||S.view==='home'||S.view==='equipos'); document.body.classList.toggle('homefull',S.view==='start'||S.view==='lev'||S.view==='home'||S.view==='equipos');
   try{ applyChrome() }catch(e){}
-  if((S.tab==='golesL'||S.tab==='clasL')&&!isLevT(team())) S.tab='partido';
+  if(S.tab==='golesL'||S.tab==='clasL') S.tab='stats';
   if((S.tab==='fichas'||S.tab==='juego'||S.tab==='alin')&&S.view==='app'&&isLevT(team())) S.tab='partido';
   if(S.view==='start') v.innerHTML=startHTML();
   else if(S.view==='lev') v.innerHTML=levMenuHTML();
@@ -3202,7 +3202,11 @@ function stNav(h){
 }
 function viewStatsMoved(){
   const t=team(); if(!t) return '<div class="empty">Elige un equipo.</div>';
-  return dlGate(()=>{ const w=Object.values(S.dl.T).find(x=>flat(ALIAS(x.app))===flat(ALIAS(t.name))); if(!w) return '<div class="empty">Este equipo no está en los datos de Dieligen del Grupo 7.</div>'; return dlTeamView(w.id,true) });
+  return dlGate(()=>{
+    const w=Object.values(S.dl.T).find(x=>flat(ALIAS(x.app))===flat(ALIAS(t.name)));
+    if(!w) return '<div class="panel"><b>No encuentro «'+esc(t.name)+'» en los datos de Dieligen.</b><p class="st-note">Equipos disponibles: '+esc(Object.values(S.dl.T).map(x=>x.app).join(' · '))+'</p></div>';
+    try{ return dlTeamView(w.id,true) }catch(e){ console.error(e); return '<div class="panel"><b>No se han podido pintar los datos de '+esc(t.name)+'.</b><p class="st-note">'+esc(e&&e.message||String(e))+'</p></div>' }
+  });
 }
 function viewStats(BO){
   let _l=0,h=''; const mk=k=>{ if(BO){BO[k]=h.slice(_l);_l=h.length} };
