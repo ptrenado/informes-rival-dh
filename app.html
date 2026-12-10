@@ -463,6 +463,8 @@ textarea.in{min-height:110px;resize:vertical}
   .prow .c-short,.prow .c-pos{grid-column:span 2}
   .prow .c-foot{grid-column:span 2}
   .prow .c-age{grid-column:span 2}
+  sup.lp{font-size:.62em;font-weight:700;opacity:.6;margin-left:2px;letter-spacing:.02em;vertical-align:super}
+  .in.lp-in{box-shadow:inset 3px 0 0 #9aa4c7}
   .prow .c-del{grid-column:4;grid-row:1}
   .prow .c-av{grid-row:1}
 }
@@ -736,6 +738,9 @@ const X='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><pat
 const BALL='<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5.3" fill="#fff" stroke="#13231B" stroke-width="1"/><path d="M6 3.3l2.3 1.7-.9 2.7H4.6L3.7 5z" fill="#13231B"/></svg>';
 const EV_TYPES=[['y','Amarilla'],['r','Roja'],['g','Gol'],['og','Gol en propia']];
 const FEET=['','Diestro','Zurdo'];
+const LPTAG='<sup class="lp" title="Dato de LaPreferente (no oficial)">(LP)</sup>';
+const lpIs=(p,k)=>!!(p&&p.lp&&p.lp[k]&&String(p[k]||'')===String(p.lp[k]));
+function byTxt(p){ const y=String(p&&p.by||'').trim(); if(/^\d{4}$/.test(y)) return esc(y)+(lpIs(p,'by')?LPTAG:''); const a=String(p&&p.age||'').trim(); return /^\d{1,2}$/.test(a)?'~'+(new Date().getFullYear()-(+a)):'—' }
 const POS2=['Portero','Lateral derecho','Lateral izquierdo','Central','Carrilero derecho','Carrilero izquierdo','Mediocentro','Interior derecho','Interior izquierdo','Extremo derecho','Extremo izquierdo','Mediapunta','Delantero'];
 function mapPos2(v){
   const q=String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(); if(!q) return '';
@@ -975,12 +980,12 @@ function sheetHTML(m,t,stat){
 }
 function cardHTML(p,stat){
   if(S.fmt==='2') return cardHTML2(p,stat);
-  const pos=esc(p.pos||'—'), foot=esc(p.foot||'—');
+  const pos=esc(p.pos||'—')+(lpIs(p,'pos')?LPTAG:''), foot=esc(p.foot||'—');
   const desc=stat?'<div class="ta">'+esc(p.desc||'')+'</div>'
     :'<textarea class="ta" id="f-desc-'+esc(p.id)+'" data-k="desc:'+esc(p.id)+'" data-live="desc" data-pid="'+esc(p.id)+'" rows="4" maxlength="260" placeholder="Describe al jugador en 3-4 líneas" aria-label="Descripción de '+esc(p.name)+'">'+esc(p.desc||'')+'</textarea>';
   return '<article class="pcard" id="pc-'+esc(p.id)+'"><div class="pc-top"><div class="pc-photo"'+photoStyle(p)+'>'+(phSrc(p)?'':esc(initials(p.name)))+'</div>'
    +'<div class="pc-id"><div class="pc-head"><div class="pc-num">'+esc(p.number||'–')+'</div><div class="pc-name">'+esc(p.name)+'</div></div>'
-   +'<dl class="pc-meta"><div><dt>Posición</dt><dd>'+pos+'</dd></div><div><dt>Lateralidad</dt><dd>'+foot+'</dd></div><div><dt>Edad</dt><dd>'+(String(p.age||'').trim()?esc(String(p.age).trim())+' años':'—')+'</dd></div></dl></div></div>'+desc+'</article>';
+   +'<dl class="pc-meta"><div><dt>Posición</dt><dd>'+pos+'</dd></div><div><dt>Lateralidad</dt><dd>'+foot+'</dd></div><div><dt>Año nac.</dt><dd>'+byTxt(p)+'</dd></div></dl></div></div>'+desc+'</article>';
 }
 
 /* ---------- formato 2 (copia del formato 1) ---------- */
@@ -994,12 +999,12 @@ function sheetHTML2(m,t,stat,wide){
    +'</div></div>';
 }
 function cardHTML2(p,stat){
-  const pos=esc(p.pos||'—'), foot=esc(p.foot||'—');
+  const pos=esc(p.pos||'—')+(lpIs(p,'pos')?LPTAG:''), foot=esc(p.foot||'—');
   const desc=stat?'<div class="ta">'+esc(p.desc||'')+'</div>'
     :'<textarea class="ta" id="f-desc-'+esc(p.id)+'" data-k="desc:'+esc(p.id)+'" data-live="desc" data-pid="'+esc(p.id)+'" rows="4" maxlength="260" placeholder="Describe al jugador en 3-4 líneas" aria-label="Descripción de '+esc(p.name)+'">'+esc(p.desc||'')+'</textarea>';
   return '<article class="pcard f2" id="pc-'+esc(p.id)+'"><div class="pc-top"><div class="pc-photo"'+photoStyle(p)+'>'+(phSrc(p)?'':esc(initials(p.name)))+'</div>'
    +'<div class="pc-id"><div class="pc-head"><div class="pc-num">'+esc(p.number||'–')+'</div><div class="pc-name">'+esc(p.name)+'</div></div>'
-   +'<dl class="pc-meta"><div><dt>Posición</dt><dd>'+pos+'</dd></div><div><dt>Lateralidad</dt><dd>'+foot+'</dd></div><div><dt>Edad</dt><dd>'+(String(p.age||'').trim()?esc(String(p.age).trim())+' años':'—')+'</dd></div></dl></div></div>'+desc+'</article>';
+   +'<dl class="pc-meta"><div><dt>Posición</dt><dd>'+pos+'</dd></div><div><dt>Lateralidad</dt><dd>'+foot+'</dd></div><div><dt>Año nac.</dt><dd>'+byTxt(p)+'</dd></div></dl></div></div>'+desc+'</article>';
 }
 
 
@@ -1050,7 +1055,7 @@ function markCells(p){
 function footBadge(v){const q=flat(v||''); if(!q) return ''; if(/zurd|izq/.test(q)) return '<span class="fb i">Z</span>'; if(/diest|der/.test(q)) return '<span class="fb d">D</span>'; return ''}
 function tokenHTML(p,st){
   let nm=shortOf(p); if(nm.length>12) nm=nm.slice(0,11)+'…';
-  return '<div class="tk" data-pid="'+esc(p.id)+'"'+(st?' style="'+st+'"':'')+'><button class="tk-x" data-act="tk-del" data-id="'+esc(p.id)+'" title="Quitar del campo" aria-label="Quitar a '+esc(p.name)+' del campo">×</button><div class="ph"'+photoStyle(p)+'>'+(phSrc(p)?'':esc(initials(p.name)))+'<span class="num">'+esc(p.number||'–')+'</span>'+footBadge(p.foot)+'</div><div class="nm">'+esc(nm)+'</div>'+(p.age||p.height?'<span class="mt" title="'+(p.age?esc(p.age)+' años':'')+(p.age&&p.height?' · ':'')+(p.height?esc(p.height)+' cm':'')+'">'+(p.age?esc(p.age)+'a':'')+(p.age&&p.height?' · ':'')+(p.height?esc(p.height)+'cm':'')+'</span>':'')+[[p.mark,p.markTxt],[p.mark2,p.markTxt2]].filter(m=>MARKS[m[0]]).map(m=>'<div class="mk" title="'+esc(m[1]||MARKS[m[0]].t)+'">'+markSVG(m[0])+((m[1]||'').trim()?'<span>'+esc(m[1])+'</span>':'')+'</div>').join('')+'</div>';
+  return '<div class="tk" data-pid="'+esc(p.id)+'"'+(st?' style="'+st+'"':'')+'><button class="tk-x" data-act="tk-del" data-id="'+esc(p.id)+'" title="Quitar del campo" aria-label="Quitar a '+esc(p.name)+' del campo">×</button><div class="ph"'+photoStyle(p)+'>'+(phSrc(p)?'':esc(initials(p.name)))+'<span class="num">'+esc(p.number||'–')+'</span>'+footBadge(p.foot)+'</div><div class="nm">'+esc(nm)+'</div>'+(p.by||p.age||p.height?(()=>{const y=/^\d{4}$/.test(String(p.by||''))?String(p.by):(p.age?'~'+(new Date().getFullYear()-(+p.age)):''); return '<span class="mt" title="'+(y?'Año '+esc(y):'')+(y&&p.height?' · ':'')+(p.height?esc(p.height)+' cm':'')+'">'+esc(y)+(y&&p.height?' · ':'')+(p.height?esc(p.height)+'cm':'')+'</span>'})():'')+[[p.mark,p.markTxt],[p.mark2,p.markTxt2]].filter(m=>MARKS[m[0]]).map(m=>'<div class="mk" title="'+esc(m[1]||MARKS[m[0]].t)+'">'+markSVG(m[0])+((m[1]||'').trim()?'<span>'+esc(m[1])+'</span>':'')+'</div>').join('')+'</div>';
 }
 function coachHeadHTML(t){
   if(!t.coachPhoto&&!String(t.coachName||'').trim()) return '';
@@ -1136,9 +1141,10 @@ async function copyBsPhotos(teamId,st,BSM){
 function syncRoster(){
   try{migrateNames()}catch(e){}
   const t=team(); if(!t||!S.loaded.actas||!S.loaded.ffcv||!S.loaded.players) return;
-  const cod=ffCodOf(t); if(!cod) return; let nA=(S.actas||[]).length; try{ nA=nA+'|'+((BSD(cod)||{pl:[]}).pl.length)+'|'+(S.assets?1:0)+'|'+Object.keys(FFmap('fotos_rfef')).length }catch(e){} if(SYNCED[t.id]===nA) return;
+  const cod=ffCodOf(t); if(!cod) return; let nA=(S.actas||[]).length; try{ nA=nA+'|'+((BSD(cod)||{pl:[]}).pl.length)+'|'+(S.assets?1:0)+'|'+Object.keys(FFmap('fotos_rfef')).length+'|'+((LPD(cod)||{pl:[]}).pl.length) }catch(e){} if(SYNCED[t.id]===nA) return;
   let st; try{st=statsFor(cod)}catch(e){return} if(!st.players.length) return; SYNCED[t.id]=nA;
   let BSM={}; try{BSM=bsMapFor(cod,st)}catch(e){}
+  let LPM={}; try{LPM=lpMapFor(cod,st)}catch(e){}
   const inSt=new Set(st.players.map(p=>String(p.cod)));
   st.players.forEach(p=>{
     const dor=p.dorsal.split('/')[0]||''; const b=BSM[p.cod]; const raw=FFPLAYER(p.cod), nm=compactName(raw), sh=surname(raw);
@@ -1149,7 +1155,15 @@ function syncRoster(){
     const photo=pFoto(p.cod,null).replace('/_blob/','');
     let x=findPlayerDoc(t.id,p.cod,niceName(raw),dor);
     if(x&&x.name&&flat(x.name)===flat(niceName(raw))&&nm!==x.name) x=Object.assign({},x,{name:nm});
-    const nx=Object.assign({id:newId('p'),teamId:t.id,number:dor,desc:''},x||{},{ffcod:p.cod,age:age!=null?age:((x&&x.age)||''),name:(x&&x.name&&!(x.ffcod&&!flat(x.name).split(' ').some(w=>w.length>2&&flat(nm).split(' ').indexOf(w)>=0)))?x.name:nm,short:(x&&x.short&&x.name&&!(x.ffcod&&!flat(x.name).split(' ').some(w=>w.length>2&&flat(nm).split(' ').indexOf(w)>=0)))?x.short:sh,pos:(x&&x.pos)||pos,foot:(x&&x.foot)||foot,height:(x&&x.height)||hgt,photo:(x&&x.photo)||photo});
+    /* año de nacimiento y posición: manual/RFEF/BeSoccer primero; LaPreferente solo rellena huecos y se marca (LP) */
+    const lpr=LPM[p.cod], lpx=(x&&x.lp)||{};
+    const bym=b&&b.nac?/(\d{2})\/(\d{2})\/(\d{4})/.exec(b.nac):null, byBS=bym?bym[3]:'';
+    const curBy=x&&x.by&&!(lpx.by&&String(x.by)===String(lpx.by))?String(x.by):'', byLP=lpr&&lpr.by?String(lpr.by):'';
+    const byF=curBy||byBS||byLP, lpBy=!curBy&&!byBS&&byLP?byLP:'';
+    const curPos=x&&x.pos&&!(lpx.pos&&x.pos===lpx.pos)?x.pos:''; let lpPos=lpr&&(lpr.pe||lpr.pos)?(S.fmt==='2'?(mapPos2(lpr.pe||lpr.pos)||mapPos2(lpr.pos)||''):(lpr.pe||lpr.pos)):'';
+    const posF=curPos||pos||(b&&b.pos?'':lpPos), lpPs=!curPos&&!pos&&!(b&&b.pos)&&lpPos?lpPos:'';
+    const lpo=lpr?{}:Object.assign({},lpx); if(lpr){ if(lpBy) lpo.by=lpBy; if(lpPs) lpo.pos=lpPs }
+    const nx=Object.assign({id:newId('p'),teamId:t.id,number:dor,desc:''},x||{},{by:byF,lp:lpo,ffcod:p.cod,age:age!=null?age:((x&&x.age)||''),name:(x&&x.name&&!(x.ffcod&&!flat(x.name).split(' ').some(w=>w.length>2&&flat(nm).split(' ').indexOf(w)>=0)))?x.name:nm,short:(x&&x.short&&x.name&&!(x.ffcod&&!flat(x.name).split(' ').some(w=>w.length>2&&flat(nm).split(' ').indexOf(w)>=0)))?x.short:sh,pos:posF,foot:(x&&x.foot)||foot,height:(x&&x.height)||hgt,photo:(x&&x.photo)||photo});
     { const rf=FFmap('fotos_rfef')[p.cod]; if(rf&&(!nx.photo||nx.photo===rf||nx.photoSrc==='bs')){ nx.photo=rf; nx.photoSrc='rfef' } }
     if(!x||JSON.stringify(x)!==JSON.stringify(nx)) commit('players',nx,{silent:true});
   });
@@ -1159,7 +1173,7 @@ function syncRoster(){
   Object.values(g).forEach(l=>{ if(l.length<2) return;
     const sc=q=>q.ffcod&&inSt.has(String(q.ffcod))?4:q.ffcod?2:0; l.sort((a,b)=>sc(b)-sc(a));
     const keep=Object.assign({},l[0]);
-    l.slice(1).forEach(o=>{['photo','pos','foot','height','age','cx','cy','desc','noCampo','baja'].forEach(k=>{if((keep[k]===undefined||keep[k]===''||keep[k]===null)&&o[k]!==undefined&&o[k]!==''&&o[k]!==null) keep[k]=o[k]}); mergePlayerRefs(o.id,keep.id); removeDoc('players',o.id)});
+    l.slice(1).forEach(o=>{['photo','pos','foot','height','age','by','cx','cy','desc','noCampo','baja'].forEach(k=>{if((keep[k]===undefined||keep[k]===''||keep[k]===null)&&o[k]!==undefined&&o[k]!==''&&o[k]!==null) keep[k]=o[k]}); mergePlayerRefs(o.id,keep.id); removeDoc('players',o.id)});
     commit('players',keep,{silent:true});
   });
 }
@@ -1170,14 +1184,14 @@ function bajasHTML(){
 }
 function completarPanel(t){
   const ps=teamPlayers(); if(!ps.length) return '';
-  const miss=p=>({pos:!p.pos,foot:!p.foot,age:!p.age,h:!p.height});
+  const miss=p=>({pos:!p.pos,foot:!p.foot,age:!p.by&&!p.age,h:!p.height});
   const nm=ps.filter(p=>{const m=miss(p);return m.pos||m.foot||m.age||m.h}).length;
   const row=p=>{const m=miss(p), k=p.id;
     return '<tr'+(p.noCampo?' style="opacity:.55"':'')+'><td>'+esc(p.number||'–')+'</td><td><input class="in" id="cp-'+k+'-name" data-f="pl:'+k+':name" data-k="pl:'+k+':name" maxlength="60" value="'+esc(p.name)+'" aria-label="Nombre completo"></td><td><input class="in" id="cp-'+k+'-short" data-f="pl:'+k+':short" data-k="pl:'+k+':short" maxlength="30" value="'+esc(shortOf(p))+'" aria-label="Nombre en el campo de '+esc(p.name)+'" title="'+esc(p.name)+'"></td>'
      +'<td><select class="in'+(m.pos?' miss':'')+'" id="cp-'+k+'-pos" data-f="pl:'+k+':pos" data-k="pl:'+k+':pos" aria-label="Posición">'+posSelect('cp'+k,p.pos||'')+'</select></td>'
      +'<td><select class="in'+(m.foot?' miss':'')+'" id="cp-'+k+'-foot" data-f="pl:'+k+':foot" data-k="pl:'+k+':foot" aria-label="Lateralidad">'+opts(FEET.map(f=>[f,f||'—']),p.foot||'')+'</select></td>'
      +'<td><select class="in" data-f="pl:'+k+':noCampo" data-k="pl:'+k+':noCampo" aria-label="Aparece en el campo">'+opts([['','Sí'],['1','No']],p.noCampo?'1':'')+'</select></td>'
-     +'<td><input class="in'+(m.age?' miss':'')+'" id="cp-'+k+'-age" data-f="pl:'+k+':age" data-k="pl:'+k+':age" inputmode="numeric" maxlength="2" value="'+esc(p.age||'')+'" aria-label="Edad" placeholder="Edad"></td>'
+     +'<td><input class="in'+(m.age?' miss':'')+(lpIs(p,'by')?' lp-in':'')+'" id="cp-'+k+'-by" data-f="pl:'+k+':by" data-k="pl:'+k+':by" inputmode="numeric" maxlength="4" value="'+esc(p.by||'')+'" aria-label="Año de nacimiento" placeholder="Año"'+(lpIs(p,'by')?' title="Dato de LaPreferente (LP), no oficial"':'')+'></td>'
      +'<td><input class="in'+(m.h?' miss':'')+'" id="cp-'+k+'-h" data-f="pl:'+k+':height" data-k="pl:'+k+':height" inputmode="numeric" maxlength="3" value="'+esc(p.height||'')+'" aria-label="Altura en centímetros" placeholder="cm"></td>'+markCells(p)+'<td><button class="btn icon c-del" data-act="del-player" data-id="'+k+'" title="Quitar de la plantilla (se mantiene en alineaciones, estadísticas y partidos jugados)" aria-label="Quitar a '+esc(p.name)+' de la plantilla">'+X+'</button></td></tr>'};
   return '<section class="panel"><h2 class="hb" style="--c:#C2185B"><span class="em">'+IC('list')+'</span>Completar datos de la plantilla</h2>'+(()=>{const q=ps.filter(p=>!p.foot&&!p.noCampo); return q.length?'<p class="st-note" style="background:color-mix(in srgb,#E0A100 18%,var(--surface));border-left:4px solid #E0A100;padding:8px 10px;border-radius:8px;color:var(--ink)"><b>⚠ Lateralidad sin confirmar:</b> '+q.map(p=>esc(shortOf(p))).join(', ')+'. Elígela a mano o pídemela y la busco.</p>':''})()+'<p class="st-note">Quita del campo a quien no quieras ver (jugadores de otras categorías que solo juegan un partido): sigue en la plantilla y en Estadísticas. Rellena aquí lo que falte sin salir de la pestaña. En amarillo lo que falta ('+nm+' jugador'+(nm===1?'':'es')+'). Lo que escribas se guarda y se coloca solo en el campo.</p><div class="st-scroll"><table class="st cp-tab"><thead><tr><th>#</th><th>Nombre completo</th><th>Nombre en campo</th><th>Posición</th><th>Lateralidad</th><th>En el campo</th><th>Edad</th><th>Altura</th><th>Objeto</th><th>Significado</th><th></th></tr></thead><tbody>'+ps.map(row).join('')+'</tbody></table></div>'+(()=>{const q=ps.filter(p=>p.noCampo); return q.length?'<div class="rst">Quitados del campo:'+q.map(p=>'<button data-act="tk-add" data-id="'+esc(p.id)+'" title="Volver a poner en el campo">+ '+esc(shortOf(p))+'</button>').join('')+'</div>':''})()+'</section>';
 }
@@ -1390,7 +1404,7 @@ function playerRow(p){
    +'<input class="in c-short" id="pl-'+k+'-short" data-f="pl:'+k+':short" data-k="pl:'+k+':short" aria-label="Nombre en el campo" placeholder="Nombre en campo" value="'+esc(shortOf(p))+'">'
    +(S.fmt==='2'?'<select class="in c-pos" id="pl-'+k+'-pos" data-f="pl:'+k+':pos" data-k="pl:'+k+':pos" aria-label="Posición">'+posSelect(k,p.pos||'')+'</select>':'<input class="in c-pos" id="pl-'+k+'-pos" list="positions" data-f="pl:'+k+':pos" data-k="pl:'+k+':pos" aria-label="Posición" placeholder="Posición" value="'+esc(p.pos||'')+'">')
    +'<select class="in c-foot" id="pl-'+k+'-foot" data-f="pl:'+k+':foot" data-k="pl:'+k+':foot" aria-label="Lateralidad">'+opts(FEET.map(f=>[f,f||'Lateralidad']),p.foot||'')+'</select>'
-   +'<input class="in c-age" id="pl-'+k+'-age" data-f="pl:'+k+':age" data-k="pl:'+k+':age" inputmode="numeric" maxlength="2" aria-label="Edad" placeholder="Edad" value="'+esc(p.age||'')+'">'
+   +'<input class="in c-age'+(lpIs(p,'by')?' lp-in':'')+'" id="pl-'+k+'-by" data-f="pl:'+k+':by" data-k="pl:'+k+':by" inputmode="numeric" maxlength="4" aria-label="Año de nacimiento" placeholder="Año nac."'+(lpIs(p,'by')?' title="Dato de LaPreferente (LP), no oficial"':'')+' value="'+esc(p.by||'')+'">'
    +'<button class="btn icon c-del" data-act="del-player" data-id="'+k+'" title="Quitar de la plantilla (sus datos se mantienen en alineaciones, estadísticas y partidos)" aria-label="Quitar a '+esc(p.name)+' de la plantilla">'+X+'</button></div>';
 }
 function viewPlantilla(){
@@ -1408,7 +1422,7 @@ function viewPlantilla(){
   h+='<section class="panel" style="margin-top:16px"><h2>'+PLN()+' · '+ps.length+' jugador'+(ps.length===1?'':'es')+'</h2>';
   if(!ps.length) h+='<p class="hint" style="margin:0">Aún no hay jugadores. Añádelos arriba.</p>';
   else{
-    h+='<div class="phead"><span></span><span>Dorsal</span><span>Nombre completo</span><span>Nombre en campo</span><span>Posición</span><span>Lateralidad</span><span>Edad</span><span></span></div>';
+    h+='<div class="phead"><span></span><span>Dorsal</span><span>Nombre completo</span><span>Nombre en campo</span><span>Posición</span><span>Lateralidad</span><span>Año nac.</span><span></span></div>';
     ps.forEach(p=>{h+=playerRow(p)});
   }
   h+='</section>';
@@ -2461,7 +2475,7 @@ const FFNAME=cod=>ALIAS(FFmap('equipos')[cod])||('Equipo '+cod);
 const FFPLAYER=cod=>FFmap('nombres')[cod]||('Jugador '+cod);
 const FFREF=cod=>FFmap('arbitros')[cod]||('Árbitro '+cod);
 const FFEDAD=c=>FFmap('edades')[c];
-function ageOf(c){const x=FFEDAD(c); if(x&&x[0]!==''&&x[0]!=null) return +x[0]; const d=(S.players||[]).find(q=>String(q.ffcod)===String(c)&&String(q.age||'').trim()!==''); return d&&!isNaN(+d.age)?+d.age:null}
+function ageOf(c){const x=FFEDAD(c); if(x&&x[0]!==''&&x[0]!=null) return +x[0]; const d=(S.players||[]).find(q=>String(q.ffcod)===String(c)&&String(q.age||'').trim()!==''); if(d&&!isNaN(+d.age)) return +d.age; const e=(S.players||[]).find(q=>String(q.ffcod)===String(c)&&/^\d{4}$/.test(String(q.by||''))); return e?new Date().getFullYear()-(+e.by):null}
 function licTag(c,teamCod){const x=FFEDAD(c); if(!x||!x[1]||+x[1]===+teamCod) return ''; return '<small class="lic" title="Tiene la ficha en otro equipo y juega aquí">Ficha: '+esc(x[2]||('equipo '+x[1]))+(x[3]?' · '+esc(x[3]):'')+'</small>'}
 /* tarjetas corregidas: 2 amarillas sin marcar = doble; amarilla con sanción que no es de ciclo (arts. 119/120) = roja; ajustes manuales (ffcv/ajustes) */
 function tarj(a,k){
@@ -2503,7 +2517,7 @@ function migrateNames(){ /* una vez: nombres largos de la FFCV → nombre + 1.º
     const fc=[...new Set(l.filter(q=>q.ffcod).map(q=>String(q.ffcod)))]; if(fc.length>1&&new Set(fc.map(c=>flat(niceName(nm[c]||c)))).size>1) return; /* dos fichas RFEF de personas distintas: no se tocan */
     const sc=q=>(q.ffcod?2:0)+(q.photo?1:0); l.sort((a,b)=>sc(b)-sc(a));
     const keep=Object.assign({},l[0]);
-    l.slice(1).forEach(o=>{['photo','pos','foot','height','age','cx','cy','desc','noCampo','baja'].forEach(k=>{if((keep[k]===undefined||keep[k]===''||keep[k]===null)&&o[k]!==undefined&&o[k]!==''&&o[k]!==null) keep[k]=o[k]}); mergePlayerRefs(o.id,keep.id); removeDoc('players',o.id)});
+    l.slice(1).forEach(o=>{['photo','pos','foot','height','age','by','cx','cy','desc','noCampo','baja'].forEach(k=>{if((keep[k]===undefined||keep[k]===''||keep[k]===null)&&o[k]!==undefined&&o[k]!==''&&o[k]!==null) keep[k]=o[k]}); mergePlayerRefs(o.id,keep.id); removeDoc('players',o.id)});
     commit('players',keep,{silent:true});
   });
 }
@@ -2826,6 +2840,18 @@ async function delFoto(cod){
   try{await S.assets.delete(old)}catch(e){}
 }
 const BSIMG=ph=>ph?'https://cdn.resfu.com/img_data/players/medium/'+ph+'.jpg?size=120x&lossy=1':'';
+const LPC={};
+function LPD(cod){ const m=FFmap('lp_'+cod); if(!m||!m.pl) return null; if(LPC[cod]&&LPC[cod].src===m) return LPC[cod].v; const v={pl:m.pl}; LPC[cod]={src:m,v:v}; return v }
+function lpMapFor(cod,st){ /* {codFFCV: filaLaPreferente}; por nombre completo, asignación única; la edad descarta falsos enlaces */
+  const d=LPD(cod); if(!d||!d.pl) return {};
+  const cand=[]; st.players.forEach(p=>{ const f=new Set(flat(FFPLAYER(p.cod)).split(' ').filter(w=>w.length>=3)), ag=ageOf(p.cod);
+    d.pl.forEach((b,i)=>{ const toks=flat(b.n||'').split(' ').filter(w=>w.length>=3); let sc=0; toks.forEach(w=>{ if(f.has(w)) sc++ });
+      if(sc<2&&!(sc===1&&toks.length===1)) return; if(ag!=null&&b.a!=null&&b.a!==''&&Math.abs(+b.a-ag)>1) return;
+      cand.push({c:p.cod,i:i,s:sc}) }) });
+  cand.sort((a,b)=>b.s-a.s); const out={}, usedB={};
+  cand.forEach(x=>{ if(out[x.c]||usedB[x.i]) return; out[x.c]=d.pl[x.i]; usedB[x.i]=1 });
+  return out;
+}
 function bsScore(ffname,dorsals,age,b){
   const f=flat(ffname).split(' ').filter(Boolean); let s=0, full=0;
   flat(b.n).split(' ').filter(Boolean).forEach(t=>{ if(t.length>=2){ if(f.indexOf(t)>=0){s+=2;full++} } else if(f.some(x=>x.charAt(0)===t)) s+=0.5 });
@@ -3234,7 +3260,7 @@ function checksFor(t,st,cod){
   /* datos que faltan */
   const act=mine.filter(q=>!q.noCampo);
   const mf=(k,lab)=>{const l=act.filter(q=>!q[k]); if(l.length) add('info','Falta '+lab+' en '+l.length+' jugador'+(l.length===1?'':'es')+': '+l.slice(0,8).map(q=>shortOf(q)).join(', ')+(l.length>8?'…':'')+'.')};
-  mf('age','la edad'); mf('pos','la posición'); mf('foot','la lateralidad');
+  mf('by','el año de nacimiento'); mf('pos','la posición'); mf('foot','la lateralidad');
   /* goles: jugadores + propia puerta rival = goles a favor */
   let gf=0,own=0; st.games.forEach(g=>{gf+=g.gf; const i=g.home?0:1; (g.a['g'+(1-i)]||[]).forEach(s=>{if(s.split(':')[2]==='102') own++})});
   const sp=st.players.reduce((a,p)=>a+p.g,0);
