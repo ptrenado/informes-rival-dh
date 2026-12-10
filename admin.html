@@ -40,6 +40,9 @@ button{padding:9px 14px;border:0;border-radius:8px;background:#25317f;color:#fff
 <li>Abre <b>www.lapreferente.com</b> (cualquier página) y pulsa el favorito. Lee la plantilla 2026/2027 de los 16 equipos y la ficha de cada jugador (año de nacimiento, posición). Tarda unos minutos; deja la pestaña abierta.</li>
 <li>Vuelve a esta pestaña y guarda. En la web solo se rellenan los huecos (lo oficial, BeSoccer o lo escrito a mano manda) y esos datos salen con (LP).</li></ol>
 <div id="rev5"></div></div>
+<div class="box" id="b9" style="display:none"><b>5c. Datos de Dieligen (liga, partidos, jugadores)</b>
+<p style="margin:8px 0">Se cargan desde la página de Dieligen con sesión iniciada; aquí solo aparece el resumen y el botón para guardar.</p>
+<div id="rev6"></div></div>
 <div class="box" id="b7" style="display:none"><b>6. Cargar fotos de los jugadores (RFEF)</b>
 <ol style="line-height:1.5;margin:8px 0 8px 18px;padding:0">
 <li>Arrastra este botón a tu barra de favoritos (una sola vez; se actualiza solo): <a id="bmfo" href="#" style="display:inline-block;padding:6px 12px;background:#8E1B3C;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">Cargar fotos RFEF</a></li>
@@ -64,7 +67,7 @@ button{padding:9px 14px;border:0;border-radius:8px;background:#25317f;color:#fff
 (function(){
 var $=function(i){return document.getElementById(i)}, L=function(t){var l=$('log');l.textContent+=t+'\n';l.scrollTop=l.scrollHeight};
 firebase.initializeApp(window.FIREBASE_CONFIG); var auth=firebase.auth(), db=firebase.firestore();
-auth.onAuthStateChanged(function(u){ $('b2').style.display=$('b3').style.display=$('b4').style.display=$('b5').style.display=$('b6').style.display=$('b7').style.display=$('b8').style.display=u?'block':'none'; $('who').textContent=u?('Sesión: '+u.email):''; });
+auth.onAuthStateChanged(function(u){ $('b2').style.display=$('b3').style.display=$('b4').style.display=$('b5').style.display=$('b6').style.display=$('b7').style.display=$('b8').style.display=$('b9').style.display=u?'block':'none'; $('who').textContent=u?('Sesión: '+u.email):''; });
 $('in').onclick=function(){auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value).then(function(){L('Sesión iniciada.')}).catch(function(e){L('No se pudo entrar: '+(e.code||e.message))})};
 var DATA=null;
 $('file').onchange=function(){var f=this.files[0]; if(!f)return; var r=new FileReader(); r.onload=function(){try{DATA=JSON.parse(r.result);var n=0;Object.keys(DATA.docs).forEach(function(c){n+=Object.keys(DATA.docs[c]).length});n+=Object.keys(DATA.imgs||{}).length;L('Archivo leído: '+n+' documentos.');$('imp').disabled=false}catch(e){L('Archivo no válido.')}}; r.readAsText(f)};
@@ -158,11 +161,12 @@ $('bmdh').onclick=function(e){e.preventDefault();alert('No lo pulses aquí: arr�
 $('bm2').onclick=function(e){e.preventDefault();alert('No lo pulses aquí: arrástralo a la barra de favoritos.')};
 $('bm').onclick=function(e){e.preventDefault();alert('No lo pulses aquí: arrástralo a la barra de favoritos.')};
 window.addEventListener('message',function(ev){
-  if(ev.origin!=='https://ffcv.es'&&ev.origin!=='https://es.besoccer.com'&&ev.origin!=='https://www.lapreferente.com'&&ev.origin!=='https://lapreferente.com'&&!/^https:\/\/([a-z0-9-]+\.)*rfef\.es$/.test(ev.origin)) return; var d=ev.data||{};
+  if(ev.origin!=='https://ffcv.es'&&ev.origin!=='https://es.besoccer.com'&&ev.origin!=='https://coaches.ligen.football'&&ev.origin!=='https://www.lapreferente.com'&&ev.origin!=='https://lapreferente.com'&&!/^https:\/\/([a-z0-9-]+\.)*rfef\.es$/.test(ev.origin)) return; var d=ev.data||{};
   if(d.ffcvPing){try{ev.source.postMessage({ffcvReady:1},ev.origin)}catch(e){}return}
   if(d.ffcvActas) review(d);
   if(d.bsDh) bsReview(d);
   if(d.lpDh) lpReview(d);
+  if(d.dlPack) dlReview(d);
   if(d.fotosList) fotosWant(ev);
   if(d.rfefFotos) fotosReview(d);
   if(d.rfefDH) reviewRfef(d);
@@ -259,6 +263,30 @@ async function bsApply(){
     }
     BSPEND=null; $('rev3').innerHTML='<b>Guardado ✔</b> Abre la web: las fotos y los datos se colocan solos al abrir cada equipo.';
   }catch(e){L('ERROR: '+(e.code||e.message)); $('applyBs').disabled=false}
+}
+var DLPEND=null;
+function dlReview(d){
+  var n=Object.keys(d.games||{}).length;
+  DLPEND=d; var tb=0; Object.keys(d.games||{}).forEach(function(k){tb+=JSON.stringify(d.games[k]).length});
+  L('Dieligen: recibidos '+n+' partidos ('+Math.round(tb/1024)+' KB).');
+  $('rev6').innerHTML='<p><b>'+n+' partidos</b> de Dieligen ('+Math.round(tb/1024)+' KB), '+((d.index&&d.index.games)||[]).length+' en el calendario.</p><button id="applyDl">Guardar datos de Dieligen</button>';
+  $('applyDl').onclick=dlApply;
+}
+async function dlApply(){
+  var d=DLPEND; if(!d) return; $('applyDl').disabled=true;
+  try{
+    var by={}; Object.keys(d.games).forEach(function(k){var g=d.games[k]; (by[g.j]=by[g.j]||[]).push(g)});
+    var rs=Object.keys(by), done=0;
+    for(var i=0;i<rs.length;i++){
+      var js=JSON.stringify(by[rs[i]]); if(js.length>950000) throw new Error('jornada '+rs[i]+' demasiado grande');
+      await db.collection('imgs').doc('dl_r'+rs[i]).set({d:js,at:d.at}); done+=by[rs[i]].length;
+      $('rev6').innerHTML='Guardando… jornada '+rs[i]+' ('+done+' partidos)';
+    }
+    d.index.rounds=rs.map(Number).sort(function(a,b){return a-b});
+    await db.collection('imgs').doc('dl_index').set({d:JSON.stringify(d.index),at:d.at});
+    L('✔ Dieligen guardado: '+done+' partidos en '+rs.length+' jornadas.');
+    DLPEND=null; $('rev6').innerHTML='<b>Guardado ✔</b> Abre la web: sección Dieligen.';
+  }catch(e){L('ERROR: '+(e.code||e.message)); $('rev6').innerHTML='<b class="warn">Error al guardar: '+(e.code||e.message)+'</b>'; }
 }
 var LPPEND=null;
 async function lpReview(d){
