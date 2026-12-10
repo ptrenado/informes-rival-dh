@@ -151,6 +151,10 @@
   };
   var askWant=async function(ids,jors){want=null;if(!(win&&ready))return null;try{win.postMessage({dhList:1,ids:ids,jors:jors},AO)}catch(e){return null}for(var w2=0;w2<40&&!want;w2++)await sleep(300);return want};
   var actas=[],nombres={},arbitros={},flags=[],skipped=[],dbg=null,ids=[];
+  /* fotos de los jugadores: las actas las llevan; se recogen de las mismas actas que se leen (no se guardan en el navegador, solo viajan con el envío) */
+  var fotos={};
+  var fotosOf=function(d){var o={};Array.prototype.forEach.call(d.querySelectorAll('tr[onclick*="jugador="]'),function(tr){var c=(/jugador=(\d+)/.exec(tr.getAttribute('onclick'))||[])[1],im=tr.querySelector('img'),src=im?im.getAttribute('src'):'';if(c&&/^data:image\//.test(src)&&src.length>1500)o[c]=src});return o};
+  var hsh=function(t){var x=5381;for(var i=0;i<t.length;i++)x=((x*33)^t.charCodeAt(i))>>>0;return x.toString(16)};
   var sinActa=0;
   /* una jornada por pulsación: la que tienes abierta, leída de la propia página (pedir listados a la RFEF por detrás es lo que bloquea) */
   for(var j=cur;j<=cur&&!aborted;j++){
@@ -174,11 +178,12 @@
       try{var aurl='/pnfg/NPcd/NFG_CmpPartido?cod_primaria=1000120&CodActa='+m.acta+'&cod_acta='+m.acta;
         var html=await soft(aurl,'Titulares','el acta de '+m.local+' - '+m.visit);
         if(!html){aborted='La RFEF dejó de responder en la jornada '+j+'.';break}
-        var p=parseActa(dom(html),m,html);
+        var dh=dom(html),p=parseActa(dh,m,html);
         if(!p.acta.l[0].length||!p.acta.l[1].length){
           if(!dbg){var bt=clean(dom(html).body?dom(html).body.textContent:'');dbg={acta:m.acta,url:aurl,status:200,ct:'',len:html.length,titulares:(html.match(/Titulares/g)||[]).length,jugador:(html.match(/jugador=/g)||[]).length,texto:bt.slice(0,600),html:html.slice(0,3000)}}
           skipped.push(m.acta);continue}
         p.flags=p.flags.map(function(f){return 'J'+m.jor+' '+m.local+'-'+m.visit+': '+f});
+        try{Object.assign(fotos,fotosOf(dh))}catch(e){}
         CA[m.acta]=p;LS('dhj_rfef_actas',CA);nOk++;
       }catch(e){aborted='Error en un acta de la jornada '+j+': '+e;break}
       await sleep(PAUSA);
@@ -206,7 +211,12 @@
     ready=false;
     try{win=window.open(ADMIN,'dh_admin')}catch(e){}
     for(var w3=0;w3<40&&!ready&&win;w3++){try{win.postMessage({ffcvPing:1},AO)}catch(e){}await sleep(500)}
-    if(win&&ready){try{win.postMessage(pack,AO);return true}catch(e){}}
+    if(win&&ready){try{win.postMessage(pack,AO);
+      /* fotos de los jugadores de las actas leídas ahora (la imagen repetida en varios jugadores es el dibujo «sin foto»: se descarta) */
+      var cn={};Object.keys(fotos).forEach(function(c){var k=hsh(fotos[c]);cn[k]=(cn[k]||0)+1});
+      var fp={};Object.keys(fotos).forEach(function(c){if(cn[hsh(fotos[c])]<3)fp[c]=fotos[c]});
+      if(Object.keys(fp).length)win.postMessage({rfefFotos:1,fotos:fp,leidas:nOk,fallos:[],at:new Date().toISOString(),junto:1},AO);
+      return true}catch(e){}}
     return false;
   };
   say('Enviando a la página de administración…');

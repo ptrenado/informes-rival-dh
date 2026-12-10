@@ -81,7 +81,8 @@ Las actas de la RFEF llevan la foto de cada jugador convocado (de todos los equi
 1. En `admin.html`, bloque **«6. Cargar fotos de los jugadores (RFEF)»**: arrastra el botón **Cargar fotos RFEF** a favoritos (una sola vez).
 2. En marcadores.rfef.es (cualquier página) pulsa el favorito. Administración calcula las actas mínimas que cubren a los jugadores sin foto y el favorito las lee despacio (`rfef-fotos.js`).
 3. En administración, revisa la muestra y pulsa **Guardar fotos**. Se guardan como imágenes (`imgs/…`) y el mapa código→imagen en `ffcv/fotos_rfef`.
-4. La web las usa sola: salen en la plantilla del campo y en estadísticas. Prioridad: foto subida a mano > foto RFEF > foto de BeSoccer.
+4. Desde ahora, **«Cargar actas DH» ya recoge también las fotos** de las actas nuevas que lee y las guarda con el mismo botón Guardar de las actas (solo las que aún no estén). «Cargar fotos RFEF» queda para rellenar huecos (por ejemplo, las jornadas ya cargadas antes).
+5. La web las usa sola: salen en la plantilla del campo y en estadísticas. Prioridad: foto subida a mano > foto RFEF > foto de BeSoccer.
 
 BeSoccer no tiene foto ni altura de todos los jugadores (en el Levante U19: 15 de 27 con foto, 5 con altura); lo que falte se completa a mano o desde la FFCV.
 

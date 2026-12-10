@@ -196,13 +196,14 @@ async function fotosReview(d){
   $('rev4').innerHTML='<p><b>'+cs.length+' fotos</b> de '+d.leidas+' actas'+((d.fallos||[]).length?' <span class="warn">('+d.fallos.length+' actas sin leer: vuelve a pulsar el favorito más tarde y solo pedirá lo que falte)</span>':'')+'. Muestra:</p><div>'+th+'</div>'
     +(cs.length?'<p><button id="applyFo">Guardar fotos ('+cs.length+')</button></p>':'<b class="warn">No ha llegado ninguna foto.</b>');
   if(cs.length) $('applyFo').onclick=fotosApply;
+  if(d.junto&&cs.length) $('rev4').innerHTML+='<p style="color:#14532d"><b>Vienen con las actas:</b> se guardan solas al pulsar «Guardar» en las actas (solo las fotos que aún no estén).</p>';
 }
 function newImgId(){var a=new Uint8Array(16);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(b){return('0'+b.toString(16)).slice(-2)}).join('')}
 async function fotosApply(){
-  var d=FOPEND; if(!d) return; $('applyFo').disabled=true;
+  var d=FOPEND; if(!d) return; if($('applyFo')) $('applyFo').disabled=true;
   try{
     var doc=(await getDoc('ffcv','fotos_rfef'))||{map:{}}; doc.map=doc.map||{};
-    var cs=Object.keys(d.fotos), done=0;
+    var cs=Object.keys(d.fotos).filter(function(c){return !(d.junto&&doc.map[c])}), done=0;
     for(var i=0;i<cs.length;i+=15){
       await Promise.all(cs.slice(i,i+15).map(async function(c){
         var old=doc.map[c], id=newImgId();
@@ -326,7 +327,7 @@ async function apply(){
     if(P.dhCalCh){P.dhCal.actualizado=new Date().toISOString().slice(0,10);await putDoc('ffcv','calendario',P.dhCal)}
     if(P.calCh){P.calDoc.map[String(P.d.jor)]=P.calRows;P.calDoc.actualizado=new Date().toISOString().slice(0,10);await putDoc('ffcv','calendario',P.calDoc)}
     if(P.SR&&P.SR.add.length){P.SR.add.forEach(function(k){P.SR.st.map[k]=P.SR.nm[k]});P.SR.st.upd=new Date().toISOString().slice(0,10);await putDoc('ffcv','sanciones',P.SR.st)}
-    L('✔ Guardado: '+all.length+' actas, '+P.addN.length+' nombres, '+P.addA.length+' árbitros.'); PEND=null; $('rev').innerHTML='<b>Guardado ✔</b>';
+    L('✔ Guardado: '+all.length+' actas, '+P.addN.length+' nombres, '+P.addA.length+' árbitros.'); PEND=null; $('rev').innerHTML='<b>Guardado ✔</b>'; if(FOPEND&&FOPEND.junto){try{await fotosApply()}catch(e){L('ERROR fotos: '+(e.code||e.message))}}
   }catch(e){L('ERROR: '+(e.code||e.message)); $('apply').disabled=false}
 }
 })();
