@@ -883,6 +883,7 @@ function subscribe(col){
     if(S.loaded[col]&&sortKey(next)===sortKey(S[col])) return;
     S[col]=next; S.loaded[col]=true; ensureSelection();
     if(col==='teams'){ S.teams.forEach(t=>{ if(!t.crest){ const id=escIdFor(t.name); if(id) t.crest=id } }); if(!snap.fromCache) seedEsc(); }
+    if(col==='matches'&&!snap.fromCache&&!window.__MOB){ try{fillOppCrests()}catch(e){} }
     if(S.view==='plan'){ const ae=document.activeElement; if(S.plLab||S.plEdit||(ae&&ae.dataset&&ae.dataset.plf)) return }
     render();
   },()=>{S.loaded[col]=true;toast('No se pudieron leer algunos datos.');render()});
@@ -1294,7 +1295,7 @@ function metaPanel(m){
    +fld('Goles rival','m:gc',m.gc,'inputmode="numeric" maxlength="2"')
    +'<label class="fld"><span>Formación inicial</span><input class="in'+(fS?'':' bad')+'" id="f-m-formStart" list="forms" data-f="m:formStart" data-k="m:formStart" value="'+esc(m.formStart||'')+'" autocomplete="off">'+(fS?'':'<span class="err">Usa Con o sin portero, p. ej. 1-4-3-3 o 4-3-3</span>')+'</label>'
    +'</div>'
-   +(S.assets?'<div class="metagrid" style="margin-top:12px">'+crestField('team',team()&&team().crest,'Escudo de '+(team()?team().name:'tu rival'))+crestField('opp',m.oppCrest,'Escudo de '+(m.opp||'su contrario'))+'</div>':'')
+   +(S.assets?'<div class="metagrid" style="margin-top:12px">'+crestField('team',team()&&team().crest,'Escudo de '+(team()?team().name:'tu rival'))+crestField('opp',m.oppCrest||oppAutoCrest(m),'Escudo de '+(m.opp||'su contrario'))+'</div>':'')
    +'</section>';
 }
 function crestField(k,id,label){
@@ -1456,6 +1457,11 @@ const escIdFor=n=>{
 };
 const crestTeam=n=>{const t=teamByName(n); if(t&&t.crest) return t; const id=escIdFor(n); return id?Object.assign({name:n},t||{},{crest:id}):t};
 let escSeeded=false;
+/* Escudo del rival de cada partido: se rellena solo para todos los partidos de todos los equipos (los subidos a mano no se tocan) */
+const oppAutoCrest=m=>(teamByName(m.opp)||{}).crest||escIdFor(m.opp)||'';
+function fillOppCrests(){
+  (S.matches||[]).slice().forEach(m=>{ if(m.oppCrest||!m.opp) return; const id=oppAutoCrest(m); if(id) commit('matches',Object.assign({},m,{oppCrest:id}),{silent:true}) });
+}
 function seedEsc(){
   if(escSeeded) return; escSeeded=true;
   try{ G6.forEach(n=>{ const id=escIdFor(n); if(!id) return; const t=teamByName(n);
