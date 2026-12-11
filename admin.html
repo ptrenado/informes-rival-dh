@@ -315,6 +315,24 @@ async function ffApply(){
   }catch(e){L('ERROR: '+(e.code||e.message)); $('rev7').innerHTML='<b class="warn">Error: '+(e.code||e.message)+'</b>'}
 }
 try{ if(window.name&&window.name.indexOf('{"ffPack"')===0){ var fp=JSON.parse(window.name); window.name=''; ffReview(fp) } }catch(e){ L('No se pudieron leer las fotos FFCV: '+e.message) }
+
+var BSPEND=null;
+function bsReview(d){
+  BSPEND=d; $('bFf').style.display='block'; var n=Object.keys(d.map||{}).length;
+  L('Árbitros BeSoccer: recibidos '+n+' árbitros.');
+  $('rev7').innerHTML+='<hr><p><b>'+n+' árbitros</b> con su trayectoria de BeSoccer.</p><button id="applyBs">Guardar árbitros de BeSoccer</button>';
+  $('applyBs').onclick=bsApply;
+}
+async function bsApply(){
+  var d=BSPEND; if(!d) return; $('applyBs').disabled=true;
+  try{
+    var doc=(await getDoc('ffcv','arb_bs'))||{map:{}}; doc.map=doc.map||{};
+    Object.keys(d.map).forEach(function(k){doc.map[k]=d.map[k]}); doc.at=d.at||new Date().toISOString().slice(0,10);
+    await putDoc('ffcv','arb_bs',doc); L('✔ Árbitros BeSoccer guardados: '+Object.keys(d.map).length+'.'); BSPEND=null;
+    $('rev7').innerHTML+='<br><b>Árbitros BeSoccer guardados ✔</b>';
+  }catch(e){L('ERROR: '+(e.code||e.message))}
+}
+try{ if(window.name&&window.name.indexOf('{"bsPack"')===0){ var bp=JSON.parse(window.name); window.name=''; bsReview(bp) } }catch(e){ L('No se pudieron leer los árbitros de BeSoccer: '+e.message) }
 var LPPEND=null;
 async function lpReview(d){
   L('LaPreferente: recibidos '+d.teams.length+' equipos. Comparando con los equipos de la RFEF…');

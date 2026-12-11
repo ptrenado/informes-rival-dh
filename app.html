@@ -3910,6 +3910,17 @@ function refConcl(r,e,A,rows,INF){
     return h;
   }catch(err){ console.error(err); return '' }
 }
+function refBsBlock(nm){
+  try{
+    const m=FFmap('arb_bs'); const key=Object.keys(m).find(k=>flat(k)===flat(nm)); if(!key) return '';
+    const y=m[key].y||{}; const se=Object.keys(y).filter(s=>(y[s]||[]).length).sort().reverse(); if(!se.length) return '';
+    const f1=(a,n)=>n?(Math.round(10*a/n)/10).toFixed(1):'–';
+    let tb='', TP=0,TY=0,TR=0;
+    se.forEach(s=>{ y[s].forEach((r,i)=>{ TP+=r[1];TY+=r[2];TR+=r[3]; tb+='<tr><td>'+(i?'':'<b>'+esc(s.replace('/','-'))+'</b>')+'</td><td class="pn">'+esc(r[0].replace('Federación','RFEF').replace('División de Honor','DH'))+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+(r[3]||'')+'</td><td><b>'+f1(r[2]+r[3],r[1])+'</b></td></tr>' }) });
+    tb+='<tr class="lev"><td></td><td class="pn"><b>Total</b></td><td><b>'+TP+'</b></td><td><b>'+TY+'</b></td><td><b>'+TR+'</b></td><td><b>'+f1(TY+TR,TP)+'</b></td></tr>';
+    return '<details class="rf-det"><summary>📊 Trayectoria por competición · BeSoccer ('+TP+' partidos)</summary><div class="rf-detb"><p class="st-note">Fuente: BeSoccer. Incluye DH, 2ª RFEF, 3ª RFEF y otras competiciones de las últimas temporadas. Rojas = expulsiones directas y dobles amarillas.</p><div class="st-scroll"><table class="st"><thead><tr><th>Temp.</th><th>Competición</th><th>PJ</th><th>Amarillas</th><th>Rojas</th><th>Tarj./p.</th></tr></thead><tbody>'+tb+'</tbody></table></div></div></details>';
+  }catch(err){ return '' }
+}
 function refFicha(r,ent,INF){
   const e=ent||(r&&lpFor(r.cod))||null; const rows=(e&&e.m?e.m.filter(lpKeep):[]).slice().sort((a,b)=>String(b[0]).localeCompare(a[0]));
   const pm2=(x,n)=>n?(Math.round(100*x/n)/100).toFixed(2):'–'; const fm=d=>String(d).split('-').reverse().join('/');
@@ -3948,6 +3959,7 @@ function refFicha(r,ent,INF){
     let body=kpis(o,'')+tramos(m2.ty,m2.cov?'Con minuto en '+m2.cov+' de '+o.pj+' partidos.':'Sin minutos de tarjeta para esta categoría todavía.')+rowsT(b.rows)+teamsT(b.rows);
     if(b.ord===2&&b.sea==='25-26'){ try{body+=rfefDet(r?r.cod:null,e)}catch(x){} }
     h+=det(b.name+' · '+b.sea+' · '+o.pj+' partidos',false,two2(body)) });
+  try{ if(r) h+=refBsBlock(FFREF(r.cod)); else if(e) h+=refBsBlock(e.n) }catch(x){}
   if(!r&&!blocks.length) h+='<p class="st-note">Sin partidos en las categorías seguidas (lapreferente.com).</p>';
   return h;
 }
