@@ -568,6 +568,7 @@ table.st tbody tr.lev>td{background:color-mix(in srgb,#4F8DF7 11%,var(--surface)
 .rf-bar{height:8px;border-radius:999px;background:var(--line);overflow:hidden;display:flex}.rf-bar i{display:block;height:100%}.rf-lbl{display:flex;justify-content:space-between;font-size:12px;margin:8px 0 3px;color:var(--muted)}.rf-lbl b{color:var(--ink)}
 .rf-up{font:600 11px var(--f-body,inherit);color:var(--accent);text-decoration:underline;background:none;border:0;padding:0;cursor:pointer}.rf-lev{margin-top:8px;font-size:12px;color:var(--muted)}
 .rf-det{border:1px solid var(--line,#d7dbe0);border-radius:10px;margin:8px 0;background:var(--card,#fff)}.rf-det>summary{cursor:pointer;padding:10px 12px;font-weight:700;list-style:none}.rf-det>summary::-webkit-details-marker{display:none}.rf-det>summary::before{content:'▸';display:inline-block;width:16px;color:var(--accent)}.rf-det[open]>summary::before{content:'▾'}.rf-detb{padding:0 12px 12px}
+.rf-cc ul{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:5px}.rf-cc li{padding:6px 10px;border-radius:8px;background:#f4f6ff;font-size:13px;line-height:1.35}.rf-vl p{margin:4px 0 0;padding:8px 12px;border-radius:8px;background:#fff8e1;font-size:13px;line-height:1.4}
 .rf-hd{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin:0 0 12px}.rf-hd-l{flex:1 1 300px;min-width:0;display:flex;gap:16px;align-items:center}.rf-hd-t{min-width:0}.rf-av-big{width:96px;height:96px;--c:#2540D9;flex:none}.rf-av-big span{font-size:30px}.rf-hd-t h2,.rf-hd-t h2.hb{margin:0 0 10px;padding:0;background:none;border:0}.rf-note{flex:1 1 360px;max-width:560px;margin-left:auto}.rf-nl{display:block;font:700 11px/1 var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:4px}.rf-nt{width:100%;min-height:92px;resize:vertical;font:400 12px/1.4 var(--f-body);padding:6px 8px}
 .rfv .panel>h2.hb{background:var(--surface-2);color:var(--ink)}.rfv .st-h3,.rfv .kc small,.rfv .kp3 small,.rfv .kp3 b,.rfv .kp3 em,.rfv .rf-card h3,.rfv .st th,.rfv .st td.pn,.rfv .rf-lbl span,.rfv .rf-lbl b{color:var(--ink)!important}.rfv .kp3 em{opacity:.8;font-style:normal}.rfv .rf-lbl span{font-weight:600}.rfv .rf-back{margin-bottom:12px}
 .rf-search{margin:0 0 12px;display:flex;gap:10px;align-items:center}.rf-search input{flex:1;max-width:420px;padding:9px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit}.rf-search span{font-size:12px;color:var(--muted)}.rf-card[hidden]{display:none}.rf-av img,.kp3 .ph img{object-position:50% 20%}
@@ -2867,7 +2868,7 @@ const pFotoNom=cod=>{
 };
 const _pff={};
 const pFotoFF=cod=>{ const m=FFmap('fotos_ffcv'); if(!Object.keys(m).length) return ''; if(cod in _pff) return _pff[cod]; const full=FFmap('nombres')[cod]; let r=''; if(full){ r=m[_nt(full).slice().sort().join(' ')]||'' } if(full||!(S.ffcv||[]).length) _pff[cod]=r; return r };
-const pFoto=(cod,b)=>{ if(FOTOS()[cod]) return '/_blob/'+FOTOS()[cod]; const x=S.players.find(q=>String(q.ffcod)===String(cod)&&q.photo); if(x&&x.photoSrc!=='bs') return '/_blob/'+x.photo; const rf=FFmap('fotos_rfef')[cod]; if(rf) return '/_blob/'+rf; if(x) return '/_blob/'+x.photo; const y=pFotoNom(cod); if(y) return '/_blob/'+y; const fq=pFotoFF(cod); if(fq) return '/_blob/'+fq; return b&&b.ph?BSIMG(b.ph):'' };
+const pFoto=(cod,b)=>{ if(FOTOS()[cod]) return '/_blob/'+FOTOS()[cod]; const x=S.players.find(q=>String(q.ffcod)===String(cod)&&q.photo); if(x&&x.photoSrc!=='bs'&&x.photoSrc!=='rfef') return '/_blob/'+x.photo; const fq0=pFotoFF(cod); if(fq0) return '/_blob/'+fq0; const rf=FFmap('fotos_rfef')[cod]; if(rf) return '/_blob/'+rf; if(x) return '/_blob/'+x.photo; const y=pFotoNom(cod); if(y) return '/_blob/'+y; const fq=pFotoFF(cod); if(fq) return '/_blob/'+fq; return b&&b.ph?BSIMG(b.ph):'' };
 const linkFoto=(cod,id)=>{ S.players.filter(q=>String(q.ffcod)===String(cod)).forEach(q=>{ if((q.photo||'')!==(id||'')) commit('players',Object.assign({},q,{photo:id||'',photoSrc:id?'manual':''}),{silent:true}) }) };
 async function resizePhoto(file){
   const url=URL.createObjectURL(file);
@@ -3884,6 +3885,30 @@ function catStats(rows){ const o={pj:0,y:0,r:0,yH:0,yA:0,rH:0,rA:0,w1:0,x:0,w2:0
 function minTy(rows){ const ty=[0,0,0,0,0,0]; let cov=0; rows.forEach(z=>{const m=ARBMIN()[z[13]]; if(m){cov++; (m.y||[]).concat(m.r||[]).forEach(c=>{const mi=parseInt(String(c[0]),10)||0; ty[Math.min(5,Math.max(0,Math.ceil(mi/15)-1))]++})}}); return {ty:ty,cov:cov} }
 function refAv(nm,src){ const ini=nm.split(' ').filter(Boolean).slice(0,2).map(q=>q.charAt(0)).join('').toUpperCase(); return '<div class="rf-av rf-av-big"'+(src?' data-act="ref-zoom" data-src="'+esc(src)+'" title="Ampliar foto" style="cursor:zoom-in"':'')+'><span>'+esc(ini)+'</span>'+(src?'<img src="'+esc(src)+'" alt="">':'')+'</div>' }
 function refNote(key){ const v=cvVal(key,'nota'); return '<div class="rf-note"><label class="rf-nl">Valoración del árbitro</label><textarea class="in rf-nt" rows="5" data-cv="'+esc(key)+'|nota" placeholder="Breve valoración (sobre todo tras pitarnos): estilo, criterio, carácter, cómo gestiona el juego…" aria-label="Valoración del árbitro">'+esc(v)+'</textarea></div>' }
+function refConcl(r,e,A,rows,INF){
+  /* conclusiones automáticas + valoración escrita (sale también en los informes exportados) */
+  try{
+    const pj=A.pj; if(!pj) return '';
+    const T=refStats().T, g=T.pj?{t:(T.y+T.y2+T.r)/T.pj,r:(T.y2+T.r)/T.pj,p:T.pen/T.pj,l:T.w1/T.pj}:null;
+    const tot=(A.y||0)+(A.y2||0)+(A.r||0), tpp=tot/pj, rr=((A.r||0)+(A.y2||0))/pj, f1=x=>(Math.round(10*x)/10).toFixed(1).replace('.',',');
+    const L=[]; const add=(t,m)=>L.push([t,m]);
+    if(g&&pj>=4){
+      if(tpp>=g.t*1.15) add('-','Tarjetero: <b>'+f1(tpp)+' tarjetas/partido</b> en '+pj+' partidos (media DH G7: '+f1(g.t)+').');
+      else if(tpp<=g.t*0.85) add('+','Permisivo: solo <b>'+f1(tpp)+' tarjetas/partido</b> en '+pj+' partidos (media DH G7: '+f1(g.t)+').');
+      else add('=','Tarjetas en la media: <b>'+f1(tpp)+'/partido</b> en '+pj+' partidos.');
+    } else add('=','<b>'+f1(tpp)+' tarjetas/partido</b> en '+pj+' partidos.');
+    if(pj>=4){ if(rr===0) add('+','No ha sacado ninguna roja en '+pj+' partidos.'); else if(rr<=0.1) add('+','Pocas rojas: <b>'+((A.r||0)+(A.y2||0))+'</b> en '+pj+' partidos.'); else if(rr>=0.25) add('-','Expulsa con frecuencia: <b>'+((A.r||0)+(A.y2||0))+' rojas</b> en '+pj+' partidos.') }
+    const pen=(A.penH!=null?A.penH+A.penA:null);
+    if(r&&r.pj>=3){ const pp=r.pen/r.pj; if(g&&pp>=g.p*1.5&&r.pen>=3) add('-','Pita muchos penaltis: <b>'+r.pen+'</b> en '+r.pj+' partidos de DH (media del grupo '+f1(g.p*r.pj)+' por ese nº de partidos).'); else if(r.pen===0&&r.pj>=5) add('+','Ningún penalti señalado en '+r.pj+' partidos de DH.'); }
+    const ny=(A.yH||0)+(A.yA||0); if(ny>=12){ const sh=(A.yH||0)/ny; if(sh>=0.6) add('-','Sesgo de tarjetas: <b>'+Math.round(sh*100)+'%</b> de las amarillas al equipo local.'); else if(sh<=0.4) add('-','Sesgo de tarjetas: <b>'+Math.round((1-sh)*100)+'%</b> de las amarillas al equipo visitante.') }
+    if(A.pjs>=5){ const w=Math.round(100*A.w1/A.pjs), v=Math.round(100*A.w2/A.pjs); add('=','Resultados: gana el local el <b>'+w+'%</b>, empata el '+Math.round(100*A.x/A.pjs)+'%, gana el visitante el <b>'+v+'%</b> ('+A.pjs+' partidos).'); const gp=(A.gl+A.gv)/A.pjs; if(gp>=3.3) add('=','Partidos con muchos goles: '+f1(gp)+' por partido.'); else if(gp<=2.2) add('=','Partidos con pocos goles: '+f1(gp)+' por partido.') }
+    try{ const mt=minTy(rows||[]); const ty=(r?r.ty.slice():[0,0,0,0,0,0]).map((v,i)=>v+mt.ty[i]); const s=ty.reduce((a,x)=>a+x,0); if(s>=15){ const lt=["1-15'","16-30'","31-45'","46-60'","61-75'","76-90'"]; const k=ty.indexOf(Math.max.apply(null,ty)); const late=ty[4]+ty[5]; if(late/s>=0.45) add('=','Las tarjetas se concentran al final: <b>'+Math.round(100*late/s)+'%</b> desde el minuto 60.'); else add('=','Tramo con más tarjetas: <b>'+lt[k]+'</b> ('+Math.round(100*ty[k]/s)+'%).') } }catch(x){}
+    const ic={'+':'✅','-':'⚠️','=':'📌'};
+    let h='<div class="rf-cc"><h3 class="st-h3" style="margin-top:12px">🧠 Conclusiones</h3><ul>'+L.map(x=>'<li>'+ic[x[0]]+' '+x[1]+'</li>').join('')+'</ul></div>';
+    if(INF){ const key=r?'ref:'+r.cod:(e?'ref:lp'+e.id:''); const nt=key?String(cvVal(key,'nota')||'').trim():''; if(nt) h+='<div class="rf-cc rf-vl"><h3 class="st-h3" style="margin-top:12px">📝 Valoración del árbitro</h3><p>'+esc(nt).replace(/\n/g,'<br>')+'</p></div>' }
+    return h;
+  }catch(err){ console.error(err); return '' }
+}
 function refFicha(r,ent,INF){
   const e=ent||(r&&lpFor(r.cod))||null; const rows=(e&&e.m?e.m.filter(lpKeep):[]).slice().sort((a,b)=>String(b[0]).localeCompare(a[0]));
   const pm2=(x,n)=>n?(Math.round(100*x/n)/100).toFixed(2):'–'; const fm=d=>String(d).split('-').reverse().join('/');
@@ -3899,6 +3924,7 @@ function refFicha(r,ent,INF){
   const tot3=r?(r.y+r.y2+r.r):0, A=r?refAll(r):catStats(rows); if(!r){A.xt=0; A.y2=0}
   const mt=minTy(rows); const tyAll=(r?r.ty.slice():[0,0,0,0,0,0]).map((v,i)=>v+mt.ty[i]); const nAll=(r?r.pj:0)+rows.length, nCov=(r?r.pj:0)+mt.cov;
   let h='<h3 class="st-h3" style="margin-top:6px">Todas las categorías</h3>'+kpis(A,r?r.penH+'-'+r.penA+' (solo 3ª RFEF)':'');
+  h+=refConcl(r,e,A,rows,INF);
   const trAll=tramos(tyAll,'Tarjetas con minuto registrado en '+nCov+' de '+nAll+' partidos (3ª RFEF 26-27 completos; el resto, según las actas disponibles).'); if(!INF) h+=trAll;
   /* resumen por categoría */
   const ln=(n,g,b)=>'<tr'+(b?' class="lev"':'')+'><td class="pn">'+(b?'<b>'+esc(n)+'</b>':esc(n))+'</td><td>'+(b?'<b>'+g.pj+'</b>':g.pj)+'</td><td>'+g.y+'</td><td>'+(g.y2||'')+'</td><td>'+(g.r||'')+'</td><td><b>'+pm2(g.t,g.pj)+'</b></td></tr>';
