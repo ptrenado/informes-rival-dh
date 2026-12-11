@@ -3814,7 +3814,7 @@ const LEV_COD=205667; /* código RFEF del Levante U.D. en DH Juvenil Grupo 7 (26
 function refStats(){
   const A=(S.actas||[]).filter(a=>a&&a.c&&a.l&&a.l.length===2);
   const byRef={}; const T={pj:0,y:0,y2:0,r:0,pen:0,g:0,w1:0,x:0,w2:0};
-  const rec=c=>byRef[c]||(byRef[c]={cod:c,pj:0,asist:0,y:0,y2:0,r:0,pen:0,gl:0,gv:0,w1:0,x:0,w2:0,ty:[0,0,0,0,0,0],yH:0,yA:0,rH:0,rA:0,penH:0,penA:0,rows:[],teams:{},staffY:0});
+  const rec=c=>byRef[c]||(byRef[c]={cod:c,pj:0,asist:0,y:0,y2:0,r:0,pen:0,gl:0,gv:0,w1:0,x:0,w2:0,ty:[0,0,0,0,0,0],yH:0,yA:0,rH:0,rA:0,penH:0,penA:0,rows:[],teams:{},staffY:0,staffR:0});
   A.slice().sort((a,b)=>a.j-b.j||String(a.d).localeCompare(String(b.d))).forEach(a=>{
     (a.a||[]).forEach(s=>{const x=s.split(':'); if(x[1]!=='P') rec(x[0]).asist++});
     const pr=(a.a||[]).find(s=>/:P$/.test(s)); if(!pr) return;
@@ -3828,7 +3828,7 @@ function refStats(){
       const dbl={}; tarj(a,k).forEach(s=>{const x=s.split(':'); if(x[3]==='1') dbl[x[1]]=1});
       tarj(a,k).forEach(s=>{const x=s.split(':'); const m=+x[0], tipo=x[2], seg=x[3]==='1';
         if(!(tipo!=='101'&&!seg&&dbl[x[1]])) r.ty[tramoOf(Math.min(m,90))]++;
-        if(tipo==='101'){row.r[k]++;r.r++;T.r++;tm.r++;(k===0?r.rH++:r.rA++)}
+        if(tipo==='101'){row.r[k]++;r.r++;T.r++;tm.r++;(k===0?r.rH++:r.rA++); if(!roster[x[1]]) r.staffR++}
         else if(seg){row.y2[k]++;r.y2++;T.y2++;tm.y2++;(k===0?r.rH++:r.rA++)}
         else if(dbl[x[1]]){/* 1.ª amarilla de una doble: solo cuenta la expulsión */}
         else {row.y[k]++;r.y++;T.y++;tm.y++;(k===0?r.yH++:r.yA++); if(!roster[x[1]]) r.staffY++}});
@@ -3898,6 +3898,7 @@ function refConcl(r,e,A,rows,INF){
       else add('=','Tarjetas en la media: <b>'+f1(tpp)+'/partido</b> en '+pj+' partidos.');
     } else add('=','<b>'+f1(tpp)+' tarjetas/partido</b> en '+pj+' partidos.');
     if(pj>=4){ if(rr===0) add('+','No ha sacado ninguna roja en '+pj+' partidos.'); else if(rr<=0.1) add('+','Pocas rojas: <b>'+((A.r||0)+(A.y2||0))+'</b> en '+pj+' partidos.'); else if(rr>=0.25) add('-','Expulsa con frecuencia: <b>'+((A.r||0)+(A.y2||0))+' rojas</b> en '+pj+' partidos.') }
+    if(r&&r.pj>=3){ const sy=r.staffY||0, sr=r.staffR||0; if(sy+sr>0) add(sy+sr>=r.pj*0.4?'-':'=','Cuerpo técnico/banquillo: <b>'+sy+' amarillas y '+sr+' rojas</b> en '+r.pj+' partidos de DH (26-27).'); else add('+','Ninguna tarjeta al cuerpo técnico en '+r.pj+' partidos de DH.') }
     const pen=(A.penH!=null?A.penH+A.penA:null);
     if(r&&r.pj>=3){ const pp=r.pen/r.pj; if(g&&pp>=g.p*1.5&&r.pen>=3) add('-','Pita muchos penaltis: <b>'+r.pen+'</b> en '+r.pj+' partidos de DH (media del grupo '+f1(g.p*r.pj)+' por ese nº de partidos).'); else if(r.pen===0&&r.pj>=5) add('+','Ningún penalti señalado en '+r.pj+' partidos de DH.'); }
     const ny=(A.yH||0)+(A.yA||0); if(ny>=12){ const sh=(A.yH||0)/ny; if(sh>=0.6) add('-','Sesgo de tarjetas: <b>'+Math.round(sh*100)+'%</b> de las amarillas al equipo local.'); else if(sh<=0.4) add('-','Sesgo de tarjetas: <b>'+Math.round((1-sh)*100)+'%</b> de las amarillas al equipo visitante.') }
