@@ -43,6 +43,7 @@ button{padding:9px 14px;border:0;border-radius:8px;background:#25317f;color:#fff
 <div class="box" id="b9" style="display:none"><b>5c. Datos de Dieligen (liga, partidos, jugadores)</b>
 <p style="margin:8px 0">Se cargan desde la página de Dieligen con sesión iniciada; aquí solo aparece el resumen y el botón para guardar.</p>
 <div id="rev6"></div></div>
+<div id="bFf" style="display:none;padding:10px"><h3>Fotos FFCV (por nombre)</h3><div id="rev7"></div></div>
 <div class="box" id="b7" style="display:none"><b>6. Cargar fotos de los jugadores (RFEF)</b>
 <ol style="line-height:1.5;margin:8px 0 8px 18px;padding:0">
 <li>Arrastra este botón a tu barra de favoritos (una sola vez; se actualiza solo): <a id="bmfo" href="#" style="display:inline-block;padding:6px 12px;background:#8E1B3C;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">Cargar fotos RFEF</a></li>
@@ -289,6 +290,31 @@ async function dlApply(){
   }catch(e){L('ERROR: '+(e.code||e.message)); $('rev6').innerHTML='<b class="warn">Error al guardar: '+(e.code||e.message)+'</b>'; }
 }
 try{ if(window.name&&window.name.indexOf('{"dlPack"')===0){ var pk=JSON.parse(window.name); window.name=''; dlReview(pk) } }catch(e){ L('No se pudieron leer los datos de Dieligen: '+e.message) }
+
+var FFPEND=null;
+function ffKey(n){return String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z ]/g,' ').split(/\s+/).filter(Boolean).sort().join(' ')}
+function ffReview(d){
+  var n=0; (d.teams||[]).forEach(function(t){n+=t.rows.length}); FFPEND=d; $('bFf').style.display='block';
+  L('Fotos FFCV: recibidas '+n+' fotos de '+d.teams.length+' equipos.');
+  $('rev7').innerHTML='<p><b>'+n+' fotos</b> de '+d.teams.map(function(t){return t.title+' ('+t.rows.length+')'}).join(', ')+'.</p><button id="applyFf">Guardar fotos FFCV</button>';
+  $('applyFf').onclick=ffApply;
+}
+async function ffApply(){
+  var d=FFPEND; if(!d) return; $('applyFf').disabled=true;
+  try{
+    var doc=(await getDoc('ffcv','fotos_ffcv'))||{map:{}}; doc.map=doc.map||{};
+    var todo=[]; d.teams.forEach(function(t){t.rows.forEach(function(r){var k=ffKey(r.n); if(k&&!doc.map[k]&&!todo.some(function(x){return x.k===k})) todo.push({k:k,d:r.d})})});
+    var done=0;
+    for(var i=0;i<todo.length;i+=15){
+      await Promise.all(todo.slice(i,i+15).map(async function(x){var id=newImgId(); await db.collection('imgs').doc(id).set({d:x.d}); doc.map[x.k]=id; done++}));
+      $('rev7').innerHTML='Guardando… '+Math.min(done,todo.length)+' de '+todo.length;
+    }
+    doc.at=new Date().toISOString().slice(0,10); await putDoc('ffcv','fotos_ffcv',doc);
+    L('✔ Fotos FFCV guardadas: '+done+' nuevas (total '+Object.keys(doc.map).length+').'); FFPEND=null;
+    $('rev7').innerHTML='<b>Guardado ✔</b> '+done+' fotos nuevas.';
+  }catch(e){L('ERROR: '+(e.code||e.message)); $('rev7').innerHTML='<b class="warn">Error: '+(e.code||e.message)+'</b>'}
+}
+try{ if(window.name&&window.name.indexOf('{"ffPack"')===0){ var fp=JSON.parse(window.name); window.name=''; ffReview(fp) } }catch(e){ L('No se pudieron leer las fotos FFCV: '+e.message) }
 var LPPEND=null;
 async function lpReview(d){
   L('LaPreferente: recibidos '+d.teams.length+' equipos. Comparando con los equipos de la RFEF…');

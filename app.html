@@ -2865,7 +2865,9 @@ const pFotoNom=cod=>{
   if(r||(S.ffcv||[]).length) _pfn[cod]=r;
   return r;
 };
-const pFoto=(cod,b)=>{ if(FOTOS()[cod]) return '/_blob/'+FOTOS()[cod]; const x=S.players.find(q=>String(q.ffcod)===String(cod)&&q.photo); if(x&&x.photoSrc!=='bs') return '/_blob/'+x.photo; const rf=FFmap('fotos_rfef')[cod]; if(rf) return '/_blob/'+rf; if(x) return '/_blob/'+x.photo; const y=pFotoNom(cod); if(y) return '/_blob/'+y; return b&&b.ph?BSIMG(b.ph):'' };
+const _pff={};
+const pFotoFF=cod=>{ const m=FFmap('fotos_ffcv'); if(!Object.keys(m).length) return ''; if(cod in _pff) return _pff[cod]; const full=FFmap('nombres')[cod]; let r=''; if(full){ r=m[_nt(full).slice().sort().join(' ')]||'' } if(full||!(S.ffcv||[]).length) _pff[cod]=r; return r };
+const pFoto=(cod,b)=>{ if(FOTOS()[cod]) return '/_blob/'+FOTOS()[cod]; const x=S.players.find(q=>String(q.ffcod)===String(cod)&&q.photo); if(x&&x.photoSrc!=='bs') return '/_blob/'+x.photo; const rf=FFmap('fotos_rfef')[cod]; if(rf) return '/_blob/'+rf; if(x) return '/_blob/'+x.photo; const y=pFotoNom(cod); if(y) return '/_blob/'+y; const fq=pFotoFF(cod); if(fq) return '/_blob/'+fq; return b&&b.ph?BSIMG(b.ph):'' };
 const linkFoto=(cod,id)=>{ S.players.filter(q=>String(q.ffcod)===String(cod)).forEach(q=>{ if((q.photo||'')!==(id||'')) commit('players',Object.assign({},q,{photo:id||'',photoSrc:id?'manual':''}),{silent:true}) }) };
 async function resizePhoto(file){
   const url=URL.createObjectURL(file);
