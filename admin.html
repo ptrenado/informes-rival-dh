@@ -113,7 +113,7 @@ async function reviewRfef(d){
     var k=fl(r.ref),loc=idx[k],cod=byName[k];
     if(!loc&&!cod){ign++;return}
     var ta0=r.y.filter(function(y){return y[1]===0}).length,ta1=r.y.length-ta0,tr0=r.r.filter(function(y){return y[1]===0}).length,tr1=r.r.length-tr0;
-    var row=[r.date,r.comp,r.jor,r.local,r.gl,r.visit,r.gv,ta0+ta1,ta0,ta1,tr0+tr1,tr0,tr1,(d.pre||'R')+r.acta];
+    var row=[r.date,r.comp,r.jor,r.local,r.gl,r.visit,r.gv,ta0+ta1,ta0,ta1,tr0+tr1,tr0,tr1,(d.pre||'R')+r.acta,r.sy||0,r.sr||0,(r.pen||[0,0])[0],(r.pen||[0,0])[1]];
     var tgt=loc||[4,'rfef'+cod], ent=docs[tgt[0]].map[tgt[1]], old=null;
     if(ent)ent.m.forEach(function(x){if(x[13]===row[13])old=x});
     else docs[tgt[0]].map[tgt[1]]={n:r.ref,m:[]};
@@ -333,6 +333,7 @@ async function bsApply(){
   }catch(e){L('ERROR: '+(e.code||e.message))}
 }
 try{ if(window.name&&window.name.indexOf('{"bsPack"')===0){ var bp=JSON.parse(window.name); window.name=''; bsReview(bp) } }catch(e){ L('No se pudieron leer los árbitros de BeSoccer: '+e.message) }
+try{ if(window.name&&window.name.indexOf('{"rfefDH"')===0){ var rp=JSON.parse(window.name); window.name=''; reviewRfef(rp) } }catch(e){ L('No se pudieron leer las actas RFEF: '+e.message) }
 var LPPEND=null;
 async function lpReview(d){
   L('LaPreferente: recibidos '+d.teams.length+' equipos. Comparando con los equipos de la RFEF…');
