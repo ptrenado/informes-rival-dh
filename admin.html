@@ -108,13 +108,13 @@ async function reviewRfef(d){
   for(var i=1;i<=4;i++){var x=(await getDoc('ffcv','arb_otras_'+i))||{map:{}};x.map=x.map||{};docs[i]=x;Object.keys(x.map).forEach(function(id){idx[fl(x.map[id].n)]=[i,id]})}
   var am=((await getDoc('ffcv','arbitros'))||{map:{}}).map||{}, byName={};Object.keys(am).forEach(function(c){byName[fl(am[c])]=c});
   var mn=(await getDoc('ffcv','arb_min'))||{map:{}};mn.map=mn.map||{};
-  var lines=[],work=[],ign=0,flagged=0;
+  var lines=[],work=[],ign=0,flagged=0,adm={};(d.admit||[]).forEach(function(n){adm[fl(n)]=1});
   d.rows.forEach(function(r){
     var k=fl(r.ref),loc=idx[k],cod=byName[k];
-    if(!loc&&!cod){ign++;return}
+    if(!loc&&!cod&&!adm[k]){ign++;return}
     var ta0=r.y.filter(function(y){return y[1]===0}).length,ta1=r.y.length-ta0,tr0=r.r.filter(function(y){return y[1]===0}).length,tr1=r.r.length-tr0;
     var row=[r.date,r.comp,r.jor,r.local,r.gl,r.visit,r.gv,ta0+ta1,ta0,ta1,tr0+tr1,tr0,tr1,(d.pre||'R')+r.acta,r.sy||0,r.sr||0,(r.pen||[0,0])[0],(r.pen||[0,0])[1]];
-    var tgt=loc||[4,'rfef'+cod], ent=docs[tgt[0]].map[tgt[1]], old=null;
+    var tgt=loc||[4,cod?('rfef'+cod):('rx'+k.replace(/[^a-z0-9]/g,''))], ent=docs[tgt[0]].map[tgt[1]], old=null;
     if(ent)ent.m.forEach(function(x){if(x[13]===row[13])old=x});
     else docs[tgt[0]].map[tgt[1]]={n:r.ref,m:[]};
     var st=!old?'NUEVA':(JSON.stringify([old[2],old[4],old[6]].concat(old.slice(7,13)))===JSON.stringify([row[2],row[4],row[6]].concat(row.slice(7,13)))?'sin cambios':'CAMBIADA');
