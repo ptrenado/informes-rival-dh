@@ -13,7 +13,7 @@
   }else if(H==='ffib.es'){
     CFG={nombre:'Baleares',pre:'B',base:'/Fed/NPcd/',cp:'1000110',tipo:'fed',pausa:[8000,3000],comps:[{cc:'23348363',cg:'23348364',lab:'3ª Federación Gr. 11'}]};
   }
-  var box=document.createElement('div');box.style.cssText='position:fixed;right:12px;top:12px;z-index:2147483647;background:#0b1233;color:#fff;padding:12px 14px;border-radius:12px;font:600 14px system-ui;max-width:360px;box-shadow:0 8px 30px rgba(0,0,0,.5)';document.body.appendChild(box);
+  var box=document.createElement('div');box.style.cssText='position:fixed;left:12px;bottom:12px;z-index:2147483647;background:#0b1233;color:#fff;padding:12px 14px;border-radius:12px;font:600 14px system-ui;max-width:360px;box-shadow:0 8px 30px rgba(0,0,0,.5)';document.body.appendChild(box);
   var say=function(t){box.textContent=t};
   if(!CFG){say('Este favorito es para marcadores.rfef.es, ffrm.es (Murcia) o ffib.es (Baleares).');setTimeout(function(){box.remove()},9000);return}
   var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
@@ -70,7 +70,6 @@
         var mi=m?Math.min(90,+m[1]):0,who=m?flat(m[2]):'';
         if(/roja/i.test(im.getAttribute('src')))rs.push({mi:mi,who:who});else ys.push({mi:mi,who:who});
       });
-      rs.forEach(function(x){var k=0;ys=ys.filter(function(c){if(k<2&&c.who===x.who&&c.who){k++;return false}return true});if(k)flags.push('Doble amarilla (cuenta solo como roja)')});
       ys.forEach(function(c){y.push([c.mi,side])});rs.forEach(function(c){r.push([c.mi,side])});
     });
     y.sort(function(p,q){return p[0]-q[0]});

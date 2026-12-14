@@ -16,6 +16,11 @@ button{padding:9px 14px;border:0;border-radius:8px;background:#25317f;color:#fff
 <h1>Administración · Informes de Rival (División de Honor Juvenil)</h1>
 <div class="box" id="b1"><b>1. Entrar como administrador</b><br>
 <input id="em" type="text" placeholder="tu email de administrador" autocomplete="username"><input id="pw" type="password" placeholder="contraseña" autocomplete="current-password"><button id="in">Entrar</button> <span id="who"></span></div>
+<div class="box" id="bR" style="display:none"><h2 style="margin:0 0 6px">📅 Rutina de cada lunes</h2>
+<p style="margin:0 0 8px;font-size:14px">Arrastra a la barra de favoritos los 4 botones (una sola vez; se actualizan solos). Cada lunes: abre la web, pulsa su favorito, vuelve aquí y pulsa <b>Guardar</b>. Si una web se corta, espera 30 minutos y repite: lo ya leído no se vuelve a pedir.</p>
+<div id="rutSteps"></div>
+<div id="revR"></div><div id="rev"></div>
+<p style="margin:10px 0 0;font-size:14px">🎥 <b>Miércoles-jueves · Dieligen:</b> cuando ya esté todo analizado, abre Dieligen con tu sesión y exporta los datos a la herramienta (bloque «5c. Datos de Dieligen»).</p></div>
 <div class="box" id="b2" style="display:none"><b>2. Cargar una copia de datos</b> (la primera vez, el archivo <code>seed.json</code>)<br>
 <p class="warn">Sustituye los documentos que tengan el mismo nombre. Úsalo con cuidado.</p>
 <input id="file" type="file" accept=".json"><button id="imp" disabled>Cargar</button></div>
@@ -61,14 +66,13 @@ button{padding:9px 14px;border:0;border-radius:8px;background:#25317f;color:#fff
 <a id="bmf2" href="#" style="display:inline-block;margin:6px 0 0;padding:6px 12px;background:#8E1B3C;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">RFEF (fijo)</a>
 <div style="font-size:13px;margin-top:6px">Arrastra uno a favoritos, abre la FFCV (o la RFEF) y púlsalo. Si sale el mensaje de «Cargando…» o la ventanita de siempre, funciona. Si sale «BLOQUEADO», esa web no permite cargarlo y seguimos con los favoritos normales.</div></div>
 <p><b>Árbitros en RFEF (DH Juvenil y 2ª RFEF, todo de una vez):</b> arrastra también <a id="bm2" href="#" style="display:inline-block;padding:6px 12px;background:#8E1B3C;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">Cargar jornada RFEF</a> a favoritos; abre en marcadores.rfef.es el listado de la jornada de División de Honor Juvenil Grupo 7 y púlsalo; el favorito mira solo las mismas fechas en 2ª RFEF (5 grupos) y solo descarga las actas de árbitros del Grupo 6.</p>
-<div id="rev2"></div></div></details>
-<div id="rev"></div>
+</div></details>
 <h2>Registro</h2><div id="log"></div>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)}, L=function(t){var l=$('log');l.textContent+=t+'\n';l.scrollTop=l.scrollHeight};
 firebase.initializeApp(window.FIREBASE_CONFIG); var auth=firebase.auth(), db=firebase.firestore();
-auth.onAuthStateChanged(function(u){ $('b2').style.display=$('b3').style.display=$('b4').style.display=$('b5').style.display=$('b6').style.display=$('b7').style.display=$('b8').style.display=$('b9').style.display=u?'block':'none'; $('who').textContent=u?('Sesión: '+u.email):''; });
+auth.onAuthStateChanged(function(u){ $('b2').style.display=$('b3').style.display=$('b4').style.display=$('b5').style.display=$('b6').style.display=$('b7').style.display=$('b8').style.display=$('b9').style.display=$('bR').style.display=u?'block':'none'; $('who').textContent=u?('Sesión: '+u.email):''; });
 $('in').onclick=function(){auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value).then(function(){L('Sesión iniciada.')}).catch(function(e){L('No se pudo entrar: '+(e.code||e.message))})};
 var DATA=null;
 $('file').onchange=function(){var f=this.files[0]; if(!f)return; var r=new FileReader(); r.onload=function(){try{DATA=JSON.parse(r.result);var n=0;Object.keys(DATA.docs).forEach(function(c){n+=Object.keys(DATA.docs[c]).length});n+=Object.keys(DATA.imgs||{}).length;L('Archivo leído: '+n+' documentos.');$('imp').disabled=false}catch(e){L('Archivo no válido.')}}; r.readAsText(f)};
@@ -96,12 +100,20 @@ var fl=function(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').
 var RPEND=null;
 async function rfefWant(d,ev){
   var idx={};
-  for(var i=1;i<=4;i++){var x=(await getDoc('ffcv','arb_otras_'+i))||{map:{}};Object.keys(x.map||{}).forEach(function(id){idx[fl(x.map[id].n)]=1})}
+  var st={};
+  for(var i=1;i<=4;i++){var x=(await getDoc('ffcv','arb_otras_'+i))||{map:{}};Object.keys(x.map||{}).forEach(function(id){idx[fl(x.map[id].n)]=1;(x.map[id].m||[]).forEach(function(r){st[r[13]]=1})})}
   var am=((await getDoc('ffcv','arbitros'))||{map:{}}).map||{};Object.keys(am).forEach(function(c){idx[fl(am[c])]=1});
-  var ids=d.list.filter(function(m){return idx[fl(m.ref)]}).map(function(m){return m.id});
-  L('RFEF: '+d.list.length+' partidos vistos; '+ids.length+' son de árbitros del Grupo 6. Leyendo sus actas…');
+  var ids=d.list.filter(function(m){return idx[fl(m.ref)]&&!(d.pre&&st[d.pre+m.id])}).map(function(m){return m.id});
+  L((d.pre?('Árbitros '+d.pre+': '):'RFEF: ')+d.list.length+' partidos vistos; '+ids.length+' de árbitros conocidos y aún sin guardar. Leyendo sus actas…');
   try{ev.source.postMessage({rfefWant:ids},ev.origin)}catch(e){}
 }
+async function arbHave(d,ev){
+  var ids=[],mx=0;
+  for(var i=1;i<=4;i++){var x=(await getDoc('ffcv','arb_otras_'+i))||{map:{}};Object.keys(x.map||{}).forEach(function(id){(x.map[id].m||[]).forEach(function(r){if(String(r[13]).charAt(0)===d.pre){ids.push(String(r[13]).slice(1));if(String(r[0])>='2026-07-01'&&r[2]>mx)mx=r[2]}})})}
+  try{ev.source.postMessage({arbHaveRes:{ids:ids,maxJor:mx}},ev.origin)}catch(e){}
+}
+function rutMark(k){try{localStorage.setItem('rut_'+rutWeek()+'_'+k,new Date().toISOString().slice(0,16).replace('T',' '));rutDraw()}catch(e){}}
+function rutWeek(){var d=new Date(),t=new Date(d.getFullYear(),d.getMonth(),d.getDate());var day=(t.getDay()+6)%7;t.setDate(t.getDate()-day);return t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate()}
 async function reviewRfef(d){
   L('Recibidas '+d.rows.length+' actas de la RFEF'+(d.aborted?' (incompleto: '+d.aborted+')':'')+'. Comparando…');
   var docs=[],idx={};
@@ -123,9 +135,9 @@ async function reviewRfef(d){
     if(r.flags&&r.flags.length)flagged++;
     if(st!=='sin cambios'||!hasMin)work.push({tgt:tgt,row:row,old:old,min:minRow,st:st,hasMin:hasMin,ref:r.ref});
   });
-  RPEND={docs:docs,mn:mn,work:work};
+  RPEND={docs:docs,mn:mn,work:work,pre:d.pre||'R'};
   var n=work.filter(function(w){return w.st==='NUEVA'}).length,c=work.filter(function(w){return w.st==='CAMBIADA'}).length;
-  $('rev2').innerHTML='<div style="padding:8px 10px;margin:8px 0;border-radius:8px;background:#e6f4ea;color:#14532d;font-weight:700">'+(d.src||'RFEF (DH y 2ª RFEF)')+': '+n+' nuevas · '+c+' cambiadas · '+(lines.length-n-c)+' sin cambios · '+ign+' ignorados'+(flagged?' · ⚠ '+flagged+' para revisar':'')+'</div><pre style="white-space:pre-wrap;background:#fff;border:1px solid #cfd6f5;border-radius:8px;padding:8px;margin:8px 0">'+lines.join('\n').replace(/</g,'&lt;')+'</pre>'+(work.length?'<button id="applyR">Guardar árbitros DH ('+work.length+')</button>':'<b>No hay nada que guardar.</b>');
+  $('revR').innerHTML='<div style="padding:8px 10px;margin:8px 0;border-radius:8px;background:#e6f4ea;color:#14532d;font-weight:700">'+(d.src||'RFEF (DH y 2ª RFEF)')+': '+n+' nuevas · '+c+' cambiadas · '+(lines.length-n-c)+' sin cambios · '+ign+' ignorados'+(flagged?' · ⚠ '+flagged+' para revisar':'')+'</div><pre style="white-space:pre-wrap;background:#fff;border:1px solid #cfd6f5;border-radius:8px;padding:8px;margin:8px 0">'+lines.join('\n').replace(/</g,'&lt;')+'</pre>'+(work.length?'<button id="applyR">Guardar árbitros DH ('+work.length+')</button>':'<b>No hay nada que guardar.</b>');
   var b=$('applyR');if(b)b.onclick=applyRfef;L('RFEF: '+n+' nuevas, '+c+' cambiadas.');
 }
 async function applyRfef(){
@@ -135,7 +147,7 @@ async function applyRfef(){
     P.work.forEach(function(w){var ent=P.docs[w.tgt[0]].map[w.tgt[1]];if(w.old){var i=ent.m.indexOf(w.old);ent.m[i]=w.row}else ent.m.push(w.row);touched[w.tgt[0]]=1;P.mn.map[w.row[13]]=w.min});
     for(var i in touched){P.docs[i].at=new Date().toISOString().slice(0,10);await putDoc('ffcv','arb_otras_'+i,P.docs[i])}
     await putDoc('ffcv','arb_min',P.mn);
-    L('✔ Guardado árbitros DH: '+P.work.length+' partidos.');RPEND=null;$('rev2').innerHTML='<b>Guardado ✔</b>';
+    L('✔ Guardado árbitros DH: '+P.work.length+' partidos.');rutMark('arb'+P.pre);RPEND=null;$('revR').innerHTML='<b>Guardado ✔</b>';
   }catch(e){L('ERROR: '+(e.code||e.message));$('applyR').disabled=false}
 }
 
@@ -148,6 +160,25 @@ function LOAD(f){return "javascript:void(function(){var u='https://ptrenado.gith
 $('bmf1').href=LOAD('ffcv.js');$('bmf2').href=LOAD('rfef.js');
 /* el favorito es solo un cargador: baja siempre la última versión de rfef-dh.js, así no hay que volver a arrastrarlo */
 var DH_LOADER="(function(){var U="+JSON.stringify(ADMIN_URL)+";fetch(U.replace('admin.html','rfef-dh.js')+'?'+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw r.status;return r.text()}).then(function(s){(0,eval)(s.trim())(U)}).catch(function(e){alert('No se pudo descargar el lector de actas ('+e+'). Vuelve a pulsar.')})})()";
+/* ---- rutina semanal: 4 favoritos ---- */
+function LD(files,run){var B=JSON.stringify(ADMIN_URL.replace('admin.html',''));return "(function(){var U="+JSON.stringify(ADMIN_URL)+",B="+B+";Promise.all("+JSON.stringify(files)+".map(function(f){return fetch(B+f+'?'+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw r.status;return r.text()})})).then(async function(t){"+run+"}).catch(function(e){alert('No se pudo descargar el lector ('+e+'). Vuelve a pulsar.')})})()"}
+var RUT=[
+ {k:'rfef',ic:'🔴',n:'RFEF',url:'https://marcadores.rfef.es/pnfg/NPcd/NFG_CmpJornada?cod_primaria=1000120&CodTemporada=22&CodCompeticion=33836116&CodGrupo=33836123',col:'#8E1B3C',
+  t:'Actas de los 8 partidos de DH Grupo 7 (alineaciones, datos del Juvenil A y rivales) y, de paso, los árbitros de 2ª RFEF (grupos 1-5) y otros grupos de DH.',
+  code:LD(['fav-nfg.js','rfef-dh.js'],"try{await (0,eval)(t[0].trim())(U)}catch(e){}(0,eval)(t[1].trim())(U)"),sub:[['dh','Actas DH G7'],['arbR','Árbitros']]},
+ {k:'ffcv',ic:'🔵',n:'FFCV',url:'https://ffcv.es/competiciones/?view=partidos&cod_temporada=22&cod_competicion=905431604&cod_grupo=905431605',col:'#25317f',
+  t:'Actas de 3ª RFEF Grupo 6 para los árbitros (la primera vez tarda ~15 min; después solo lo nuevo).',code:LD(['fav-ffcv.js'],"(0,eval)(t[0].trim())(U)"),sub:[['arbF','Árbitros']]},
+ {k:'mur',ic:'🟠',n:'Murcia',url:'https://www.ffrm.es/pnfg/NPcd/NFG_CmpJornada?cod_primaria=1000120&CodTemporada=22&CodCompeticion=24032697&CodGrupo=24032698',col:'#B45309',
+  t:'Árbitros de 3ª RFEF Grupo 13 (Federación Murciana).',code:LD(['fav-nfg.js'],"(0,eval)(t[0].trim())(U)"),sub:[['arbM','Árbitros']]},
+ {k:'bal',ic:'🟢',n:'Baleares',url:'https://www.ffib.es/Fed/NPcd/NFG_CmpJornada?cod_primaria=1000110&CodTemporada=22&CodCompeticion=23348363&CodGrupo=23348364',col:'#1E7A4C',
+  t:'Árbitros de 3ª RFEF Grupo 11 (Federación Balear).',code:LD(['fav-nfg.js'],"(0,eval)(t[0].trim())(U)"),sub:[['arbB','Árbitros']]}];
+function rutDraw(){var el=$('rutSteps');if(!el)return;el.innerHTML='';
+ RUT.forEach(function(s,i){var d=document.createElement('div');d.style.cssText='display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 12px;margin:8px 0;border:1px solid #cfd6f5;border-radius:10px;background:#fff';
+  var chk=s.sub.map(function(x){var v=localStorage.getItem('rut_'+rutWeek()+'_'+x[0]);return '<span style="display:inline-block;margin:4px 8px 0 0;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;background:'+(v?'#e6f4ea;color:#14532d':'#fdecea;color:#8a1c12')+'">'+(v?'✔ ':'⏳ ')+x[1]+(v?' · '+v.slice(5):' · pendiente')+'</span>'}).join('');
+  d.innerHTML='<div><b>'+(i+1)+'. '+s.ic+' '+s.n+'</b><div style="font-size:13px;margin-top:2px">'+s.t+'</div>'+chk+'</div><div style="display:flex;flex-direction:column;gap:6px;min-width:150px"><a href="'+s.url+'" target="_blank" rel="noopener" style="text-align:center;padding:6px 10px;border:1px solid '+s.col+';color:'+s.col+';border-radius:8px;text-decoration:none;font-weight:700;font-size:13px">1) Abrir web ↗</a><a class="rutbm" data-k="'+s.k+'" href="#" style="text-align:center;padding:6px 10px;background:'+s.col+';color:#fff;border-radius:8px;text-decoration:none;font-weight:700;font-size:13px">2) Favorito '+s.n+'</a></div>';
+  el.appendChild(d)});
+ [].forEach.call(el.querySelectorAll('.rutbm'),function(a){var s=RUT.filter(function(x){return x.k===a.dataset.k})[0];a.href='javascript:void('+encodeURIComponent(s.code)+')';a.onclick=function(e){e.preventDefault();alert('No lo pulses aquí: arrástralo a la barra de favoritos y púlsalo en su web.')}})}
+rutDraw();
 $('bmdh').href='javascript:void('+encodeURIComponent(DH_LOADER)+')';
 var BS_LOADER="(function(){var U="+JSON.stringify(ADMIN_URL)+";fetch(U.replace('admin.html','besoccer-dh.js')+'?'+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw r.status;return r.text()}).then(function(s){(0,eval)(s.trim())(U)}).catch(function(e){alert('No se pudo descargar el lector de BeSoccer ('+e+'). Vuelve a pulsar.')})})()";
 $('bmbs').href='javascript:void('+encodeURIComponent(BS_LOADER)+')';
@@ -162,7 +193,7 @@ $('bmdh').onclick=function(e){e.preventDefault();alert('No lo pulses aquí: arr�
 $('bm2').onclick=function(e){e.preventDefault();alert('No lo pulses aquí: arrástralo a la barra de favoritos.')};
 $('bm').onclick=function(e){e.preventDefault();alert('No lo pulses aquí: arrástralo a la barra de favoritos.')};
 window.addEventListener('message',function(ev){
-  if(ev.origin!=='https://ffcv.es'&&ev.origin!=='https://es.besoccer.com'&&ev.origin!=='https://coaches.ligen.football'&&ev.origin!=='https://www.lapreferente.com'&&ev.origin!=='https://lapreferente.com'&&!/^https:\/\/([a-z0-9-]+\.)*rfef\.es$/.test(ev.origin)) return; var d=ev.data||{};
+  if(ev.origin!=='https://ffcv.es'&&ev.origin!=='https://es.besoccer.com'&&ev.origin!=='https://coaches.ligen.football'&&ev.origin!=='https://www.lapreferente.com'&&ev.origin!=='https://lapreferente.com'&&!/^https:\/\/([a-z0-9-]+\.)*rfef\.es$/.test(ev.origin)&&!/^https:\/\/(www\.)?(ffrm|ffib)\.es$/.test(ev.origin)) return; var d=ev.data||{};
   if(d.ffcvPing){try{ev.source.postMessage({ffcvReady:1},ev.origin)}catch(e){}return}
   if(d.ffcvActas) review(d);
   if(d.bsDh) bsReview(d);
@@ -172,6 +203,7 @@ window.addEventListener('message',function(ev){
   if(d.rfefFotos) fotosReview(d);
   if(d.rfefDH) reviewRfef(d);
   if(d.rfefList) rfefWant(d,ev);
+  if(d.arbHave) arbHave(d,ev);
   if(d.dhList) dhWant(d,ev);
 });
 $('pasteGo').onclick=function(){try{review(JSON.parse($('paste').value))}catch(e){L('Lo pegado no es válido.')}};
@@ -440,7 +472,7 @@ async function apply(){
     if(P.dhCalCh){P.dhCal.actualizado=new Date().toISOString().slice(0,10);await putDoc('ffcv','calendario',P.dhCal)}
     if(P.calCh){P.calDoc.map[String(P.d.jor)]=P.calRows;P.calDoc.actualizado=new Date().toISOString().slice(0,10);await putDoc('ffcv','calendario',P.calDoc)}
     if(P.SR&&P.SR.add.length){P.SR.add.forEach(function(k){P.SR.st.map[k]=P.SR.nm[k]});P.SR.st.upd=new Date().toISOString().slice(0,10);await putDoc('ffcv','sanciones',P.SR.st)}
-    L('✔ Guardado: '+all.length+' actas, '+P.addN.length+' nombres, '+P.addA.length+' árbitros.'); PEND=null; $('rev').innerHTML='<b>Guardado ✔</b>'; if(FOPEND&&FOPEND.junto){try{await fotosApply()}catch(e){L('ERROR fotos: '+(e.code||e.message))}}
+    L('✔ Guardado: '+all.length+' actas, '+P.addN.length+' nombres, '+P.addA.length+' árbitros.'); PEND=null; $('rev').innerHTML='<b>Guardado ✔</b>';rutMark('dh'); if(FOPEND&&FOPEND.junto){try{await fotosApply()}catch(e){L('ERROR fotos: '+(e.code||e.message))}}
   }catch(e){L('ERROR: '+(e.code||e.message)); $('apply').disabled=false}
 }
 })();
