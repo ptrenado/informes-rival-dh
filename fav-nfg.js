@@ -13,8 +13,8 @@
   }else if(H==='ffib.es'){
     CFG={nombre:'Baleares',pre:'B',base:'/Fed/NPcd/',cp:'1000110',tipo:'fed',pausa:[8000,3000],comps:[{cc:'23348363',cg:'23348364',lab:'3ª Federación Gr. 11'}]};
   }
-  var box=document.createElement('div');box.style.cssText='position:fixed;left:12px;bottom:12px;z-index:2147483647;background:#0b1233;color:#fff;padding:12px 14px;border-radius:12px;font:600 14px system-ui;max-width:360px;box-shadow:0 8px 30px rgba(0,0,0,.5)';document.body.appendChild(box);
-  var say=function(t){box.textContent=t};
+  var box=document.createElement('div');box.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483647;background:#0b1233;color:#fff;padding:14px 18px;border-radius:12px;font:600 15px system-ui;max-width:520px;box-shadow:0 8px 30px rgba(0,0,0,.6);border:3px solid #ffd84d;text-align:center';document.body.appendChild(box);
+  var say=function(t){box.textContent='🔎 Árbitros · '+t+(window.__arbFin?'':' — no cierres esta pestaña')};
   if(!CFG){say('Este favorito es para marcadores.rfef.es, ffrm.es (Murcia) o ffib.es (Baleares).');setTimeout(function(){box.remove()},9000);return}
   var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
   var pausa=function(){return sleep(CFG.pausa[0]+Math.random()*CFG.pausa[1])};
@@ -152,5 +152,7 @@
   try{win.postMessage(pack,AO);sent=true}catch(e){}
   if(!sent){try{await navigator.clipboard.writeText(JSON.stringify(pack))}catch(e){}}
   say((aborted?'⚠ '+aborted+' ':'')+list.length+' partidos vistos, '+out.length+' actas leídas'+(skipped.length?', '+skipped.length+' sin acta cerrada':'')+'. '+(sent?'✔ Enviadas a la página de administración: vuelve a esa pestaña y pulsa Guardar.':'No se pudo enviar: copiadas al portapapeles.'));
+  window.__arbFin=1;say((aborted?'⚠ '+aborted+' ':'')+list.length+' partidos vistos, '+out.length+' actas nuevas leídas. '+(sent?'✔ Enviado.':'No se pudo enviar.'));
+  var gb=document.createElement('button');gb.textContent='➡ Ir a administración y pulsar Guardar';gb.style.cssText='display:block;margin:10px auto 0;padding:8px 14px;border:0;border-radius:8px;background:#ffd84d;color:#0b1233;font:700 14px system-ui;cursor:pointer';gb.onclick=function(){try{win.focus()}catch(e){}};box.appendChild(gb);
   window.__FAVNFG={parseActa:parseActa,list:list,out:out};
 })

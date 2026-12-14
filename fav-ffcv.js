@@ -3,8 +3,8 @@
      Pregunta a administración qué actas ya están guardadas, mira las jornadas nuevas y lee solo las actas que faltan (una cada ~8 s, como una persona).
      Lo leído se recuerda en este navegador: la primera vez tarda más; las siguientes solo lo nuevo. */
   var T='22',COMP='905431604',GRP='905431605',NJ=34,KEY='fav_ffcv_'+T;
-  var box=document.createElement('div');box.style.cssText='position:fixed;right:12px;top:12px;z-index:2147483647;background:#0b1233;color:#fff;padding:12px 14px;border-radius:12px;font:600 14px system-ui;max-width:360px;box-shadow:0 8px 30px rgba(0,0,0,.5)';document.body.appendChild(box);
-  var say=function(t){box.textContent=t};
+  var box=document.createElement('div');box.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483647;background:#0b1233;color:#fff;padding:14px 18px;border-radius:12px;font:600 15px system-ui;max-width:520px;box-shadow:0 8px 30px rgba(0,0,0,.6);border:3px solid #ffd84d;text-align:center';document.body.appendChild(box);
+  var say=function(t){box.textContent='🔎 Árbitros · '+t+(window.__arbFin?'':' — no cierres esta pestaña')};
   if(location.hostname.replace(/^www\./,'')!=='ffcv.es'){say('Este favorito es para ffcv.es.');setTimeout(function(){box.remove()},8000);return}
   var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
   var pausa=function(){return sleep(6500+Math.random()*3000)};
@@ -79,5 +79,6 @@
   var pack={rfefDH:1,pre:'F',src:'FFCV (árbitros)',jor:0,rows:rows,skipped:[],aborted:aborted,total:seen,admit:[],at:new Date().toISOString()};
   var sent=false;try{win.postMessage(pack,AO);sent=true}catch(e){}
   if(!sent){try{await navigator.clipboard.writeText(JSON.stringify(pack))}catch(e){}}
-  say((aborted?'⚠ '+aborted+' ':'')+seen+' partidos jugados vistos, '+ok+' actas nuevas leídas. '+(sent?'✔ Enviadas a la página de administración: vuelve a esa pestaña y pulsa Guardar.':'No se pudo enviar: copiadas al portapapeles.'));
+  window.__arbFin=1;say((aborted?'⚠ '+aborted+' ':'')+seen+' partidos jugados vistos, '+ok+' actas nuevas leídas. '+(sent?'✔ Enviado.':'No se pudo enviar.'));
+  var gb=document.createElement('button');gb.textContent='➡ Ir a administración y pulsar Guardar';gb.style.cssText='display:block;margin:10px auto 0;padding:8px 14px;border:0;border-radius:8px;background:#ffd84d;color:#0b1233;font:700 14px system-ui;cursor:pointer';gb.onclick=function(){try{win.focus()}catch(e){}};box.appendChild(gb);
 })
