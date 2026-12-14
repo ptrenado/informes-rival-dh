@@ -602,6 +602,9 @@ body.vcal{padding-block:8px 8px}body.vcal .sub{display:none}body.vcal .top{margi
 .cal-d{display:inline-flex;gap:3px}.cal-d i{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font:700 9.5px/1 var(--f-display);font-style:normal;color:#fff}.cal-d .dG{background:#1E7A4C}.cal-d .dE{background:#C9A227}.cal-d .dP{background:#B8352A}
 .cal-sc{display:flex;align-items:center;gap:6px;font:800 clamp(22px,2.2vw,30px)/1 var(--f-display);background:#1B2A4A;color:#fff;border-radius:10px;padding:5px 12px}.cal-sc i{font-style:normal;opacity:.6}.cal-sc.vs{background:#E2E8F0;color:#64748B;font-size:14px;letter-spacing:.12em;padding:7px 12px}
 .cal-bot{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;font:600 11px/1.2 var(--f-body);padding-top:3px;border-top:1px dashed var(--line,#d5dae0)}.cal-bot>span:last-child{text-align:right}
+.cal-pos{font-style:normal;font:700 13px var(--f-display);background:#1B2A4A;color:#fff;border-radius:7px;padding:2px 7px;flex:none}.cal-sc.ap{background:#FEE2E2;color:#991B1B;font-size:12px;letter-spacing:.1em;padding:9px 10px}
+.cal-sn{display:grid;grid-template-columns:repeat(2,minmax(0,auto));gap:2px 12px;justify-content:start;font:600 11px/1.2 var(--f-body)}.cal-bot>span:last-child .cal-sn{justify-content:end}.cal-bot>span:first-child .cal-sn{justify-content:start}
+.cal-sp{display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}.cal-cd{flex:none;display:inline-block;width:9px;height:13px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.25)}.cal-cd.y{background:#FACC15}.cal-cd.r{background:#DC2626}
 .cal-bad{color:#B8352A}.cal-ok{color:#1E7A4C}.cal-ref{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--ink);background:#F1F5F9;border-radius:999px;padding:3px 12px;white-space:nowrap}
 .cal-ic svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
 .cal-tl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
@@ -1681,9 +1684,10 @@ function viewLevClas(){ return viewLiga() }
 /* ---------- CALENDARIO DE LA TEMPORADA ---------- */
 function calSeason(){
   const base=FFmap('cal_temporada'), fresh=FFmap('calendario'), out={};
-  const add=(j,e)=>{ const k=j+'|'+e.L+'|'+e.V; const o=out[k]||(out[k]={j:+j,L:+e.L,V:+e.V,date:'',time:'',ref:'',susp:false,ven:''}); if(e.ven) o.ven=e.ven; if(e.date) o.date=e.date; if(e.time) o.time=e.time; if(e.ref) o.ref=e.ref; if(e.susp) o.susp=true };
+  const add=(j,e)=>{ const k=j+'|'+e.L+'|'+e.V; const o=out[k]||(out[k]={j:+j,L:+e.L,V:+e.V,date:'',time:'',ref:'',susp:false,ven:''}); if(e.ven) o.ven=e.ven; if(e.date) o.date=e.date; if(e.time) o.time=e.time; if(e.ref) o.ref=e.ref; if(e.susp){ o.susp=true; o.sd=e.date } };
   Object.keys(base).forEach(j=>(base[j]||[]).forEach(m=>add(j,{date:m[0],time:m[1],L:m[2],V:m[3],ref:m[4]?niceName(m[4]):'',susp:!!m[5],ven:m[6]||''})));
   Object.keys(fresh).forEach(j=>(fresh[j]||[]).forEach(m=>add(j,{date:m[0],time:m[1],L:m[2],V:m[3],ref:m[4]?niceName(FFREF(m[4])):'',ven:m[7]||''})));
+  Object.values(out).forEach(o=>{ if(o.susp&&o.sd!==undefined&&o.date!==o.sd) o.susp=false });
   return Object.values(out).sort((a,b)=>a.j-b.j||((a.date+(a.time||'99'))<(b.date+(b.time||'99'))?-1:1));
 }
 const calActa=(m)=>(S.actas||[]).find(a=>+a.j===m.j&&+a.L===m.L&&+a.V===m.V)||null;
@@ -1694,19 +1698,19 @@ function calCur(){
   if(f) return f.j; const js=calJors(); return js.length?js[js.length-1]:1;
 }
 function calVenue(m,a){ let v=(m&&m.ven)||(a&&a.cm)||''; if(!v){ try{ v=(estOf(m.L)||{}).n||'' }catch(e){} } v=String(v||'').replace(/\s*\([^)]*\)/g,'').replace(/\s+/g,' ').trim(); return v||'Campo por confirmar' }
-function calSanc(cod){ try{ const st=statsFor(cod); if(!st||!st.games.length) return []; return availability(st).sanc.map(x=>PNAME(x.p.cod)) }catch(e){ return [] } }
+function calSanc(cod){ try{ const st=statsFor(cod); if(!st||!st.games.length) return []; return availability(st).sanc.map(x=>({n:PNAME(x.p.cod),y:/^5\./.test(x.why)})) }catch(e){ return [] } }
 function calDay(d,long){ if(!d) return 'Fecha por confirmar'; const t=new Date(d+'T12:00:00'); return t.toLocaleDateString('es-ES',long?{weekday:'long',day:'numeric',month:'long'}:{weekday:'short',day:'numeric',month:'short'}) }
 function calTeamBlk(cod,rows,side){
   const i=rows.findIndex(r=>+r.cod===+cod), r=i>=0?rows[i]:null;
   const dots=r?'<span class="cal-d">'+r.f.slice(-5).map(x=>'<i class="d'+x+'">'+x+'</i>').join('')+'</span>':'<span class="cal-d"></span>';
-  return '<div class="cal-t '+side+'" data-act="cal-team" data-cod="'+cod+'" title="Ver todo el calendario de '+esc(FFNAME(cod))+'">'+(side==='r'?tcrest(cod):'')+'<div class="cal-tn"><b>'+esc(FFNAME(cod))+'</b><span class="cal-meta"><em>'+(r?(i+1)+'º':'–')+'</em>'+dots+'</span></div>'+(side==='l'?tcrest(cod):'')+'</div>';
+  return '<div class="cal-t '+side+'" data-act="cal-team" data-cod="'+cod+'" title="Ver todo el calendario de '+esc(FFNAME(cod))+'">'+(side==='r'?tcrest(cod)+'<em class="cal-pos">'+(r?(i+1)+'º':'–')+'</em>':'')+'<div class="cal-tn"><b>'+esc(FFNAME(cod))+'</b><span class="cal-meta">'+dots+'</span></div>'+(side==='l'?'<em class="cal-pos">'+(r?(i+1)+'º':'–')+'</em>'+tcrest(cod):'')+'</div>';
 }
 function calMatchHTML(m,rows){
   const a=calActa(m), played=!!a, ref=a?actaRef(a):(m.ref||'');
-  const sc=played?'<div class="cal-sc"><b>'+a.gl+'</b><i>–</i><b>'+a.gv+'</b></div>':'<div class="cal-sc vs"><span>VS</span></div>';
-  const sanc=cod=>{ const s=calSanc(cod); return s.length?'<span class="cal-bad">🚫 '+s.length+' sanc.: '+esc(s.join(', '))+'</span>':'<span class="cal-ok">✔ Sin sancionados</span>' };
+  const sc=played?'<div class="cal-sc"><b>'+a.gl+'</b><i>–</i><b>'+a.gv+'</b></div>':(m.susp?'<div class="cal-sc vs ap"><span>APLAZADO</span></div>':'<div class="cal-sc vs"><span>VS</span></div>');
+  const sanc=cod=>{ const s=calSanc(cod); return s.length?'<span class="cal-sn">'+s.map(x=>'<span class="cal-sp"><i class="cal-cd '+(x.y?'y':'r')+'"></i>'+esc(x.n)+'</span>').join('')+'</span>':'<span></span>' };
   const when=(m.date?'<b>'+esc(calDay(m.date))+'</b>':'<b>Fecha por confirmar</b>')+(m.time?' · <b>'+esc(m.time)+'h</b>':'');
-  const mid=played?'<span class="cal-fin">Finalizado</span>':(m.susp&&!m.time?'<span class="cal-sus">Aplazado</span>':'');
+  const mid=played?'<span class="cal-fin">Finalizado</span>':'';
   return '<article class="cal-m'+(played?' played':'')+'"><div class="cal-top"><span>🕒 '+when+'</span><span class="cal-ven">🏟️ '+esc(calVenue(m,a))+'</span>'+mid+'</div>'
    +'<div class="cal-row">'+calTeamBlk(m.L,rows,'l')+sc+calTeamBlk(m.V,rows,'r')+'</div>'
    +'<div class="cal-bot">'+(played?'<span></span>':sanc(m.L))+'<span class="cal-ref">'+(ref?'<span class="cal-ic">'+IC('whistle')+'</span>'+esc(ref):'<span class="cal-ic">'+IC('whistle')+'</span>Árbitro por designar')+'</span>'+(played?'<span></span>':sanc(m.V))+'</div></article>';
@@ -1728,13 +1732,13 @@ function calTeamView(cod){
   const tb=(c,side)=>'<div class="cal-t '+side+(+c===+cod?' me':'')+'" data-act="cal-team" data-cod="'+c+'" title="Ver el calendario de '+esc(FFNAME(c))+'">'+(side==='r'?tcrest(c):'')+'<div class="cal-tn"><b>'+esc(FFNAME(c))+'</b></div>'+(side==='l'?tcrest(c):'')+'</div>';
   const line=m=>{
     const a=calActa(m), home=+m.L===+cod, ref=a?actaRef(a):(m.ref||'');
-    let cls='', sc='<div class="cal-sc vs"><span>VS</span></div>', evL='', evV='';
+    let cls='', sc=m.susp?'<div class="cal-sc vs ap"><span>APLAZADO</span></div>':'<div class="cal-sc vs"><span>VS</span></div>', evL='', evV='';
     if(a){ const gf=home?a.gl:a.gv, gc=home?a.gv:a.gl; cls=gf>gc?'G':gf<gc?'P':'E'; sc='<div class="cal-sc"><b>'+a.gl+'</b><i>–</i><b>'+a.gv+'</b></div>';
       const ev=[]; let hl=0,hv=0;
       actaGoals(a).slice().sort((x,y)=>(+x.min||0)-(+y.min||0)).forEach(e=>{ const sd=e.side===0?0:1; if(sd===0) hl++; else hv++; ev.push({sd,min:+e.min||0,h:'<span class="cal-ev g"><b>'+hl+'-'+hv+'</b> ⚽ '+esc(name(e.pl))+' '+e.min+"'"+(e.og?' (p.p.)':'')+'</span>'}) });
       const seen={}, inL=(sd,c)=>((a.l&&a.l[sd])||[]).some(q=>String(q).split(':')[0]===String(c)); [0,1].forEach(i=>tarj(a,i).forEach(t=>{ const x=t.split(':'); if(x[2]==='101'||x[3]==='1'){ if(seen[x[1]]) return; seen[x[1]]=1; const sd=inL(0,x[1])?0:inL(1,x[1])?1:i; const mn=Math.min(120,+x[0]||0); ev.push({sd:sd,min:mn,h:'<span class="cal-ev r">🟥 '+esc(name(x[1]))+' '+mn+"'</span>"}) } }));
       ev.sort((x,y)=>x.min-y.min); evL=ev.filter(e=>e.sd===0).map(e=>e.h).join(''); evV=ev.filter(e=>e.sd===1).map(e=>e.h).join('') }
-    return '<article class="cal-tr'+(a?' played '+cls:'')+'"><div class="cal-th"><b>J'+m.j+'</b><span>🕒 '+esc(m.date?calDay(m.date):'Fecha por confirmar')+(m.time?' · '+esc(m.time)+'h':'')+'</span>'+(a?'':(m.susp&&!m.time?'<span class="cal-sus">Aplazado</span>':''))+'</div>'
+    return '<article class="cal-tr'+(a?' played '+cls:'')+'"><div class="cal-th"><b>J'+m.j+'</b><span>🕒 '+esc(m.date?calDay(m.date):'Fecha por confirmar')+(m.time?' · '+esc(m.time)+'h':'')+'</span>'+'</div>'
      +'<div class="cal-row">'+tb(m.L,'l')+sc+tb(m.V,'r')+'</div>'
      +(a&&(evL||evV)?'<div class="cal-evs"><div class="l">'+evL+'</div><div class="r">'+evV+'</div></div>':'')
      +'<div class="cal-bot2"><span class="cal-ref"><span class="cal-ic">'+IC('whistle')+'</span>'+esc(ref||'Árbitro por designar')+'</span><span class="cal-vn">🏟️ '+esc(calVenue(m,a))+'</span></div></article>';
