@@ -39,7 +39,8 @@
       var act=tb.querySelector('a[href*="NFG_CmpPartido"]'), id=act?(/CodActa=(\d+)/.exec(act.getAttribute('href'))||[])[1]:null;
       var hs=Array.prototype.map.call(tb.querySelectorAll('span.horario'),function(x){return clean(x.textContent)});
       var t=clean(tb.textContent), ar=/rbitro:\s*(.+?)\s*$/.exec(t);
-      out.push({jor:jor,L:Number(e1),V:Number(e2),local:canon(clean(h4[0].textContent)),visit:canon(clean(h4[h4.length-1].textContent)),
+      var vd=tb.querySelector('div.col-sm-6.font_widgetL'),ven='';if(vd){var cn=vd.cloneNode(true);Array.prototype.forEach.call(cn.querySelectorAll('span'),function(x){x.remove()});ven=clean(cn.textContent)}
+      out.push({jor:jor,ven:ven,L:Number(e1),V:Number(e2),local:canon(clean(h4[0].textContent)),visit:canon(clean(h4[h4.length-1].textContent)),
         acta:id,date:iso(hs[0]),time:/\d\d:\d\d/.test(hs[1]||'')?hs[1]:'',ref:ar?clean(ar[1]):'',susp:/Suspendido/i.test(t)});
     });
     return out;
@@ -202,7 +203,7 @@
     var gkTxt=hp?' '+flat(dom(hp).body.textContent)+' ':'';
     if(gkTxt)actas.forEach(function(ac){ac.l.forEach(function(side){side.forEach(function(x,k){var q=x.split(':');if(gkTxt.indexOf(' '+flat(nombres[q[0]])+' ')>=0){q[3]='P';side[k]=q.join(':')}})})});}catch(e){}}
   /* calendario: partidos sin acta (por jugar o suspendidos) */
-  var cals={};list.forEach(function(m){if(m.acta)return;var c=m.ref?refCode(m.ref):'';if(c)arbitros[c]=m.ref;(cals[m.jor]=cals[m.jor]||[]).push([m.date,m.time,m.L,m.V].concat(c?[c]:[]))});
+  var cals={};list.forEach(function(m){if(m.acta)return;var c=m.ref?refCode(m.ref):'';if(c)arbitros[c]=m.ref;(cals[m.jor]=cals[m.jor]||[]).push([m.date,m.time,m.L,m.V,c||'','','',m.ven||''])});
   var pack={ffcvActas:1,dh:1,jor:0,cal:[],cals:cals,equipos:equipos,actas:actas,sanc:[],nombres:nombres,arbitros:arbitros,skipped:skipped,flags:flags,dbg:dbg,aborted:aborted,total:ids.length,at:new Date().toISOString()};
   window.__dhPack=pack;
   var txt=JSON.stringify(pack);
