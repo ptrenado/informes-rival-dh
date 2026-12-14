@@ -138,7 +138,7 @@ async function reviewRfef(d){
   RPEND={docs:docs,mn:mn,work:work,pre:d.pre||'R'};
   var n=work.filter(function(w){return w.st==='NUEVA'}).length,c=work.filter(function(w){return w.st==='CAMBIADA'}).length;
   $('revR').innerHTML='<div style="padding:8px 10px;margin:8px 0;border-radius:8px;background:#e6f4ea;color:#14532d;font-weight:700">'+(d.src||'RFEF (DH y 2ª RFEF)')+': '+n+' nuevas · '+c+' cambiadas · '+(lines.length-n-c)+' sin cambios · '+ign+' ignorados'+(flagged?' · ⚠ '+flagged+' para revisar':'')+'</div><pre style="white-space:pre-wrap;background:#fff;border:1px solid #cfd6f5;border-radius:8px;padding:8px;margin:8px 0">'+lines.join('\n').replace(/</g,'&lt;')+'</pre>'+(work.length?'<button id="applyR">Guardar árbitros DH ('+work.length+')</button>':'<b>No hay nada que guardar.</b>');
-  var b=$('applyR');if(b)b.onclick=applyRfef;L('RFEF: '+n+' nuevas, '+c+' cambiadas.');
+  var b=$('applyR');if(b)b.onclick=applyRfef;else if(!d.aborted)rutMark('arb'+(d.pre||'R'));L('RFEF: '+n+' nuevas, '+c+' cambiadas.');
 }
 async function applyRfef(){
   var P=RPEND;if(!P)return;$('applyR').disabled=true;
