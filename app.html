@@ -1759,7 +1759,7 @@ function startHTML(){
   T.push(tile('open-refs',ICARB,'Árbitros',chips(['Fichas','Tarjetas','Penaltis']),'#263238'));
   return '<div class="cover cv-home cv-start">'+coverBG()+'<div class="cv-bar">'+updBtn()+'</div>'
    +'<div class="cv-head">'+logoHTML('rfef','RFEF')+'<div class="cv-title"><b>DH · Grupo 7</b><span>Temporada 2026-2027</span></div></div>'
-   +'<div class="cv7">'+T.join('')+'</div></div>';
+   +'<div class="cv5 cv7">'+T.join('')+'</div></div>';
 }
 async function updClick(){
   const j=nextJornada(); if(!S.db){toast('Sin conexión con la base de datos.');return}
