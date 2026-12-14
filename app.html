@@ -616,6 +616,30 @@ body.vcal{padding-block:8px 8px}body.vcal .sub{display:none}body.vcal .top{margi
 .cal-ev b{font:800 12px var(--f-display);background:#1B2A4A;color:#fff;border-radius:5px;padding:0 6px;margin-right:2px}.cal-ev.r{color:#B91C1C;font-weight:700}
 .cal-bot2{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:5px;border-top:1px dashed var(--line,#d5dae0);font:600 12px var(--f-body)}.cal-vn{color:var(--muted);font-weight:500}
 @media(max-width:1100px){.cal-cols,.cal-tl{grid-template-columns:1fr}}
+
+.ct-hd{display:flex;align-items:center;gap:clamp(10px,1.6vw,22px);padding:14px 20px;margin:0 0 12px;border-radius:22px;background:linear-gradient(100deg,var(--c1),var(--c2));color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.3);flex-wrap:wrap}
+.ct-back{background:rgba(255,255,255,.14)!important;color:#fff!important;border-color:rgba(255,255,255,.5)!important;font-weight:700}
+.ct-cr .tcr{width:clamp(56px,6vw,84px);height:clamp(56px,6vw,84px);object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+.ct-tt{min-width:0;flex:1 1 220px}.ct-tt small{display:block;font:700 12px var(--f-display);letter-spacing:.14em;opacity:.9}.ct-tt h2{margin:2px 0 0;font:800 clamp(28px,3.6vw,52px)/1 var(--f-display);text-transform:uppercase;letter-spacing:.02em;color:#fff}
+.ct-ps{display:flex;gap:7px;flex-wrap:wrap}.ct-p{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 12px;font:600 12px var(--f-display);letter-spacing:.08em;white-space:nowrap}.ct-p b{font-size:17px;margin-right:2px}
+.ct-dots{display:flex;gap:5px}.ct-dots i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 12px var(--f-display);font-style:normal;color:#fff;border:2px solid rgba(255,255,255,.5)}.ct-dots .dG{background:#1E9E5A}.ct-dots .dE{background:#D4A017}.ct-dots .dP{background:#C0392B}
+.ct-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.ct-h h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:800 16px var(--f-display);letter-spacing:.14em;color:var(--ink)}.ct-h h3::after{content:"";flex:1;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--c1),transparent)}
+.ct-l{display:flex;flex-direction:column;gap:9px}
+.ct-m{display:grid;grid-template-columns:112px minmax(0,1fr) 190px;background:var(--surface,#fff);border:1px solid var(--line,#d5dae0);border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);min-height:92px}
+.ct-j{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 6px;color:#fff;text-align:center;background:linear-gradient(160deg,#64748B,#334155)}.ct-m.G .ct-j{background:linear-gradient(160deg,#34B36F,#1E7A4C)}.ct-m.E .ct-j{background:linear-gradient(160deg,#F2C14E,#C9922A)}.ct-m.P .ct-j{background:linear-gradient(160deg,#EF6A5E,#B8352A)}
+.ct-j b{font:800 28px/1 var(--f-display)}.ct-j span{font:700 12px var(--f-display);letter-spacing:.06em}.ct-j em{font-style:normal;font:700 11px var(--f-display);letter-spacing:.08em;background:rgba(0,0,0,.28);border-radius:999px;padding:3px 10px;margin-top:2px}
+.ct-c{padding:8px 10px;display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0}
+.ct-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+.ct-t{display:flex;align-items:center;gap:8px;min-width:0;cursor:pointer}.ct-t.l{justify-content:flex-end;text-align:right}.ct-t.r{justify-content:flex-start;text-align:left}
+.ct-t b{font:700 clamp(15px,1.35vw,21px)/1.05 var(--f-display);color:var(--ink);min-width:0;overflow-wrap:anywhere}.ct-t.me b{color:var(--c1);font-weight:800}
+.ct-t .tcr{width:clamp(34px,3.3vw,48px);height:clamp(34px,3.3vw,48px);object-fit:contain;flex:none}
+.ct-sc{display:flex;align-items:center;gap:6px;border-radius:12px;padding:5px 14px;font:800 clamp(24px,2.3vw,32px)/1 var(--f-display);background:#E2E8F0;color:#334155}.ct-sc i{font-style:normal;opacity:.5}.ct-sc.G{background:#D3F0DF;color:#14532D}.ct-sc.E{background:#FBEBC2;color:#78520A}.ct-sc.P{background:#F9D6D2;color:#7F1D1D}.ct-sc.n{background:#E3F0FA;color:#1E3A8A}.ct-sc.ap{background:#FEE2E2;color:#991B1B;font-size:14px;letter-spacing:.1em;padding:10px 12px}
+.ct-evs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.ct-evs>div{display:flex;flex-direction:column;gap:3px}.ct-evs .l{align-items:flex-end}.ct-evs .r{align-items:flex-start}
+.ct-ev{display:inline-flex;align-items:center;gap:5px;background:#EEF1F4;border-radius:999px;padding:2px 10px;font:600 12.5px var(--f-body);color:var(--ink);white-space:nowrap;max-width:100%}.ct-ev b{font:800 12.5px var(--f-display)}.ct-ev small{opacity:.65;font-size:12px}.ct-ev em{font-style:normal;font-size:11px}.ct-ev.red{background:#FDE2E0;color:#991B1B;border:1px solid #F1A9A3}
+.ct-i{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:8px 10px;border-left:1px solid var(--line,#d5dae0);font:500 12.5px/1.25 var(--f-body);color:var(--muted,#566)}.ct-r{display:flex;align-items:center;gap:5px;font-weight:700;color:var(--ink)}
+.ct-bd{align-self:flex-start;font:800 11px var(--f-display);letter-spacing:.1em;color:#fff;border-radius:999px;padding:2px 10px;background:#64748B}.ct-bd.G{background:#1E7A4C}.ct-bd.E{background:#C9922A}.ct-bd.P{background:#B8352A}
+@media(max-width:1100px){.ct-cols{grid-template-columns:1fr}.ct-m{grid-template-columns:96px minmax(0,1fr)}.ct-i{grid-column:1/-1;border-left:0;border-top:1px solid var(--line,#d5dae0)}}
 .rf-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}@media(max-width:1150px){.rf-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:760px){.rf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.rf-grid{grid-template-columns:1fr}}.app:has(.rf-grid){max-width:none}.rf-card{position:relative;background:var(--surface-2);border-radius:14px;padding:14px;border-top:5px solid var(--c);cursor:pointer;transition:transform .12s,box-shadow .12s}.rf-card:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.14)}.rf-card.sel{outline:3px solid var(--accent)}
 .rf-top{display:flex;gap:12px;align-items:center}.rf-av{position:relative;width:66px;height:66px;border-radius:50%;border:3px solid var(--c);overflow:hidden;background:color-mix(in srgb,var(--c) 18%,var(--surface));flex:none}.rf-av span{position:absolute;inset:0;display:grid;place-items:center;font:700 22px var(--f-display);color:var(--c)}.rf-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .rf-card h3{margin:0;font:700 17px/1.15 var(--f-display);letter-spacing:.04em;text-transform:uppercase}.rf-tag{display:inline-block;margin-top:4px;font:700 10.5px var(--f-display);letter-spacing:.07em;text-transform:uppercase;color:#fff;background:var(--c);border-radius:999px;padding:2px 9px}
@@ -1725,26 +1749,35 @@ function calJornadaView(){
   return '<div class="cal-wrap"><div class="cal-bar"><button class="cal-arr" data-act="cal-go" data-v="'+(prev||'')+'"'+(prev?'':' disabled')+' aria-label="Jornada anterior">‹</button><div class="cal-ttl"><b>JORNADA '+j+'</b><span>'+esc(range)+(j===cur?' · <em>jornada actual</em>':'')+'</span></div><button class="cal-arr" data-act="cal-go" data-v="'+(next||'')+'"'+(next?'':' disabled')+' aria-label="Jornada siguiente">›</button>'+(j!==cur?'<button class="btn cal-now" data-act="cal-go" data-v="'+cur+'">📍 Ir a la jornada '+cur+'</button>':'')+'</div>'
    +(ms.length?'<div class="cal-cols">'+col(cols[0])+col(cols[1])+'</div>':'<div class="empty"><p>Todavía no hay partidos de esta jornada en el calendario.</p></div>')+'</div>';
 }
+const CALCOL={205438:['#CA8A04','#111827'],205610:['#166534','#052E16'],205663:['#111827','#EA580C'],205667:['#8E1B3C','#1E3A8A'],205997:['#CA8A04','#1D4ED8'],206366:['#B91C1C','#111827'],206405:['#EA580C','#7C2D12'],206524:['#B91C1C','#7F1D1D'],206531:['#1E3A8A','#0F172A'],209542:['#B91C1C','#374151'],293428:['#111827','#EA580C'],23289691:['#111827','#F97316'],33836532:['#15803D','#111827'],33836533:['#0A0A0A','#52525B'],33836534:['#B91C1C','#111827'],900407449:['#0A0A0A','#6B7280']};
 function calTeamView(cod){
   const rows=clasif('gen'), pos=rows.findIndex(r=>+r.cod===+cod)+1, r=rows.find(x=>+x.cod===+cod);
+  const col=CALCOL[cod]||['#1E3A8A','#0F172A'];
   const all=calSeason().filter(m=>+m.L===+cod||+m.V===+cod).sort((a,b)=>a.j-b.j);
   const name=n=>{ const raw=FFPLAYER(n); return surname(raw)||niceName(raw) };
-  const tb=(c,side)=>'<div class="cal-t '+side+(+c===+cod?' me':'')+'" data-act="cal-team" data-cod="'+c+'" title="Ver el calendario de '+esc(FFNAME(c))+'">'+(side==='r'?tcrest(c):'')+'<div class="cal-tn"><b>'+esc(FFNAME(c))+'</b></div>'+(side==='l'?tcrest(c):'')+'</div>';
+  const dstr=d=>{ if(!d) return 'POR CONFIRMAR'; const t=new Date(d+'T12:00:00'); const w=t.toLocaleDateString('es-ES',{weekday:'short'}).replace('.',''), mo=t.toLocaleDateString('es-ES',{month:'short'}).replace('.',''); return (w+' '+t.getDate()+' '+mo).toUpperCase() };
+  const tn=(c,side)=>'<div class="ct-t '+side+(+c===+cod?' me':'')+'" data-act="cal-team" data-cod="'+c+'">'+(side==='r'?tcrest(c):'')+'<b>'+esc(FFNAME(c))+'</b>'+(side==='l'?tcrest(c):'')+'</div>';
   const line=m=>{
     const a=calActa(m), home=+m.L===+cod, ref=a?actaRef(a):(m.ref||'');
-    let cls='', sc=m.susp?'<div class="cal-sc vs ap"><span>APLAZADO</span></div>':'<div class="cal-sc vs"><span>VS</span></div>', evL='', evV='';
-    if(a){ const gf=home?a.gl:a.gv, gc=home?a.gv:a.gl; cls=gf>gc?'G':gf<gc?'P':'E'; sc='<div class="cal-sc"><b>'+a.gl+'</b><i>–</i><b>'+a.gv+'</b></div>';
+    let cls='n', sc, evL='', evV='', badge='';
+    if(a){ const gf=home?a.gl:a.gv, gc=home?a.gv:a.gl; cls=gf>gc?'G':gf<gc?'P':'E'; badge='<span class="ct-bd '+cls+'">'+(cls==='G'?'GANADO':cls==='P'?'PERDIDO':'EMPATE')+'</span>';
+      sc='<div class="ct-sc '+cls+'"><b>'+a.gl+'</b><i>–</i><b>'+a.gv+'</b></div>';
       const ev=[]; let hl=0,hv=0;
-      actaGoals(a).slice().sort((x,y)=>(+x.min||0)-(+y.min||0)).forEach(e=>{ const sd=e.side===0?0:1; if(sd===0) hl++; else hv++; ev.push({sd,min:+e.min||0,h:'<span class="cal-ev g"><b>'+hl+'-'+hv+'</b> ⚽ '+esc(name(e.pl))+' '+e.min+"'"+(e.og?' (p.p.)':'')+'</span>'}) });
-      const seen={}, inL=(sd,c)=>((a.l&&a.l[sd])||[]).some(q=>String(q).split(':')[0]===String(c)); [0,1].forEach(i=>tarj(a,i).forEach(t=>{ const x=t.split(':'); if(x[2]==='101'||x[3]==='1'){ if(seen[x[1]]) return; seen[x[1]]=1; const sd=inL(0,x[1])?0:inL(1,x[1])?1:i; const mn=Math.min(120,+x[0]||0); ev.push({sd:sd,min:mn,h:'<span class="cal-ev r">🟥 '+esc(name(x[1]))+' '+mn+"'</span>"}) } }));
-      ev.sort((x,y)=>x.min-y.min); evL=ev.filter(e=>e.sd===0).map(e=>e.h).join(''); evV=ev.filter(e=>e.sd===1).map(e=>e.h).join('') }
-    return '<article class="cal-tr'+(a?' played '+cls:'')+'"><div class="cal-th"><b>J'+m.j+'</b><span>🕒 '+esc(m.date?calDay(m.date):'Fecha por confirmar')+(m.time?' · '+esc(m.time)+'h':'')+'</span>'+'</div>'
-     +'<div class="cal-row">'+tb(m.L,'l')+sc+tb(m.V,'r')+'</div>'
-     +(a&&(evL||evV)?'<div class="cal-evs"><div class="l">'+evL+'</div><div class="r">'+evV+'</div></div>':'')
-     +'<div class="cal-bot2"><span class="cal-ref"><span class="cal-ic">'+IC('whistle')+'</span>'+esc(ref||'Árbitro por designar')+'</span><span class="cal-vn">🏟️ '+esc(calVenue(m,a))+'</span></div></article>';
+      actaGoals(a).slice().sort((x,y)=>(+x.min||0)-(+y.min||0)).forEach(e=>{ const sd=e.side===0?0:1; if(sd===0) hl++; else hv++; ev.push({sd:sd,min:+e.min||0,h:'<span class="ct-ev"><em>⚽</em><b>'+hl+'-'+hv+'</b> '+esc(name(e.pl))+' <small>'+e.min+"'"+(e.og?' p.p.':'')+'</small></span>'}) });
+      const seen={}, inL=(sd,c)=>((a.l&&a.l[sd])||[]).some(q=>String(q).split(':')[0]===String(c)); [0,1].forEach(i=>tarj(a,i).forEach(t=>{ const x=t.split(':'); if(x[2]==='101'||x[3]==='1'){ if(seen[x[1]]) return; seen[x[1]]=1; const sd=inL(0,x[1])?0:inL(1,x[1])?1:i; const mn=Math.min(120,+x[0]||0); ev.push({sd:sd,min:mn,h:'<span class="ct-ev red"><em>🟥</em>'+esc(name(x[1]))+' <small>'+mn+"'</small></span>"}) } }));
+      ev.sort((x,y)=>x.min-y.min); evL=ev.filter(e=>e.sd===0).map(e=>e.h).join(''); evV=ev.filter(e=>e.sd===1).map(e=>e.h).join('');
+    } else if(m.susp) sc='<div class="ct-sc ap"><b>APLAZADO</b></div>';
+    else sc='<div class="ct-sc n"><b>'+(m.time?esc(m.time):'–')+'</b></div>';
+    return '<article class="ct-m '+cls+'"><div class="ct-j"><b>J'+m.j+'</b><span>'+dstr(m.date)+'</span>'+(a&&m.time?'<span>'+esc(m.time)+'</span>':'')+'<em>'+(home?'🏠 CASA':'✈️ FUERA')+'</em></div>'
+     +'<div class="ct-c"><div class="ct-row">'+tn(m.L,'l')+sc+tn(m.V,'r')+'</div>'+(evL||evV?'<div class="ct-evs"><div class="l">'+evL+'</div><div class="r">'+evV+'</div></div>':'')+'</div>'
+     +'<div class="ct-i">'+badge+'<span class="ct-v">🏟️ '+esc(calVenue(m,a))+'</span><span class="ct-r"><span class="cal-ic">'+IC('whistle')+'</span>'+esc(ref||'Árbitro por designar')+'</span></div></article>';
   };
-  return '<div class="cal-wrap"><div class="cal-bar team"><button class="btn" data-act="cal-back">← Calendario</button><div class="cal-ttl"><b>'+tcrest(cod)+' '+esc(FFNAME(cod))+'</b><span>'+(pos?pos+'º en la clasificación'+(r?' · '+r.pts+' pts · '+r.g+'G '+r.e+'E '+r.p+'P':''):'Calendario de la temporada')+'</span></div></div>'
-   +'<div class="cal-tl">'+all.map(line).join('')+'</div></div>';
+  const half=(t,ic,f)=>'<section class="ct-h"><h3><span>'+ic+'</span>'+t+'</h3><div class="ct-l">'+all.filter(f).map(line).join('')+'</div></section>';
+  const dots=r?r.f.slice(-5).map(x=>'<i class="d'+x+'">'+x+'</i>').join(''):'';
+  const pill=(ic,v,l)=>'<span class="ct-p"><b>'+ic+' '+v+'</b> '+l+'</span>';
+  return '<div class="cal-wrap ct" style="--c1:'+col[0]+';--c2:'+col[1]+'"><div class="ct-hd"><button class="btn ct-back" data-act="cal-back">← Calendario</button><span class="ct-cr">'+tcrest(cod)+'</span><div class="ct-tt"><small>📅 CALENDARIO 2026-27 · DH GRUPO 7</small><h2>'+esc(FFNAME(cod))+'</h2></div>'
+   +(r?'<div class="ct-ps">'+pill('🏆',pos+'º','PUESTO')+pill('⭐',r.pts,'PTS')+pill('📊',r.pj,'PJ')+pill('✅',r.g,'G')+pill('🤝',r.e,'E')+pill('❌',r.p,'P')+pill('⚽',r.gf+' / '+r.gc,'GF / GC')+'</div><div class="ct-dots">'+dots+'</div>':'')+'</div>'
+   +'<div class="ct-cols">'+half('PRIMERA VUELTA','🏁',m=>m.j<=15)+half('SEGUNDA VUELTA','🔁',m=>m.j>15)+'</div></div>';
 }
 function viewCal(){
   if(!S.loaded.actas||!S.loaded.ffcv) return '<div class="empty">Cargando calendario…</div>';
