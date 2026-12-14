@@ -5,7 +5,7 @@
   var T='22',DAYS=24;
   var CFG=null;
   if(H==='marcadores.rfef.es'){
-    CFG={nombre:'RFEF',pre:'R',base:'/pnfg/NPcd/',cp:'1000120',tipo:'rfef',pausa:[1800,1200],comps:[]};
+    CFG={nombre:'RFEF',pre:'R',base:'/pnfg/NPcd/',cp:'1000120',tipo:'rfef',pausa:[3000,2500],comps:[]};
     [['33836092',1],['33836093',2],['33836094',3],['33836095',4],['33836096',5]].forEach(function(g){CFG.comps.push({cc:'33836091',cg:g[0],lab:'2ª Federación Gr. '+g[1]})});
     [['33836117',1],['33836118',2],['33836119',3],['33836120',4],['33836121',5],['33836122',6]].forEach(function(g){CFG.comps.push({cc:'33836116',cg:g[0],lab:'Div. de Honor Gr. '+g[1]+' Juvenil'})});
   }else if(H==='ffrm.es'){
