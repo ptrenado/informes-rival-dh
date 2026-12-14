@@ -565,6 +565,10 @@ table.st tbody tr.lev>td{background:color-mix(in srgb,#4F8DF7 11%,var(--surface)
 .pl-split{display:grid;grid-template-columns:minmax(440px,45%) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:12px}.pl-fieldcol,.pl-tablecol{min-width:0}.pl-tablecol .panel:first-child{margin-top:0}.pl-fieldcol .sheetwrap{margin:0}
 @media(max-width:1180px){.pl-split{grid-template-columns:1fr}}
 @media screen and (min-width:1181px){.pl-tablecol .cp-tab{table-layout:fixed;min-width:0}.pl-tablecol .cp-tab th,.pl-tablecol .cp-tab td{padding:4px 2px;font-size:12px}.pl-tablecol .cp-tab th{font-size:10.5px;white-space:nowrap;letter-spacing:0}.pl-tablecol .cp-tab .in{padding:4px 2px;font-size:12px}.pl-tablecol .cp-tab th:nth-child(1){width:24px}.pl-tablecol .cp-tab th:nth-child(2){width:auto}.pl-tablecol .cp-tab th:nth-child(3){width:78px}.pl-tablecol .cp-tab th:nth-child(4){width:96px}.pl-tablecol .cp-tab th:nth-child(5){width:66px}.pl-tablecol .cp-tab th:nth-child(6){width:44px}.pl-tablecol .cp-tab th:nth-child(7){width:44px}.pl-tablecol .cp-tab th:nth-child(8){width:44px}.pl-tablecol .cp-tab th:nth-child(9){width:104px}.pl-tablecol .cp-tab th:nth-child(10){width:72px}.pl-tablecol .cp-tab th:nth-child(11){width:28px}.pl-tablecol .cp-tab select.in{text-overflow:clip;padding-left:1px;padding-right:0}.pl-tablecol .cp-tab .st-scroll{overflow:visible}}
+.pt-split{display:grid;grid-template-columns:minmax(0,740px) minmax(360px,1fr);gap:16px;align-items:start}.pt-left,.pt-right{min-width:0}.pt-right .panel{margin-top:0;margin-bottom:12px}.pt-left .sheet-tools{margin-top:0}@media(max-width:1180px){.pt-split{grid-template-columns:1fr}}
+.metapanel{border-left:5px solid var(--accent,#2540D9);background:linear-gradient(180deg,color-mix(in srgb,var(--accent,#2540D9) 7%,var(--surface)),var(--surface))}.mp-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}.mp-h h2{margin:0}.mp-h .fld{margin:0}
+.mrow{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.mf{display:flex;flex-direction:column;gap:3px;min-width:0}.mf-l{font:700 11px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}.mf-l i{font-style:normal;margin-right:3px}.mf .in{width:100%;min-width:0;box-sizing:border-box}
+.mf-j{flex:0 0 64px}.mf-d{flex:0 0 138px}.mf-o{flex:1 1 170px}.mf-c{flex:0 0 100px}.mf-g{flex:0 0 62px}.mf-f{flex:0 0 92px}.mf-cr{flex:0 0 auto}.mf-cr .crestbox{display:flex;align-items:center;gap:4px;min-height:36px}.mf-cr .crestbox .btn{padding:4px 8px}.mf-cr .crest,.mf-cr .crestbox img{width:30px;height:30px}
 .rf-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}@media(max-width:1150px){.rf-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:760px){.rf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.rf-grid{grid-template-columns:1fr}}.app:has(.rf-grid){max-width:none}.rf-card{position:relative;background:var(--surface-2);border-radius:14px;padding:14px;border-top:5px solid var(--c);cursor:pointer;transition:transform .12s,box-shadow .12s}.rf-card:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.14)}.rf-card.sel{outline:3px solid var(--accent)}
 .rf-top{display:flex;gap:12px;align-items:center}.rf-av{position:relative;width:66px;height:66px;border-radius:50%;border:3px solid var(--c);overflow:hidden;background:color-mix(in srgb,var(--c) 18%,var(--surface));flex:none}.rf-av span{position:absolute;inset:0;display:grid;place-items:center;font:700 22px var(--f-display);color:var(--c)}.rf-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .rf-card h3{margin:0;font:700 17px/1.15 var(--f-display);letter-spacing:.04em;text-transform:uppercase}.rf-tag{display:inline-block;margin-top:4px;font:700 10.5px var(--f-display);letter-spacing:.07em;text-transform:uppercase;color:#fff;background:var(--c);border-radius:999px;padding:2px 9px}
@@ -1351,17 +1355,19 @@ function metaPanel(m){
   const fxs=team()?calFor(team().name):[]; const doneJ=new Set(teamMatches().map(x=>String(parseInt(x.jornada,10)||0)));
   const calSel=fxs.length?'<label class="fld" style="grid-column:1/-1"><span>Rellenar desde el calendario de la RFEF</span><select class="in" data-calsel="1" aria-label="Calendario"><option value="">Elige una jornada…</option>'+fxs.map(x=>'<option value="'+x.j+'"'+(String(x.j)===String(parseInt(m.jornada,10))?' selected':'')+'>'+esc(fixtureLabel(x,doneJ.has(String(x.j))))+'</option>').join('')+'</select></label>':'';
   const on=oppNames(); const oppSel='<label class="fld"><span>Contrario</span><select class="in" id="f-m-opp" data-f="m:opp" data-k="m:opp"><option value=""'+(m.opp?'':' selected')+'>Elige equipo…</option>'+(m.opp&&!on.some(n=>flat(n)===flat(m.opp))?'<option value="'+esc(m.opp)+'" selected>'+esc(m.opp)+'</option>':'')+on.map(n=>'<option value="'+esc(n)+'"'+(flat(n)===flat(m.opp)?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>';
-  return '<section class="panel" aria-label="Datos del partido"><h2>Datos del partido</h2><div class="metagrid">'+calSel
-   +fld('Jornada','m:jornada',m.jornada,'inputmode="numeric" maxlength="3"')
-   +'<label class="fld"><span>Fecha</span><input class="in" type="date" id="f-m-date" data-f="m:date" data-k="m:date" value="'+esc(m.date||'')+'"></label>'
-   +oppSel
-   +'<label class="fld"><span>El equipo jugó de</span><select class="in" id="f-m-cond" data-f="m:cond" data-k="m:cond">'+opts([['L','Local'],['V','Visitante']],m.cond==='V'?'V':'L')+'</select></label>'
-   +fld('Goles propio','m:gf',m.gf,'inputmode="numeric" maxlength="2"')
-   +fld('Goles rival','m:gc',m.gc,'inputmode="numeric" maxlength="2"')
-   +'<label class="fld"><span>Formación inicial</span><input class="in'+(fS?'':' bad')+'" id="f-m-formStart" list="forms" data-f="m:formStart" data-k="m:formStart" value="'+esc(m.formStart||'')+'" autocomplete="off">'+(fS?'':'<span class="err">Usa Con o sin portero, p. ej. 1-4-3-3 o 4-3-3</span>')+'</label>'
-   +'</div>'
-   +(S.assets?'<div class="metagrid" style="margin-top:12px">'+crestField('team',team()&&team().crest,'Escudo de '+(team()?team().name:'tu rival'))+crestField('opp',m.oppCrest||oppAutoCrest(m),'Escudo de '+(m.opp||'su contrario'))+'</div>':'')
-   +'</section>';
+  const F=(ic,lab,inner,cls)=>'<div class="mf'+(cls?' '+cls:'')+'"><span class="mf-l"><i>'+ic+'</i>'+lab+'</span>'+inner+'</div>';
+  const inp=(id,k,v,extra)=>'<input class="in" id="'+id+'" data-f="'+k+'" data-k="'+k+'" value="'+esc(v||'')+'" '+(extra||'')+'>';
+  const crestMini=(k,id,label)=>'<div class="mf mf-cr"><span class="mf-l"><i>🛡️</i>'+esc(label)+'</span><div class="crestbox">'+(id?crestHTML(id):'<span class="crest"></span>')+'<label class="btn" style="cursor:pointer" title="'+(id?'Cambiar':'Subir')+' escudo">'+(id?'✎':'＋')+'<input type="file" accept="image/*" hidden data-crest="'+k+'" aria-label="Escudo '+esc(label)+'"></label>'+(id?'<button class="btn" data-act="crest-del" data-w="'+k+'" title="Quitar escudo">✕</button>':'')+'</div></div>';
+  return '<section class="panel metapanel" aria-label="Datos del partido"><div class="mp-h"><h2>📋 Datos del partido</h2>'+(fxs.length?calSel.replace(' style="grid-column:1/-1"',' style="min-width:260px"').replace('<span>Rellenar desde el calendario de la RFEF</span>','<span>📆 Rellenar desde el calendario de la RFEF</span>'):'')+'</div><div class="mrow">'
+   +F('🔢','Jornada',inp('f-m-jornada','m:jornada',m.jornada,'inputmode="numeric" maxlength="3"'),'mf-j')
+   +F('📅','Fecha','<input class="in" type="date" id="f-m-date" data-f="m:date" data-k="m:date" value="'+esc(m.date||'')+'">','mf-d')
+   +F('🆚','Contrario',oppSel.replace(/^<label class="fld"><span>Contrario<\/span>/,'').replace(/<\/label>$/,''),'mf-o')
+   +F('🏠','Jugó de','<select class="in" id="f-m-cond" data-f="m:cond" data-k="m:cond">'+opts([['L','Local'],['V','Visitante']],m.cond==='V'?'V':'L')+'</select>','mf-c')
+   +F('⚽','Goles propio',inp('f-m-gf','m:gf',m.gf,'inputmode="numeric" maxlength="2"'),'mf-g')
+   +F('🥅','Goles rival',inp('f-m-gc','m:gc',m.gc,'inputmode="numeric" maxlength="2"'),'mf-g')
+   +F('📐','Formación','<input class="in'+(fS?'':' bad')+'" id="f-m-formStart" list="forms" data-f="m:formStart" data-k="m:formStart" value="'+esc(m.formStart||'')+'" autocomplete="off" title="Con o sin portero, p. ej. 1-4-3-3 o 4-3-3">','mf-f')
+   +(S.assets?crestMini('team',team()&&team().crest,'Escudo propio')+crestMini('opp',m.oppCrest||oppAutoCrest(m),'Escudo rival'):'')
+   +'</div>'+(fS?'':'<p class="err" style="margin:6px 0 0">Formación: usa con o sin portero, p. ej. 1-4-3-3 o 4-3-3</p>')+'</section>';
 }
 function crestField(k,id,label){
   return '<div class="fld"><span>'+esc(label)+'</span><div class="crestbox">'+(id?crestHTML(id):'<span class="crest"></span>')
@@ -1432,10 +1438,10 @@ function viewPartido(){
   if(!m) return h+'<div class="empty"><h2>Todavía no hay partidos de este rival</h2><p>Crea uno para colocar el once inicial, y los cambios.</p></div>';
   const dis=S.downloads?'':' disabled title="Esta vista no permite guardar archivos"';
   h+=metaPanel(m);
-  h+='<div class="sheet-tools"><h2>Ficha del partido</h2><div class="btns"><button class="btn" data-act="exp-png"'+dis+'>Guardar imagen</button><button class="btn primary" data-act="exp-pdf"'+dis+'>Guardar PDF</button></div></div>';
+  h+='<div class="pt-split"><div class="pt-left"><div class="sheet-tools"><h2>Ficha del partido</h2><div class="btns"><button class="btn" data-act="exp-png"'+dis+'>Guardar imagen</button><button class="btn primary" data-act="exp-pdf"'+dis+'>Guardar PDF</button></div></div>';
   h+='<div class="sheetwrap" id="sheetwrap"><div class="fit" id="fit"><div class="scaler" id="scaler"'+(S.fmt==='2'?' data-w="740" data-h="690" style="width:740px;height:690px"':'')+'>'+sheetHTML(m,t)+'</div></div></div>';
-  h+='<p class="hint" style="margin-bottom:18px">Pulsa un puesto del campo para elegir o cambiar al jugador. Las observaciones de cada cambio se escriben en la propia ficha, bajo el cambio.</p>';
-  h+='<div class="twocol">'+subsPanel(m)+eventsPanel(m)+'</div>';
+  h+='<p class="hint" style="margin-bottom:10px">Pulsa un puesto del campo para elegir o cambiar al jugador. Las observaciones de cada cambio se escriben en la propia ficha, bajo el cambio.</p></div>';
+  h+='<div class="pt-right">'+subsPanel(m)+eventsPanel(m)+'</div></div>';
   h+=multiPanel(ms,dis);
   h+='<div class="pbtns" style="margin-top:16px"><button class="btn danger" data-act="del-match">'+(S.armed==='match'?'¿Eliminar este partido de verdad?':'Eliminar este partido')+'</button></div>';
   return h;
