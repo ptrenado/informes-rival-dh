@@ -4185,7 +4185,7 @@ function refPhoto(cod){const id=FOTOS()['r'+cod]; return id?'/_blob/'+id:''}
 let _LP=null,_LPsrc='';
 function lpAll(){ const FF=Object.assign({},FFmap('arb_2526'),FFmap('arb_2526b'),FFmap('arb_2526c')), hasFF=Object.keys(FF).length>0; /* 3ª RFEF Gr.6 25-26: actas oficiales FFCV (completas); lapreferente solo para el resto de categorías */ const ks=[FF].concat(['arb_otras_1','arb_otras_2','arb_otras_3','arb_otras_4'].map(k=>FFmap(k))); const mm=(m,id)=>(m[id].m||[]).filter(x=>!(hasFF&&m!==FF&&String(x[1]).indexOf('3ª Federación Gr. 6')===0&&String(x[0])<'2026-07-01')); const sig=ks.map(m=>Object.keys(m).length+':'+Object.keys(m).reduce((a,id)=>a+((m[id].m||[]).length),0)).join(',')+'|'+Object.keys(ARBMIN()).length; if(_LP&&_LPsrc===sig) return _LP; const o={}; ks.forEach(m=>Object.keys(m).forEach(id=>{const k=flat(m[id].n), prev=o[k]; if(!prev){o[k]=Object.assign({id:id},m[id],{m:mm(m,id).slice()})} else {const seen={}; prev.m.forEach(x=>{seen[x[13]]=1}); mm(m,id).forEach(x=>{ if(!seen[x[13]]){prev.m.push(x); seen[x[13]]=1} })}})); const AM=ARBMIN(); Object.keys(o).forEach(k=>{ o[k].m=o[k].m.map(x=>{ const q=AM[x[13]]; if(!q) return x; const z=x.slice(); const cnt=(a,sd)=>(a||[]).filter(c=>+c[1]===sd).length; z[8]=cnt(q.y,0); z[9]=cnt(q.y,1); z[7]=z[8]+z[9]; z[11]=cnt(q.r,0); z[12]=cnt(q.r,1); z[10]=z[11]+z[12]; return z }) }); _LP=o; _LPsrc=sig; return o; }
 const lpFor=cod=>lpAll()[flat(FFREF(cod))]||null;
-const lpKeep=x=>!(/Juvenil/.test(String(x[1]))&&/^Lliga Comunitat/.test(String(x[1])))&&!(String(x[1]).indexOf('3ª Federación Gr. 6')===0&&x[0]>='2026-07-01');
+const lpKeep=x=>!(/Juvenil/.test(String(x[1]))&&/^Lliga Comunitat/.test(String(x[1])));
 function refAll(r){ /* totales de todas las categorías: 3ª RFEF Gr.6 26-27 (FFCV) + otras categorías (lapreferente/RFEF) */
   const q=lpFor(r.cod), rows=q?q.m.filter(lpKeep):[]; const o={pj:r.pj,y:r.y||0,y2:r.y2||0,r:r.r||0,yH:r.yH||0,yA:r.yA||0,rH:r.rH||0,rA:r.rA||0,w1:r.w1||0,x:r.x||0,w2:r.w2||0,gl:r.gl||0,gv:r.gv||0,pjs:r.pj,n:rows.length,xt:0};
   rows.forEach(z=>{ o.pj++; o.y+=z[7]||0; o.r+=z[10]||0; o.yH+=z[8]||0; o.yA+=z[9]||0; o.rH+=z[11]||0; o.rA+=z[12]||0; o.xt+=(z[7]||0)+(z[10]||0);
@@ -4300,7 +4300,7 @@ function refFicha(r,ent,INF){
   blocks.forEach(b=>{ const o=catStats(b.rows), m2=minTy(b.rows);
     let body=kpis(o,'')+tramos(m2.ty,m2.cov?'Con minuto en '+m2.cov+' de '+o.pj+' partidos.':'Sin minutos de tarjeta para esta categoría todavía.')+rowsT(b.rows)+teamsT(b.rows);
     if(b.ord===2&&b.sea==='25-26'){ try{body+=rfefDet(r?r.cod:null,e)}catch(x){} }
-    h+=det(b.name+' · '+b.sea+' · '+o.pj+' partidos',false,two2(body)) });
+    h+=det(b.name+' · '+b.sea+' · '+o.pj+' partidos',b.sea==='26-27',two2(body)) });
   try{ if(r) h+=refBsBlock(FFREF(r.cod)); else if(e) h+=refBsBlock(e.n) }catch(x){}
   if(!r&&!blocks.length) h+='<p class="st-note">Sin partidos en las categorías seguidas (lapreferente.com).</p>';
   return h;
