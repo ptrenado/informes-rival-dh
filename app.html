@@ -1451,7 +1451,7 @@ function fichaSheet(t,cod,st){
   let BSM={}; try{BSM=bsMapFor(cod,st)}catch(x){}
   const ph=(c,sz)=>{ const nm=PNAME(c), im=pFoto(c,BSM[c]); return '<span class="fr-ph" style="width:'+sz+'px;height:'+sz+'px"><span>'+esc(ini(nm))+'</span>'+(im?'<img src="'+esc(im)+'" alt="" crossorigin="anonymous" referrerpolicy="no-referrer">':'')+'</span>' };
   const short=c=>{ const raw=FFPLAYER(c); return surname(raw)||niceName(raw) };
-  const byMin=st.players.filter(p=>p.min>0).slice(0,4);
+  const byMin=st.players.filter(p=>p.min>0).slice(0,5);
   const sc=st.players.filter(p=>p.g>0).slice().sort((a,b)=>b.g-a.g||a.min-b.min).slice(0,3);
   const mxm=Math.max(1,...byMin.map(p=>p.min));
   const keyRow=p=>'<div class="fr-pl">'+ph(p.cod,34)+'<div class="fr-pn"><b>'+esc(short(p.cod))+'</b><small>'+esc(p.mainPos||'')+(p.dorsal?' · #'+esc(p.dorsal):'')+' · '+p.tit+' tit. · '+p.pj+' PJ</small><div class="fr-mb"><i style="width:'+Math.round(100*p.min/mxm)+'%"></i></div></div><div class="fr-pv"><b>'+p.min+'\'</b><small>'+p.pct+'%</small></div></div>';
@@ -1461,6 +1461,14 @@ function fichaSheet(t,cod,st){
   const lastRows=G.slice(-6).reverse().map(g=>'<div class="fr-rs '+g.res+'"><b>J'+g.j+'</b><em>'+(g.home?'🏠':'✈️')+'</em>'+tcrest(g.opp)+'<span>'+esc(FFNAME(g.opp))+'</span><strong>'+g.gf+'-'+g.gc+'</strong></div>').join('');
   const tile=(ic,v,lab,c)=>'<div class="fr-k" style="--c:'+c+'"><span>'+ic+'</span><b>'+v+'</b><small>'+lab+'</small></div>';
   const dg=gf-gc;
+  const L5=G.slice(-5), p5=L5.reduce((a,g)=>a+(g.res==='G'?3:g.res==='E'?1:0),0), gf5=L5.reduce((a,g)=>a+g.gf,0), gc5=L5.reduce((a,g)=>a+g.gc,0);
+  const ml=G.filter(g=>g.gf>=1&&g.gc>=1).length, o25=G.filter(g=>g.gf+g.gc>=3).length;
+  const forma='<div class="fr-p"><h3>📈 Rendimiento</h3>'
+   +'<div class="fr-kv"><span>🏅 Puntos por partido</span><b>'+(pts/n).toFixed(2)+'</b></div>'
+   +'<div class="fr-kv"><span>🔥 Últimos 5: puntos</span><b>'+p5+' de '+(L5.length*3)+'</b></div>'
+   +'<div class="fr-kv"><span>⚽ Últimos 5: GF - GC</span><b><u class="gf">'+gf5+'</u> - <u class="gc">'+gc5+'</u></b></div>'
+   +'<div class="fr-kv"><span>🔁 Ambos marcan</span><b>'+ml+' de '+n+' ('+Math.round(100*ml/n)+'%)</b></div>'
+   +'<div class="fr-kv"><span>📈 Más de 2,5 goles</span><b>'+o25+' de '+n+' ('+Math.round(100*o25/n)+'%)</b></div></div>';
   const split=(lab,x)=>'<tr><td class="pn">'+lab+'</td><td>'+x.pj+'</td><td>'+x.g+'</td><td>'+x.e+'</td><td>'+x.p+'</td><td>'+x.gf+'-'+x.gc+'</td><td><b>'+x.pts+'</b></td></tr>';
   return '<div class="fr-sheet" id="sheet" style="--c1:'+col[0]+';--c2:'+col[1]+'">'
    +'<div class="fr-hd"><div class="fr-cr">'+tcrest(cod)+'</div><div class="fr-tt"><small>FICHA DE RIVAL · DH GRUPO 7 · TEMPORADA 2026-27</small><h1>'+esc(t.name)+'</h1><div class="fr-sub"><span class="fr-pos">🏆 '+pos+'º de '+tot+'</span><span class="fr-fm">'+last+'</span><span class="fr-ra">'+racha+(rk!=='P'&&sp2>rs?' · '+sp2+' sin perder':'')+'</span></div></div>'
@@ -1468,7 +1476,7 @@ function fichaSheet(t,cod,st){
    +'<div class="fr-ks">'+tile('📊',n,'PJ','#2540D9')+tile('✅',w,'Ganados','#1E7A4C')+tile('🤝',e,'Empatados','#C9A227')+tile('❌',l,'Perdidos','#C0392B')+tile('⚽',gf,'GF','#D9541E')+tile('🥅',gc,'GC','#7B4FD6')+tile('➕',(dg>0?'+':'')+dg,'Dif.','#0E8C9A')+tile('🏅',pts,'Puntos','#1B2A4A')+tile('🎯',(gf/n).toFixed(1)+' / '+(gc/n).toFixed(1),'GF / GC por partido','#37474F')+'</div>'
    +'<div class="fr-body">'
    +'<div class="fr-c"><div class="fr-p"><h3>🔁 Últimos partidos</h3>'+lastRows+'</div>'
-   +'<div class="fr-p"><h3>🏠 Casa y ✈️ fuera</h3><table class="fr-t"><thead><tr><th></th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF-GC</th><th>Pts</th></tr></thead><tbody>'+split('🏠 Casa',H)+split('✈️ Fuera',A)+'</tbody></table></div></div>'
+   +'<div class="fr-p"><h3>🏠 Casa y ✈️ fuera</h3><table class="fr-t"><thead><tr><th></th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF-GC</th><th>Pts</th></tr></thead><tbody>'+split('🏠 Casa',H)+split('✈️ Fuera',A)+'</tbody></table></div>'+forma+'</div>'
    +'<div class="fr-c"><div class="fr-p '+(sanc.length?'bad':'ok')+'"><h3>🚫 Sancionados</h3>'+(sanc.length?'<div class="fr-sn">'+sanc.map(x=>'<span><i class="cal-cd '+(x.y?'y':'r')+'"></i>'+esc(x.n)+'</span>').join('')+'</div>':'<div class="fr-none">Sin sancionados para el próximo partido</div>')+'</div>'
    +'<div class="fr-p"><h3>⏱️ Más minutos</h3>'+(byMin.map(keyRow).join('')||'<div class="fr-none">Sin datos</div>')+'</div>'
    +'<div class="fr-p"><h3>⚽ Goleadores</h3>'+(sc.map(goRow).join('')||'<div class="fr-none">Aún sin goles</div>')+'</div></div>'
