@@ -574,7 +574,7 @@ table.st tbody tr.lev>td{background:color-mix(in srgb,#4F8DF7 11%,var(--surface)
 .ed-p{border-top:5px solid var(--c)}.ed-sub{--c:#1E7A4C;background:linear-gradient(180deg,color-mix(in srgb,#1E7A4C 8%,var(--surface)),var(--surface))}.ed-ev{--c:#C9A227;background:linear-gradient(180deg,color-mix(in srgb,#C9A227 10%,var(--surface)),var(--surface))}.ed-p h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.ed-p h2 small{font:500 12px var(--f-body);color:var(--muted);letter-spacing:0;text-transform:none}
 .dl-ks1{grid-template-columns:.75fr .75fr 1fr .6fr .6fr 1.35fr 1.7fr 1.6fr 1.6fr!important;gap:8px!important}.dl-ks1>div{min-height:58px!important;padding:8px 10px 6px!important;border-radius:10px!important}.dl-ks1 .ki{display:block;font-size:17px!important;top:5px!important;right:7px!important}.dl-ks1 .fm5{flex-wrap:nowrap!important;gap:3px!important}.dl-ks1 .fm5 i{flex:none}.dl-ks1 b{font-size:20px!important}.dl-ks1 b .sm,.dl-ks1 .sm{display:block;font-size:12px!important;line-height:1.2;white-space:normal}.dl-ks1 small{font-size:10.5px!important;text-transform:uppercase;letter-spacing:.04em}@media(max-width:1100px){.dl-ks1{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 #fl-nav{position:fixed;top:0;left:0;right:0;z-index:90;display:flex;align-items:center;gap:12px;padding:7px 14px;background:rgba(27,42,74,.97);box-shadow:0 4px 16px rgba(0,0,0,.4);overflow-x:auto;white-space:nowrap}#fl-nav[hidden]{display:none}
-#fl-nav .fn-l{display:flex;gap:8px;flex:none}#fl-nav .fn-t{display:flex;gap:6px;flex:1;min-width:0}#fl-nav .fn-sp{flex:1}
+#fl-nav .fn-l{display:flex;gap:8px;flex:none}#fl-nav .fn-t{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}#fl-nav .fn-t::-webkit-scrollbar{display:none}#fl-nav .fn-up{position:relative;z-index:1}#fl-nav .fn-sp{flex:1}
 #fl-nav .btn{min-height:0;padding:7px 14px;font-weight:700;background:#fff;color:#1B2A4A;border:0;border-radius:999px;cursor:pointer;font-size:14px}
 #fl-nav .tab{flex:none;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font:700 13px var(--f-display,inherit);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;min-height:0}#fl-nav .tab[aria-selected="true"]{background:#fff;color:#1B2A4A}#fl-nav .tab .ti{margin-right:4px}
 #fl-nav .fn-up{flex:none;margin-left:auto;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;font:700 13px var(--f-display,inherit);cursor:pointer}
@@ -2849,7 +2849,7 @@ window.addEventListener('resize',fitSheet);
   const upd=()=>{ if(window.scrollY<160){ nv.hidden=true; return }
     const tb=document.getElementById('teambar'), tabs=document.getElementById('tabs');
     const back=[...document.querySelectorAll('[data-act]')].filter(e=>/^\s*←/.test(e.textContent)&&e.offsetParent!==null&&!nv.contains(e));
-    const l=tb&&tb.querySelector('[data-act]')?tb.innerHTML:back.slice(0,1).map(e=>e.outerHTML).join('');
+    const tbb=tb?[...tb.querySelectorAll('[data-act]')].filter(e=>/^\s*←/.test(e.textContent)):[]; const l=tbb.length?tbb.map(e=>e.outerHTML).join(''):back.slice(0,1).map(e=>e.outerHTML).join('');
     const t=tabs?tabs.innerHTML:''; const h='<div class="fn-l">'+l+'</div>'+(t?'<div class="fn-t">'+t+'</div>':'<span class="fn-sp"></span>')+'<button type="button" class="fn-up" aria-label="Subir">↑ Arriba</button>';
     if(h!==sig){ sig=h; nv.innerHTML=h } nv.hidden=!(l||t) };
   window.addEventListener('scroll',upd,{passive:true});
