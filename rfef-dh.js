@@ -191,6 +191,18 @@
     }
     todo.forEach(function(m){var p=CA[m.acta];if(!p)return;actas.push(p.acta);Object.assign(nombres,p.nombres);Object.assign(arbitros,p.arbitros);p.flags.forEach(function(f){flags.push(f)})});
   }
+  /* anticiparse: además de la jornada abierta, se leen los listados de las siguientes (y la anterior, por si hay aplazados) para recoger árbitros, horas y campos ya asignados y cualquier cambio */
+  if(!aborted){var look=[cur+1,cur+2,cur+3,cur-1],emp=0;
+    for(var li=0;li<look.length;li++){var jx=look[li];if(jx<1||jx>30)continue;
+      say('Mirando también la jornada '+jx+' (árbitros, horas y campos)… (llevo '+nOk+' actas)');
+      var hx=await soft(base+jx,'NFG_LstComparativaEquipos','la jornada '+jx);
+      if(!hx){break}
+      var px=parseJornada(dom(hx),jx);await sleep(PAUSA);
+      if(!px.length)continue;
+      var asig=px.filter(function(m){return !m.acta&&(m.ref||m.date)}).length;
+      if(jx>cur&&!asig){if(++emp>=1)continue}
+      CJ[jx]=px;LS('dhj_rfef_jor',CJ);}
+  }
   /* se envía también todo lo leído en pulsaciones anteriores (por si aún no se guardó) */
   var got={};actas.forEach(function(a){got[a.c]=1});Object.keys(CA).forEach(function(id){var p=CA[id];if(got[p.acta.c])return;actas.push(p.acta);Object.assign(nombres,p.nombres);Object.assign(arbitros,p.arbitros)});
   Object.keys(CJ).forEach(function(k){if(Number(k)!==cur)list=list.concat(CJ[k])});
@@ -203,7 +215,7 @@
     var gkTxt=hp?' '+flat(dom(hp).body.textContent)+' ':'';
     if(gkTxt)actas.forEach(function(ac){ac.l.forEach(function(side){side.forEach(function(x,k){var q=x.split(':');if(gkTxt.indexOf(' '+flat(nombres[q[0]])+' ')>=0){q[3]='P';side[k]=q.join(':')}})})});}catch(e){}}
   /* calendario: partidos sin acta (por jugar o suspendidos) */
-  var cals={};list.forEach(function(m){if(m.acta)return;var c=m.ref?refCode(m.ref):'';if(c)arbitros[c]=m.ref;(cals[m.jor]=cals[m.jor]||[]).push([m.date,m.time,m.L,m.V,c||'','','',m.ven||''])});
+  var cals={};list.forEach(function(m){if(m.acta||m.jor<cur-1)return;var c=m.ref?refCode(m.ref):'';if(c)arbitros[c]=m.ref;(cals[m.jor]=cals[m.jor]||[]).push([m.date,m.time,m.L,m.V,c||'','','',m.ven||''])});
   var pack={ffcvActas:1,dh:1,jor:0,cal:[],cals:cals,equipos:equipos,actas:actas,sanc:[],nombres:nombres,arbitros:arbitros,skipped:skipped,flags:flags,dbg:dbg,aborted:aborted,total:ids.length,at:new Date().toISOString()};
   window.__dhPack=pack;
   var txt=JSON.stringify(pack);
