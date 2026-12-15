@@ -669,7 +669,7 @@ body.vcal{padding-block:8px 8px}body.vcal .sub{display:none}body.vcal .top{margi
 .fr-sheet .fr-ks{gap:6px}.fr-sheet .fr-k b{font-size:20px}.fr-sheet .fr-k small{font-size:8.5px;letter-spacing:.04em}.fr-sheet .fr-k span{font-size:13px}
 .fr-sheet .fr-body{grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto;gap:9px;align-content:stretch}.fr-sheet .fr-ct{display:contents}.fr-sheet .fr-w{grid-column:1/-1}
 .fr-sheet .fr-c{gap:6px}.fr-sheet .fr-rs{padding:2px 8px}.fr-sheet .fr-kv{padding:2px 0}.fr-sheet .fr-c>.fr-p:last-child{flex:1;justify-content:space-around}
-.fr-sheet .fr-bars{height:74px;gap:10px}.fr-sheet .fr-cols{height:46px;gap:4px}.fr-sheet .fr-p.ok{flex-direction:row;align-items:center;gap:10px;padding:5px 12px}.fr-sheet .fr-p.ok h3{margin:0;white-space:nowrap}.fr-sheet .fr-cols span{width:28px}.fr-sheet .fr-bc small{font-size:12px}.fr-sheet .fr-cols em{font-size:14px;top:-17px}.fr-sheet .fr-note{font-size:13px}
+.fr-mb.g i{background:#1E7A4C}.fr-sheet .fr-bars{height:98px;gap:10px}.fr-sheet .fr-cols{height:70px;gap:4px}.fr-sheet .fr-p.ok{flex-direction:row;align-items:center;gap:10px;padding:5px 12px}.fr-sheet .fr-p.ok h3{margin:0;white-space:nowrap}.fr-sheet .fr-cols span{width:28px}.fr-sheet .fr-bc small{font-size:12px}.fr-sheet .fr-cols em{font-size:14px;top:-17px}.fr-sheet .fr-note{font-size:13px}
 .fr-dk{display:grid!important;grid-template-columns:1fr 1fr;column-gap:22px;row-gap:2px}.fr-dk h3{grid-column:1/-1}
 .fr-sheet .fr-p{padding:6px 12px}
 .fr-cg{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.fr-cl{display:flex;gap:6px;align-items:flex-start;font:500 11px/1.18 var(--f-body);padding:2px 0;border-bottom:1px dashed #E3E7EC}.fr-cl i{font-style:normal;flex:none;width:16px;text-align:center}.fr-cl b{font-weight:800}.fr-cv h3{margin-bottom:3px}
@@ -1466,7 +1466,8 @@ function fichaSheet(t,cod,st){
   const sc=st.players.filter(p=>p.g>0).slice().sort((a,b)=>b.g-a.g||a.min-b.min).slice(0,3);
   const mxm=Math.max(1,...byMin.map(p=>p.min));
   const keyRow=p=>'<div class="fr-pl">'+ph(p.cod,30)+'<div class="fr-pn"><b>'+esc(short(p.cod))+'</b><small>'+esc(p.mainPos||'')+(p.dorsal?' · #'+esc(p.dorsal):'')+' · '+p.tit+' tit. · '+p.pj+' PJ</small><div class="fr-mb"><i style="width:'+Math.round(100*p.min/mxm)+'%"></i></div></div><div class="fr-pv"><b>'+p.min+'\'</b><small>'+p.pct+'%</small></div></div>';
-  const goRow=p=>'<div class="fr-pl">'+ph(p.cod,28)+'<div class="fr-pn"><b>'+esc(short(p.cod))+'</b><small>'+esc(p.mainPos||'')+(p.pen?' · '+p.pen+' de penalti':'')+'</small></div><div class="fr-pv g"><b>'+p.g+'</b><small>⚽</small></div></div>';
+  const mxg=Math.max(1,...sc.map(p=>p.g));
+  const goRow=p=>'<div class="fr-pl">'+ph(p.cod,30)+'<div class="fr-pn"><b>'+esc(short(p.cod))+'</b><small>'+esc(p.mainPos||'')+(p.dorsal?' · #'+esc(p.dorsal):'')+(p.pen?' · '+p.pen+' de penalti':'')+' · '+p.pj+' PJ</small><div class="fr-mb g"><i style="width:'+Math.round(100*p.g/mxg)+'%"></i></div></div><div class="fr-pv"><b>'+p.g+'</b><small>⚽ '+(p.pj?(p.g/p.pj).toFixed(2):'')+'/part.</small></div></div>';
   const cl=G.filter(g=>g.gc===0).length, nog=G.filter(g=>g.gf===0).length;
   const subs=G.map(g=>g.sub1).filter(x=>x!=null), s1=subs.length?Math.round(subs.reduce((a,b)=>a+b,0)/subs.length):null;
   const lastRows=G.slice(-5).reverse().map(g=>'<div class="fr-rs '+g.res+'"><b>J'+g.j+'</b><em>'+(g.home?'🏠':'✈️')+'</em>'+tcrest(g.opp)+'<span>'+esc(FFNAME(g.opp))+'</span><strong>'+g.gf+'-'+g.gc+'</strong></div>').join('');
@@ -1497,7 +1498,7 @@ function fichaSheet(t,cod,st){
    +'<div class="fr-body">'
    +'<div class="fr-c"><div class="fr-p"><h3>🔁 Últimos partidos</h3>'+lastRows+'</div>'
    +'<div class="fr-p"><h3>🏠 Casa y ✈️ fuera</h3><table class="fr-t"><thead><tr><th></th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF-GC</th><th>Pts</th></tr></thead><tbody>'+split('🏠 Casa',H)+split('✈️ Fuera',A)+'</tbody></table></div>'+forma+'</div>'
-   +'<div class="fr-c"><div class="fr-p '+(sanc.length?'bad':'ok')+'"><h3>🚫 Sancionados</h3>'+(sanc.length?'<div class="fr-sn">'+sanc.map(x=>'<span><i class="cal-cd '+(x.y?'y':'r')+'"></i>'+esc(x.n)+'</span>').join('')+'</div>':'<div class="fr-none">Sin sancionados para el próximo partido</div>')+'</div>'
+   +'<div class="fr-c"><div class="fr-p '+(sanc.length?'bad':'ok')+'"><h3>🚫 Sancionados</h3>'+(sanc.length?'<div class="fr-sn">'+sanc.map(x=>'<span><i class="cal-cd '+(x.y?'y':'r')+'"></i>'+esc(x.n)+'</span>').join('')+'</div>':'<div class="fr-none">Sin sancionados</div>')+'</div>'
    +'<div class="fr-p"><h3>⏱️ Más minutos</h3>'+(byMin.map(keyRow).join('')||'<div class="fr-none">Sin datos</div>')+'</div>'
    +'<div class="fr-p"><h3>⚽ Goleadores</h3>'+(sc.map(goRow).join('')||'<div class="fr-none">Aún sin goles</div>')+'</div></div>'
    +'<div class="fr-c fr-ct"><div class="fr-p fr-w"><h3>🕒 Goles por tramos <span class="fr-lg"><i class="a"></i>a favor <i class="c"></i>en contra</span></h3><div class="fr-bars">'+bars+'</div>'
