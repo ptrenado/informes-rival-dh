@@ -1769,8 +1769,7 @@ function logoHTML(k,label){
 function coverBG(){
   /* fondo moderno granota: bandas verticales (la camiseta del Levante), rayos de luz, círculo de centro de campo y escudo en marca de agua */
   let st='',ln='',dots='';
-  for(let i=0;i<12;i++){ const x=i*100; st+='<rect x="'+x+'" y="0" width="100" height="700" fill="url(#'+(i%2?'stB':'stA')+')"/>' }
-  for(let i=0;i<9;i++){ const x=-200+i*190; ln+='<path d="M'+x+' 720 L'+(x+420)+' -20" stroke="#fff" stroke-opacity="'+(.025+(i%3)*.018)+'" stroke-width="'+(10+(i%4)*9)+'"/>' }
+  st='<rect width="1200" height="700" fill="url(#base)"/><rect width="1200" height="700" fill="url(#grid)"/>';
   for(let i=0;i<60;i++){ const x=(i*211)%1200, y=(i*127)%700; dots+='<circle cx="'+x+'" cy="'+y+'" r="'+(0.8+(i%4)*.55)+'" fill="#fff" opacity="'+(.06+(i%5)*.035)+'"/>' }
   const esc0=(typeof ESC_ID!=='undefined'&&ESC_ID['Levante U.D.'])||'';
   const wm=ligaDoc().bg||esc0;
@@ -1781,7 +1780,8 @@ function coverBG(){
    +'<radialGradient id="glB" cx="92%" cy="100%" r="62%"><stop offset="0" stop-color="#4f86ff" stop-opacity=".55"/><stop offset="1" stop-color="#4f86ff" stop-opacity="0"/></radialGradient>'
    +'<radialGradient id="vig" cx="50%" cy="45%" r="75%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>'
    +'<linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a9a"/><stop offset="1" stop-color="#7aa2ff"/></linearGradient></defs>'
-   +'<rect width="1200" height="700" fill="#12041A"/>'+st
+   +'<linearGradient id="base" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B1B5C"/><stop offset=".48" stop-color="#1A1050"/><stop offset="1" stop-color="#5A0F2E"/></linearGradient><pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><circle cx="18" cy="18" r="1.1" fill="#fff" fill-opacity=".10"/></pattern>'
+   +'<rect width="1200" height="700" fill="#0B1236"/>'+st
    +'<rect width="1200" height="700" fill="url(#glA)"/><rect width="1200" height="700" fill="url(#glB)"/>'
    +ln
    +'<g fill="none" stroke="url(#ring)" stroke-width="2.5" opacity=".34"><circle cx="1010" cy="350" r="210"/><circle cx="1010" cy="350" r="150" opacity=".7"/><circle cx="1010" cy="350" r="90" opacity=".5"/><path d="M1010 -20 V720" opacity=".5"/></g>'
