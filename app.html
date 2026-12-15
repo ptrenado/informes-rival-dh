@@ -1451,7 +1451,7 @@ function fichaSheet(t,cod,st){
   let BSM={}; try{BSM=bsMapFor(cod,st)}catch(x){}
   const ph=(c,sz)=>{ const nm=PNAME(c), im=pFoto(c,BSM[c]); return '<span class="fr-ph" style="width:'+sz+'px;height:'+sz+'px"><span>'+esc(ini(nm))+'</span>'+(im?'<img src="'+esc(im)+'" alt="" crossorigin="anonymous" referrerpolicy="no-referrer">':'')+'</span>' };
   const short=c=>{ const raw=FFPLAYER(c); return surname(raw)||niceName(raw) };
-  const byMin=st.players.filter(p=>p.min>0).slice(0,5);
+  const byMin=st.players.filter(p=>p.min>0).slice(0,sanc.length>2?4:5);
   const sc=st.players.filter(p=>p.g>0).slice().sort((a,b)=>b.g-a.g||a.min-b.min).slice(0,3);
   const mxm=Math.max(1,...byMin.map(p=>p.min));
   const keyRow=p=>'<div class="fr-pl">'+ph(p.cod,30)+'<div class="fr-pn"><b>'+esc(short(p.cod))+'</b><small>'+esc(p.mainPos||'')+(p.dorsal?' · #'+esc(p.dorsal):'')+' · '+p.tit+' tit. · '+p.pj+' PJ</small><div class="fr-mb"><i style="width:'+Math.round(100*p.min/mxm)+'%"></i></div></div><div class="fr-pv"><b>'+p.min+'\'</b><small>'+p.pct+'%</small></div></div>';
