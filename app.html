@@ -1454,11 +1454,11 @@ function fichaSheet(t,cod,st){
   const byMin=st.players.filter(p=>p.min>0).slice(0,5);
   const sc=st.players.filter(p=>p.g>0).slice().sort((a,b)=>b.g-a.g||a.min-b.min).slice(0,3);
   const mxm=Math.max(1,...byMin.map(p=>p.min));
-  const keyRow=p=>'<div class="fr-pl">'+ph(p.cod,34)+'<div class="fr-pn"><b>'+esc(short(p.cod))+'</b><small>'+esc(p.mainPos||'')+(p.dorsal?' · #'+esc(p.dorsal):'')+' · '+p.tit+' tit. · '+p.pj+' PJ</small><div class="fr-mb"><i style="width:'+Math.round(100*p.min/mxm)+'%"></i></div></div><div class="fr-pv"><b>'+p.min+'\'</b><small>'+p.pct+'%</small></div></div>';
-  const goRow=p=>'<div class="fr-pl">'+ph(p.cod,30)+'<div class="fr-pn"><b>'+esc(short(p.cod))+'</b><small>'+esc(p.mainPos||'')+(p.pen?' · '+p.pen+' de penalti':'')+'</small></div><div class="fr-pv g"><b>'+p.g+'</b><small>⚽</small></div></div>';
+  const keyRow=p=>'<div class="fr-pl">'+ph(p.cod,30)+'<div class="fr-pn"><b>'+esc(short(p.cod))+'</b><small>'+esc(p.mainPos||'')+(p.dorsal?' · #'+esc(p.dorsal):'')+' · '+p.tit+' tit. · '+p.pj+' PJ</small><div class="fr-mb"><i style="width:'+Math.round(100*p.min/mxm)+'%"></i></div></div><div class="fr-pv"><b>'+p.min+'\'</b><small>'+p.pct+'%</small></div></div>';
+  const goRow=p=>'<div class="fr-pl">'+ph(p.cod,28)+'<div class="fr-pn"><b>'+esc(short(p.cod))+'</b><small>'+esc(p.mainPos||'')+(p.pen?' · '+p.pen+' de penalti':'')+'</small></div><div class="fr-pv g"><b>'+p.g+'</b><small>⚽</small></div></div>';
   const cl=G.filter(g=>g.gc===0).length, nog=G.filter(g=>g.gf===0).length;
   const subs=G.map(g=>g.sub1).filter(x=>x!=null), s1=subs.length?Math.round(subs.reduce((a,b)=>a+b,0)/subs.length):null;
-  const lastRows=G.slice(-6).reverse().map(g=>'<div class="fr-rs '+g.res+'"><b>J'+g.j+'</b><em>'+(g.home?'🏠':'✈️')+'</em>'+tcrest(g.opp)+'<span>'+esc(FFNAME(g.opp))+'</span><strong>'+g.gf+'-'+g.gc+'</strong></div>').join('');
+  const lastRows=G.slice(-5).reverse().map(g=>'<div class="fr-rs '+g.res+'"><b>J'+g.j+'</b><em>'+(g.home?'🏠':'✈️')+'</em>'+tcrest(g.opp)+'<span>'+esc(FFNAME(g.opp))+'</span><strong>'+g.gf+'-'+g.gc+'</strong></div>').join('');
   const tile=(ic,v,lab,c)=>'<div class="fr-k" style="--c:'+c+'"><span>'+ic+'</span><b>'+v+'</b><small>'+lab+'</small></div>';
   const dg=gf-gc;
   const L5=G.slice(-5), p5=L5.reduce((a,g)=>a+(g.res==='G'?3:g.res==='E'?1:0),0), gf5=L5.reduce((a,g)=>a+g.gf,0), gc5=L5.reduce((a,g)=>a+g.gc,0);
