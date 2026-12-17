@@ -81,7 +81,7 @@
         var tds=tr.querySelectorAll('td'); if(tds.length<2) return;
         var a=tr.querySelector('a.lgol'), ti=(a&&a.getAttribute('title')||'')+' '+(tr.querySelector('i.fa-futbol')?tr.querySelector('i.fa-futbol').getAttribute('style'):'');
         var tipo=/propia|red/i.test(ti)?'102':(/penal|21,\s*114/i.test(ti)?'101':'100');
-        var c2=tds[tds.length-1], mn=minOf(c2.textContent), nm=clean(c2.textContent.replace(/\(\d+'(\+\d+)?\)/,'')), w=who(nm);
+        var c2=Array.prototype.filter.call(tds,function(x){return /\(\d+'/.test(x.textContent)}).pop()||tds[tds.length-1], mn=minOf(c2.textContent), nm=clean(c2.textContent.replace(/\(\d+'(\+\d+)?\)/,'')), w=who(nm);
         if(!w){flags.push('Goleador sin identificar: '+nm);return}
         g[w[0]].push(mn+':'+w[1]+':'+tipo);
       })}
