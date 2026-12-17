@@ -164,8 +164,8 @@ var DH_LOADER="(function(){var U="+JSON.stringify(ADMIN_URL)+";fetch(U.replace('
 function LD(files,run){var B=JSON.stringify(ADMIN_URL.replace('admin.html',''));return "(function(){var U="+JSON.stringify(ADMIN_URL)+",B="+B+";Promise.all("+JSON.stringify(files)+".map(function(f){return fetch(B+f+'?'+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw r.status;return r.text()})})).then(async function(t){"+run+"}).catch(function(e){alert('No se pudo descargar el lector ('+e+'). Vuelve a pulsar.')})})()"}
 var RUT=[
  {k:'rfef',ic:'🔴',n:'RFEF',url:'https://marcadores.rfef.es/pnfg/NPcd/NFG_CmpJornada?cod_primaria=1000120&CodTemporada=22&CodCompeticion=33836116&CodGrupo=33836123',col:'#8E1B3C',
-  t:'Actas de los 8 partidos de DH Grupo 7 (alineaciones, datos del Juvenil A y rivales) y, de paso, los árbitros de 2ª RFEF (grupos 1-5) y otros grupos de DH.',
-  code:LD(['fav-nfg.js','rfef-dh.js'],"try{await (0,eval)(t[0].trim())(U)}catch(e){}(0,eval)(t[1].trim())(U)"),sub:[['dh','Actas DH G7'],['arbR','Árbitros']]},
+  t:'Un solo favorito para todo: primero las actas de DH Grupo 7 (alineaciones, datos del Juvenil A y rivales) y a continuación, sin tocar nada más, los árbitros de 2ª RFEF (grupos 1-5) y de otros grupos de DH. Púlsalo con el listado de DH Grupo 7 abierto.',
+  code:LD(['rfef-dh.js','fav-nfg.js'],"try{await (0,eval)(t[0].trim())(U)}catch(e){}(0,eval)(t[1].trim())(U)"),sub:[['dh','Actas DH G7'],['arbR','Árbitros']]},
  {k:'ffcv',ic:'🔵',n:'FFCV',url:'https://ffcv.es/competiciones/?view=partidos&cod_temporada=22&cod_competicion=905431604&cod_grupo=905431605',col:'#25317f',
   t:'Actas de 3ª RFEF Grupo 6 para los árbitros (la primera vez tarda ~15 min; después solo lo nuevo).',code:LD(['fav-ffcv.js'],"(0,eval)(t[0].trim())(U)"),sub:[['arbF','Árbitros']]},
  {k:'mur',ic:'🟠',n:'Murcia',url:'https://www.ffrm.es/pnfg/NPcd/NFG_CmpJornada?cod_primaria=1000120&CodTemporada=22&CodCompeticion=24032697&CodGrupo=24032698',col:'#B45309',
