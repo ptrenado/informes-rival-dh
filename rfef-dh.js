@@ -141,7 +141,7 @@
   /* modo suave: jornada a jornada (listado y luego sus actas), con pausas. Todo lo leído se guarda en este navegador,
      así que si se corta o cierras la pestaña, al volver a pulsar sigue por donde iba sin repetir nada. */
   var LS=function(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'{}');localStorage.setItem(k,JSON.stringify(v))}catch(e){return {}}};
-  var CA=LS('dhj_rfef_actas'),CJ=LS('dhj_rfef_jor'),nOk=0;
+  var CA=LS('dhj_rfef_actas2'),CJ=LS('dhj_rfef_jor2'),nOk=0;
   var soft=async function(url,need,what){
     var waits=[20];
     for(var t=0;t<=waits.length;t++){
@@ -165,7 +165,7 @@
       var hj=await soft(base+j,'NFG_LstComparativaEquipos','la jornada '+j);
       if(!hj){aborted='La RFEF dejó de responder en la jornada '+j+'.';break}
       pj=parseJornada(dom(hj),j);await sleep(PAUSA)}
-    if(pj.length){CJ[j]=pj;LS('dhj_rfef_jor',CJ)}
+    if(pj.length){CJ[j]=pj;LS('dhj_rfef_jor2',CJ)}
     list=list.concat(pj);
     var jid=pj.filter(function(m){return m.acta}).map(function(m){return m.acta});
     if(jid.length)sinActa=0;else if(++sinActa>=2)break;
@@ -185,7 +185,7 @@
           skipped.push(m.acta);continue}
         p.flags=p.flags.map(function(f){return 'J'+m.jor+' '+m.local+'-'+m.visit+': '+f});
         try{Object.assign(fotos,fotosOf(dh))}catch(e){}
-        CA[m.acta]=p;LS('dhj_rfef_actas',CA);nOk++;
+        CA[m.acta]=p;LS('dhj_rfef_actas2',CA);nOk++;
       }catch(e){aborted='Error en un acta de la jornada '+j+': '+e;break}
       await sleep(PAUSA);
     }
@@ -201,7 +201,7 @@
       if(!px.length)continue;
       var asig=px.filter(function(m){return !m.acta&&(m.ref||m.date)}).length;
       if(jx>cur&&!asig){if(++emp>=1)continue}
-      CJ[jx]=px;LS('dhj_rfef_jor',CJ);}
+      CJ[jx]=px;LS('dhj_rfef_jor2',CJ);}
   }
   /* se envía también todo lo leído en pulsaciones anteriores (por si aún no se guardó) */
   var got={};actas.forEach(function(a){got[a.c]=1});Object.keys(CA).forEach(function(id){var p=CA[id];if(got[p.acta.c])return;actas.push(p.acta);Object.assign(nombres,p.nombres);Object.assign(arbitros,p.arbitros)});
