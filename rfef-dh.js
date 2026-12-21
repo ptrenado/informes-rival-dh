@@ -216,13 +216,13 @@
     if(gkTxt)actas.forEach(function(ac){ac.l.forEach(function(side){side.forEach(function(x,k){var q=x.split(':');if(gkTxt.indexOf(' '+flat(nombres[q[0]])+' ')>=0){q[3]='P';side[k]=q.join(':')}})})});}catch(e){}}
   /* calendario: partidos sin acta (por jugar o suspendidos) */
   var cals={};list.forEach(function(m){if(m.acta||m.jor<cur-1)return;var c=m.ref?refCode(m.ref):'';if(c)arbitros[c]=m.ref;(cals[m.jor]=cals[m.jor]||[]).push([m.date,m.time,m.L,m.V,c||'','','',m.ven||''])});
-  var pack={ffcvActas:1,dh:1,jor:0,cal:[],cals:cals,equipos:equipos,actas:actas,sanc:[],nombres:nombres,arbitros:arbitros,skipped:skipped,flags:flags,dbg:dbg,aborted:aborted,total:ids.length,at:new Date().toISOString()};
+  var pack={auto:window.__all?1:0,ffcvActas:1,dh:1,jor:0,cal:[],cals:cals,equipos:equipos,actas:actas,sanc:[],nombres:nombres,arbitros:arbitros,skipped:skipped,flags:flags,dbg:dbg,aborted:aborted,total:ids.length,at:new Date().toISOString()};
   window.__dhPack=pack;
   var txt=JSON.stringify(pack);
   /* envío: se vuelve a buscar la pestaña de administración por si se recargó o tardó en abrir */
   var send=async function(){
     ready=false;
-    try{win=window.open(ADMIN,'dh_admin')}catch(e){}
+    try{win=window.open(ADMIN,'dh_admin');window.__dhWin=win}catch(e){}
     for(var w3=0;w3<40&&!ready&&win;w3++){try{win.postMessage({ffcvPing:1},AO)}catch(e){}await sleep(500)}
     if(win&&ready){try{win.postMessage(pack,AO);
       /* fotos de los jugadores de las actas leídas ahora (la imagen repetida en varios jugadores es el dibujo «sin foto»: se descarta) */

@@ -138,7 +138,7 @@ async function reviewRfef(d){
   RPEND={docs:docs,mn:mn,work:work,pre:d.pre||'R'};
   var n=work.filter(function(w){return w.st==='NUEVA'}).length,c=work.filter(function(w){return w.st==='CAMBIADA'}).length;
   $('revR').innerHTML='<div style="padding:8px 10px;margin:8px 0;border-radius:8px;background:#e6f4ea;color:#14532d;font-weight:700">'+(d.src||'RFEF (DH y 2ª RFEF)')+': '+n+' nuevas · '+c+' cambiadas · '+(lines.length-n-c)+' sin cambios · '+ign+' ignorados'+(flagged?' · ⚠ '+flagged+' para revisar':'')+'</div><pre style="white-space:pre-wrap;background:#fff;border:1px solid #cfd6f5;border-radius:8px;padding:8px;margin:8px 0">'+lines.join('\n').replace(/</g,'&lt;')+'</pre>'+(work.length?'<button id="applyR">Guardar árbitros DH ('+work.length+')</button>':'<b>No hay nada que guardar.</b>');
-  var b=$('applyR');if(b)b.onclick=applyRfef;else if(!d.aborted)rutMark('arb'+(d.pre||'R'));L('RFEF: '+n+' nuevas, '+c+' cambiadas.');
+  var b=$('applyR');if(b){b.onclick=applyRfef;if(d.auto)setTimeout(function(){try{b.click()}catch(e){}},400)}else if(!d.aborted)rutMark('arb'+(d.pre||'R'));L('RFEF: '+n+' nuevas, '+c+' cambiadas.');
 }
 async function applyRfef(){
   var P=RPEND;if(!P)return;$('applyR').disabled=true;
@@ -458,7 +458,7 @@ async function review(d){
   PEND={dhCal:dhCal,dhCalCh:dhCalCh,eqDoc:eqDoc,eqAdd:eqAdd,SR:SR,d:d,news:news,ch:ch,nn:nn,aa:aa,addN:addN,addA:addA,calDoc:calDoc,calRows:calRows,calCh:calCh};
   $('rev').innerHTML='<pre style="white-space:pre-wrap;background:#fff;border:1px solid #cfd6f5;border-radius:8px;padding:8px;margin:8px 0">'+rows.join('\n').replace(/</g,'&lt;')+'\n\nNombres de jugador nuevos: '+addN.length+' · árbitros nuevos: '+addA.length+(d.skipped&&d.skipped.length?'\nSin jugar / sin acta: '+d.skipped.length:'')+'</pre>'+(SR?'<div style="background:#fff;border:1px solid #cfd6f5;border-radius:8px;padding:8px;margin:8px 0"><b>Sanciones del Comité (hasta J'+SR.maxJ+'): '+SR.total+' leídas (jugadores y técnicos) · '+SR.add.length+' nuevas'+(SR.diff.length?' · '+SR.diff.length+' con artículos distintos (no se tocan)':'')+'</b>'+(SR.warn.length?'<ul style="margin:6px 0 0 18px">'+SR.warn.map(function(w){return '<li>⚠ '+w.replace(/</g,'&lt;')+'</li>'}).join('')+'</ul>':'<div>Sin avisos: amarillas, dobles amarillas y sanciones cuadran.</div>')+'</div>':'')+
     (news.length+ch.length+addN.length+addA.length+calCh+dhCalCh+eqAdd.length+(SR?SR.add.length:0)?'<button id="apply">Guardar en la base de datos ('+news.length+' nuevas, '+ch.length+' cambiadas)</button>':'<b>No hay nada que guardar.</b>');
-  var b=$('apply'); if(b) b.onclick=apply; else if(!d.aborted) rutMark('dh'); var same=d.actas.length-news.length-ch.length; L('Resultado: '+news.length+' nuevas · '+ch.length+' cambiadas · '+same+' sin cambios. '+(b?'Revisa el resumen y pulsa Guardar.':'Nada que guardar: todo coincide con lo que ya hay.'));
+  var b=$('apply'); if(b){b.onclick=apply;if(d.auto)setTimeout(function(){try{b.click()}catch(e){}},400)} else if(!d.aborted) rutMark('dh'); var same=d.actas.length-news.length-ch.length; L('Resultado: '+news.length+' nuevas · '+ch.length+' cambiadas · '+same+' sin cambios. '+(b?'Revisa el resumen y pulsa Guardar.':'Nada que guardar: todo coincide con lo que ya hay.'));
   $('rev').insertAdjacentHTML('afterbegin','<div style="padding:8px 10px;margin:8px 0;border-radius:8px;background:#e6f4ea;color:#14532d;font-weight:700">'+news.length+' nuevas · '+ch.length+' cambiadas · '+same+' sin cambios</div>');
 }
 async function apply(){

@@ -105,7 +105,7 @@
   /* ---------- administración ---------- */
   var AO=new URL(ADMIN).origin,ready=false,win=null,want=null;
   window.addEventListener('message',function(ev){if(ev.origin!==AO)return;if(ev.data&&ev.data.ffcvReady)ready=true;if(ev.data&&ev.data.rfefWant)want=ev.data.rfefWant});
-  try{win=window.open(ADMIN,'dh_admin')}catch(e){}
+  try{win=(window.__all&&window.__dhWin&&!window.__dhWin.closed)?window.__dhWin:window.open(ADMIN,'dh_admin')}catch(e){}
   say('Abriendo la página de administración…');
   for(var w=0;w<30&&!ready&&win;w++){try{win.postMessage({ffcvPing:1},AO)}catch(e){}await sleep(500)}
   if(!ready){say('No he podido hablar con la página de administración. Ábrela, entra con tu email y vuelve a pulsar el favorito.');return}
@@ -147,7 +147,7 @@
     }catch(e){aborted='Error en el acta '+(i+1)+': '+e;break}
     if(i<todo.length-1)await pausa();
   }
-  var pack={rfefDH:1,pre:CFG.pre,src:CFG.nombre+' (árbitros)',jor:0,rows:out,skipped:skipped,aborted:aborted,total:list.length,admit:[],at:new Date().toISOString()};
+  var pack={auto:window.__all?1:0,rfefDH:1,pre:CFG.pre,src:CFG.nombre+' (árbitros)',jor:0,rows:out,skipped:skipped,aborted:aborted,total:list.length,admit:[],at:new Date().toISOString()};
   window.__rfefPack=pack;var sent=false;
   try{win.postMessage(pack,AO);sent=true}catch(e){}
   if(!sent){try{await navigator.clipboard.writeText(JSON.stringify(pack))}catch(e){}}
