@@ -201,7 +201,16 @@ textarea.ta:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
 
 /* ---- Bloque 2 ---- */
-.lp-t{display:inline-flex;align-items:center;gap:8px;font:800 15px/1 var(--f-display)}.lp-cr{width:26px;height:26px;background:center/contain no-repeat;display:inline-block}
+.lvp{display:flex;margin:10px 0 0}.lvp:empty{display:none}
+html.sbon body{padding-left:92px!important}
+.mrow{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:6px;margin-top:6px}
+.mrow:first-of-type{margin-top:0}
+@media(max-width:900px){.mrow{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.mrow .mcard{width:auto;min-width:0;padding:6px 2px;font-size:11px}
+.mrow .mcard .mc-cr .crest{width:30px;height:30px}
+.slot .ev{position:absolute;top:-6px;left:calc(50% + 14px);flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:2px;z-index:3;margin:0!important}
+.f2 .slot .ev{left:calc(50% + 18px)}
+
 .lpills{display:inline-flex;gap:6px;flex-wrap:wrap}.lpill{font:700 14px/1 var(--f-body);padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer;display:inline-flex;gap:6px;align-items:center}.lpill i{font-style:normal}
 .lpill.on{background:#8E1B3C;border-color:#8E1B3C;color:#fff}
 .tb-back{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -905,6 +914,7 @@ html.mob .pitch.big .tk{touch-action:auto}
     </div>
     <div class="teambar" id="teambar"></div><div id="posbox"></div>
   </header>
+  <div class="lvp" id="lvp"></div>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Secciones"></nav>
   <div id="banner"></div>
   <main id="view"></main>
@@ -1716,9 +1726,11 @@ function matchCard(x){
 function viewPartido(){
   const t=team(); if(!t) return emptyTeamHTML();
   const ms=teamMatches(), m=curMatch(); S.pm=S.pm||{};
-  let h='<section class="panel" aria-label="Partidos"><h2>Partidos de '+esc(t.name)+'</h2><div class="mstrip mlist" role="tablist" aria-label="Partidos del rival">';
-  ms.forEach(x=>{h+=matchCard(x)});
-  h+='<button class="mcard new" data-act="new-match"><span class="mc-plus">＋</span><span class="mc-j">Nuevo</span></button></div>';
+  let h='<section class="panel" aria-label="Partidos"><h2>Partidos de '+esc(t.name)+'</h2><div role="tablist" aria-label="Partidos del rival">';
+  const jn=x=>parseInt(x.jornada,10)||0, r1=ms.filter(x=>jn(x)<=15), r2=ms.filter(x=>jn(x)>15);
+  h+='<div class="mrow">'+r1.map(matchCard).join('')+'<button class="mcard new" data-act="new-match"><span class="mc-plus">＋</span><span class="mc-j">Nuevo</span></button></div>';
+  if(r2.length) h+='<div class="mrow">'+r2.map(matchCard).join('')+'</div>';
+  h+='</div>';
   const dis=S.downloads?'':' disabled title="Esta vista no permite guardar archivos"';
   if(m){
     h+='<div class="pm-btns"><button class="btn" data-act="pm-tog" data-v="edit" aria-expanded="'+(!!S.pm.edit)+'">✏️ Editar datos del partido</button>'
@@ -2105,13 +2117,13 @@ function applyMarks(root){
 }
 function nextJornada(){const mj=Math.max(0,...(S.actas||[]).map(a=>a.j)); return mj+1}
 function levPills(a){
-  const lt=crestTeam('Levante U.D.'), cr=lt&&lt.crest?'<span class="lp-cr" style="background-image:url(\'/_blob/'+esc(lt.crest)+'\')"></span>':'';
   const p=(act,ic,t,k)=>'<button class="lpill'+(a===k?' on':'')+'" data-act="'+act+'" aria-current="'+(a===k)+'"><i>'+ic+'</i>'+t+'</button>';
-  return '<span class="lp-t">'+cr+'<b>Juvenil A</b></span><span class="lpills" role="tablist">'+p('open-lev-data','📊','Datos','data')+p('open-conv','📋','Convocatoria','conv')+p('open-plan','📅','Planificación semanal','plan')+'</span>';
+  return '<span class="lpills" role="tablist">'+p('open-lev-data','📊','Datos','data')+p('open-conv','📋','Convocatoria','conv')+p('open-plan','📅','Planificación semanal','plan')+'</span>';
 }
 function teamBarHTML(){
   if(S.newTeamOpen) return '<form data-form="new-team"><input class="in" id="nt-name" name="name" placeholder="Nombre del rival" autocomplete="off" aria-label="Nombre del rival" required style="width:220px"><button class="btn primary">Crear</button><button type="button" class="btn" data-act="cancel-new-team">Cancelar</button></form>';
-  let h='<span class="tb-back">'+((S.fromStart&&isLevT(team()))?levPills('data'):'<button class="btn" data-act="home">← Portada</button><button class="btn" data-act="open-equipos">← Equipos</button>')+'</span><span class="tb-sel">';
+  if(S.fromStart&&isLevT(team())) return '';
+  let h='<span class="tb-back">'+((S.fromStart&&isLevT(team()))?'':'<button class="btn" data-act="home">← Portada</button><button class="btn" data-act="open-equipos">← Equipos</button>')+'</span><span class="tb-sel">';
   if(S.teams.length) h+='<select class="in" id="team-select" data-f="team-select" data-k="team-select" aria-label="Rival">'+opts(S.teams.slice().sort(byName).map(t=>[t.id,t.name]),S.teamId)+'</select>';
   h+='<button class="btn" data-act="new-team">Nuevo rival</button>';
   return h+'</span>';
@@ -2151,12 +2163,12 @@ function posChip(t){
   }catch(e){return ''}
 }
 function applyChrome(){
-  const tv=!(S.view==='start'||S.view==='lev'||S.view==='home'||S.view==='equipos'||S.view==='refs'||S.view==='liga'||S.view==='dl'||S.view==='pizarra'||S.view==='conv'||S.view==='plan'||S.view==='cal'), gl=S.view==='refs'&&!!S.goles;
+  const tv=!(S.view==='start'||S.view==='lev'||S.view==='home'||S.view==='equipos'||S.view==='refs'||S.view==='liga'||S.view==='dl'||S.view==='pizarra'||S.view==='cal'), gl=S.view==='refs'&&!!S.goles;
   document.body.classList.toggle('tv',tv); document.body.classList.toggle('gl',gl);
   const h1=$('#main-h1'), sb=$('#main-sub'); if(!h1||!sb) return;
   const GEN='Informes de Rival (División de Honor Juvenil)';
   if(tv){
-    const t=team(); const col=(t&&t.color)||(t&&G6COL[t.name])||'#2F6DB5';
+    const t=(S.view==='conv'||S.view==='plan')?teamByName('Levante U.D.'):team(); const col=(t&&t.color)||(t&&G6COL[t.name])||'#2F6DB5';
     const hx=/^#[0-9a-f]{6}$/i.test(col)?col:'#2F6DB5';
     const k=$('#tbg'), cr=t&&t.crest?'background-image:url(\'/_blob/'+esc(t.crest)+'\')':'';
     document.body.style.setProperty('--tcol',hx);
@@ -2171,7 +2183,8 @@ function applyChrome(){
 function render(){
   document.body.classList.toggle('vcal',S.view==='cal');
   const f=snapshotFocus(); const sy=window.scrollY, sx=window.scrollX;
-  $('#teambar').innerHTML=(S.view==='conv'||S.view==='plan')?levPills(S.view):(S.view==='refs'||S.view==='liga'||S.view==='dl'||S.view==='pizarra'||S.view==='cal')?'<button class="btn" data-act="home">← Portada</button>':teamBarHTML();
+  { const lv=(S.view==='conv'||S.view==='plan')?S.view:(S.view==='app'&&S.fromStart&&isLevT(team()))?'data':''; const e=$('#lvp'); if(e) e.innerHTML=lv?levPills(lv):'' }
+  $('#teambar').innerHTML=(S.view==='conv'||S.view==='plan')?'':(S.view==='refs'||S.view==='liga'||S.view==='dl'||S.view==='pizarra'||S.view==='cal')?'<button class="btn" data-act="home">← Portada</button>':teamBarHTML();
   $('#tabs').innerHTML=(S.view==='refs'||S.view==='liga'||S.view==='dl'||S.view==='pizarra'||S.view==='conv'||S.view==='plan'||S.view==='cal')?'':tabsList().map(t=>'<button class="tab" role="tab" aria-selected="'+(S.tab===t[0])+'" data-act="tab" data-tab="'+t[0]+'"><span class="ti" aria-hidden="true">'+(TABICON[t[0]]||'')+'</span>'+t[1]+'</button>').join('')
     +'';
   $('#banner').innerHTML=bannerHTML();
