@@ -201,16 +201,17 @@ textarea.ta:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
 
 /* ---- Bloque 2 ---- */
-.lvp{display:flex;margin:10px 0 0}.lvp:empty{display:none}
-.mrow{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:6px;margin-top:6px}
+.lvp{display:flex}.lvp:empty{display:none}body.tv .top .lvp{grid-area:sel;margin:4px 0 0}
+.mrow{display:grid;grid-template-columns:repeat(16,minmax(0,82px));gap:5px;margin-top:6px;justify-content:start}
 .mrow:first-of-type{margin-top:0}
 @media(max-width:900px){.mrow{grid-template-columns:repeat(8,minmax(0,1fr))}}
-.mrow .mcard{width:auto;min-width:0;padding:6px 2px;font-size:11px}
-.mrow .mcard .mc-cr .crest{width:30px;height:30px}
-.slot .ev{position:absolute;top:-6px;left:calc(50% + 14px);flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:2px;z-index:3;margin:0!important}
-.f2 .slot .ev{left:calc(50% + 18px)}
+.mrow .mcard{width:auto;min-width:0;padding:6px 2px;font-size:12px}
+.mrow .mcard .mc-cr{width:100%;display:flex;justify-content:center}.mrow .mcard .mc-cr .crest{width:min(52px,92%);height:auto;aspect-ratio:1;margin:0}
+.slot .ev .chip,.slot .ev .chip.og{background:none!important;box-shadow:none!important;padding:0!important;border-radius:0!important;gap:3px;font-size:14px!important;line-height:16px!important;color:var(--sh-ink);text-shadow:0 0 3px #fff,0 0 3px #fff}.slot .ev .chip.og{color:#D6336C}.slot .ev .chip .ci{width:17px!important;height:17px!important}
+.slot .ev{position:absolute;top:-8px;left:calc(50% + 20px);flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:2px;z-index:3;margin:0!important}
+.f2 .slot .ev{left:calc(50% + 24px)}
 
-.lpills{display:inline-flex;gap:6px;flex-wrap:wrap}.lpill{font:700 14px/1 var(--f-body);padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer;display:inline-flex;gap:6px;align-items:center}.lpill i{font-style:normal}
+.lpills{display:inline-flex;gap:10px;flex-wrap:wrap}.lpill{font:700 18px/1 var(--f-body);padding:13px 24px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer;display:inline-flex;gap:6px;align-items:center}.lpill i{font-style:normal}
 .lpill.on{background:#8E1B3C;border-color:#8E1B3C;color:#fff}
 .tb-back{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap}
 .mstrip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;flex-wrap:nowrap}
@@ -610,7 +611,9 @@ table.st tbody tr.lev>td{background:color-mix(in srgb,#4F8DF7 11%,var(--surface)
 @media print{#fl-nav{display:none!important}}@media print{#fl-back{display:none!important}}
 /* ---- menú lateral fijo (solo ordenador) ---- */
 #sb{display:none}
-html.sbon body{padding-left:92px!important}
+html.sbon body{padding-left:64px!important}
+html.sbon .app{padding-left:26px}
+html.sbon body.homefull .app{padding-left:14px}
 html.sbon #fl-nav{display:none!important}
 html.sbon #pz-host{left:64px}
 html.sbon .cv-bar [data-act="home"],html.sbon .cv-bar [data-act="start"],html.sbon #teambar [data-act="home"],html.sbon #teambar [data-act="start"]{display:none}
@@ -823,7 +826,7 @@ body.vcal{padding-block:8px 8px}body.vcal .sub{display:none}body.vcal .top{margi
 .cv-eq .cv-title b{font-size:clamp(34px,6vw,64px)}
 .cv-eq .cv-grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));grid-auto-flow:row;gap:clamp(8px,1.5vh,16px) clamp(10px,1.4vw,20px);justify-content:stretch}
 .cv-eq .cv-tile{flex:none;min-width:0;max-width:none;padding:10px clamp(8px,1vw,16px);gap:clamp(6px,1vh,12px);border-radius:16px;flex-direction:column;justify-content:center;align-items:center;text-align:center}.cv-eq .cv-tile>span:not(.cr):not(.cv-edit){display:block;min-width:0;max-width:100%}.cv-eq .cv-tile b{overflow-wrap:anywhere}
-.cv-eq .cv-tile .cr{width:clamp(52px,min(13vh,8vw),120px);height:clamp(52px,min(13vh,8vw),120px);border-radius:12px}
+.cv-eq .cv-bar,.cv-eq .cv-head{display:none!important}.cv-eq .cv-tile .cr{width:clamp(70px,min(21vh,11vw),190px);height:clamp(70px,min(21vh,11vw),190px);border-radius:50%!important;padding:3%!important}
 .cv-eq .cv-tile b{font-size:clamp(14px,min(2.6vh,1.7vw),26px);line-height:1.1}
 .cv-eq .cv-tile small{font-size:clamp(11px,min(1.8vh,1.3vw),16px);margin-top:4px}
 @media(max-width:900px){.cv-eq .cv-tile{flex-direction:row;text-align:left}.cv-eq .cv-grid{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}.cv-eq .cv-tile{min-height:84px}}
@@ -911,9 +914,8 @@ html.mob .pitch.big .tk{touch-action:auto}
       <h1 id="main-h1">Informes de Rival (División de Honor Juvenil)</h1>
       <p class="sub" id="main-sub">Alineaciones del rival y fichas de jugador, listas para guardar en imagen o PDF.</p>
     </div>
-    <div class="teambar" id="teambar"></div><div id="posbox"></div>
+    <div class="teambar" id="teambar"></div><div class="lvp" id="lvp"></div><div id="posbox"></div>
   </header>
-  <div class="lvp" id="lvp"></div>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Secciones"></nav>
   <div id="banner"></div>
   <main id="view"></main>
