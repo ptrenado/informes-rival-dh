@@ -4787,8 +4787,8 @@ const dlSec=(ic,t,sub)=>'<div class="dl-sec"><span class="dl-sec-i">'+ic+'</span
 const dlKpis=(arr,cols)=>'<div class="dl-ks" style="--n:'+(cols||arr.length)+'">'+arr.map(k=>'<div style="--c:'+k[3]+'"><span class="ki">'+k[0]+'</span><b>'+k[1]+'</b><small>'+k[2]+'</small></div>').join('')+'</div>';
 const DLTR=["1-15'","16-30'","31-45'","46-60'","61-75'","76-90'"];
 function dlTramo(g,e){ const a=(g.tm&&g.tm.a)||2700; return e.gt<=a?Math.min(2,Math.floor(e.gt/900)):3+Math.min(2,Math.floor(Math.max(0,e.gt-2700)/900)) }
-function dlVBars(F,C,title){ const mx=Math.max(1,...F,...(C||[])), tf=F.reduce((a,b)=>a+b,0)||1;
-  return '<div class="dl-vb">'+DLTR.map((x,k)=>'<div><div class="cols"><span class="col a" style="height:'+Math.round(100*F[k]/mx)+'%"><em>'+F[k]+'</em></span>'+(C?'<span class="col c" style="height:'+Math.round(100*C[k]/mx)+'%"><em>'+C[k]+'</em></span>':'')+'</div><small>'+x+'</small><i>'+Math.round(100*F[k]/tf)+'%</i></div>').join('')+'</div>' }
+function dlVBars(F,C,title,cls,mxx){ const mx=mxx||Math.max(1,...F,...(C||[])), tf=F.reduce((a,b)=>a+b,0)||1;
+  return '<div class="dl-vb">'+DLTR.map((x,k)=>'<div><div class="cols"><span class="col '+(cls||'a')+'" style="height:'+Math.round(100*F[k]/mx)+'%"><em>'+F[k]+'</em></span>'+(C?'<span class="col c" style="height:'+Math.round(100*C[k]/mx)+'%"><em>'+C[k]+'</em></span>':'')+'</div><small>'+x+'</small><i>'+Math.round(100*F[k]/tf)+'%</i></div>').join('')+'</div>' }
 function dlOriginPanel(F,Fp,tot,note,L,R){
   return '<div class="panel"><h2 class="hb" style="--c:#C2410C"><span class="em">'+IC('🧭')+'</span>Origen de los goles</h2><p class="st-note dl-how">💡 '+note+'</p><div class="dl-2"><div><h3 class="dl-h3">🎬 ¿Cómo se llegó al gol?<small>Situación previa</small></h3>'+(L||dlOrigin(F,DLSIT))+'</div><div><h3 class="dl-h3">🔄 ¿En qué fase de juego?<small>Fase de juego</small></h3>'+(R||dlOrigin(Fp,DLPH))+'</div></div></div>' }
 function dlLigaView(){
@@ -4863,9 +4863,9 @@ function dlClasView(){
    +dlChips([['t','General'],['l','Como local'],['v','Como visitante']],mode,'dl-mode')
    +'<p class="st-note" style="margin:6px 0 4px">Hasta la jornada:</p>'+dlChips(D.rounds.map(r=>[r,r]),up,'dl-up')
    +'<div class="st-scroll"><table class="st"><thead><tr><th>Pos.</th><th>Equipo</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>DG</th><th>Pts</th><th>Últimos 5</th></tr></thead><tbody>'
-   +rows.map((r,i)=>{ const zc=(mode==='t'&&n>=10)?(i<4?' zg':i===4?' zb':i>=n-4?' zr':''):''; const dg=r.gf-r.gc;
+   +rows.map((r,i)=>{ const zc=(mode==='t'&&n>=10)?(i===0?' zg':i===1?' zb':i>=n-4?' zr':''):''; const dg=r.gf-r.gc;
       return '<tr'+(/Levante/.test(r.t.n)?' class="lev"':'')+' data-act="dl-team" data-v="'+esc(r.t.id)+'" style="cursor:pointer"><td class="cl-pos'+zc+'">'+(i+1)+'</td><td class="pn">'+dlCr(r.t)+esc(r.t.app)+'</td><td>'+r.pj+'</td><td>'+r.g+'</td><td>'+r.e+'</td><td>'+r.p+'</td><td>'+r.gf+'</td><td>'+r.gc+'</td><td>'+(dg>0?'+':'')+dg+'</td><td><b>'+r.pts+'</b></td><td>'+r.last.slice(-5).map(x=>'<i class="dl-f dl-f'+x+'">'+x+'</i>').join('')+'</td></tr>' }).join('')
-   +'</tbody></table></div>'+(mode==='t'&&n>=10?'<div class="cl-leg"><span><i class="zg"></i>Copa del Rey</span><span><i class="zb"></i>Posible Copa del Rey (mejor 5.º)</span><span><i class="zr"></i>Descenso</span></div>':'')+'</div>';
+   +'</tbody></table></div>'+(mode==='t'&&n>=10?'<div class="cl-leg"><span><i class="zg"></i>Campeón · acceso a Copa de Campeones</span><span><i class="zb"></i>Posible acceso a Copa de Campeones como mejor 2.º</span><span><i class="zr"></i>Descenso a Liga Nacional</span></div>':'')+'</div>';
   /* resultados por jornada */
   const rj=S.dlRj||last; const gs=D.idx.games.filter(g=>g.j===rj).sort((a,b)=>a.d<b.d?-1:1);
   h+='<div class="panel"><h2 class="hb" style="--c:#2540D9"><span class="em">'+IC('📅')+'</span>Resultados por jornada</h2>'+dlChips(D.rounds.concat(D.idx.games.filter(g=>!g.sc).map(g=>g.j).filter((v,i,a)=>a.indexOf(v)===i&&D.rounds.indexOf(v)<0).slice(0,3)).map(r=>[r,r]),rj,'dl-rj')
@@ -4873,6 +4873,7 @@ function dlClasView(){
     return h;
   }
   /* individuales */
+  const head0=h;
   h+=dlSec('🧑‍🎤','Individuales de la liga','Los mejores jugadores de los 16 equipos');
   const P=Object.values(D.P), nm=p=>p.n, tn=p=>D.T[p.t];
   const rk=(ti,ic,col,f,hd,fx)=>{ const l=P.filter(p=>f(p)>0).sort((a,b)=>f(b)-f(a)||a.min-b.min).slice(0,15); if(!l.length) return '';
@@ -4883,7 +4884,7 @@ function dlClasView(){
   h+=pair(rk('Penaltis marcados','🎯','#0E8C9A',p=>p.pen,['Penaltis','Goles'],p=>p.g),rk('Más tiros','🔫','#37474F',p=>p.sh,['Tiros','A puerta'],p=>p.sot));
   const gks=P.filter(p=>p.main==='GK'&&p.min>=270).map(p=>({p,v:p.gkc*90/p.min})).sort((a,b)=>a.v-b.v).slice(0,12);
   if(gks.length) h+='<div class="panel"><h2 class="hb" style="--c:#0E8C9A"><span class="em">'+IC('🧤')+'</span>Porteros menos goleados</h2><div class="st-scroll"><table class="st dl-cp"><thead><tr><th>#</th><th>Portero</th><th>Equipo</th><th>Goles / 90\'</th><th>Detalle</th></tr></thead><tbody>'+gks.map((r,i)=>'<tr><td class="rk-n">'+(i+1)+'</td><td class="pn">'+esc(r.p.n)+'</td><td class="pn">'+dlCr(tn(r.p))+esc(tn(r.p).app)+'</td><td><b>'+r.v.toFixed(2)+'</b></td><td>'+r.p.gkc+' goles · '+r.p.min+' min · '+r.p.pj+' PJ</td></tr>').join('')+'</tbody></table></div><p class="st-note" style="margin-top:8px">Porteros con al menos 270 minutos.</p></div>';
-  return stNav(h);
+  return head0+stNav(h.slice(head0.length));
 }
 function dlOrigin(F,names){ const k=Object.keys(F).sort((a,b)=>F[b]-F[a]), t=Object.values(F).reduce((a,b)=>a+b,0)||1, m=Math.max(1,...Object.values(F));
   return '<table class="st dl-or"><tbody>'+k.map(x=>'<tr><td class="pn">'+esc(names[x]||x)+'</td><td><div class="dl-b"><i style="width:'+Math.round(100*F[x]/m)+'%;background:#C2410C"></i><b>'+F[x]+' <small>('+Math.round(100*F[x]/t)+'%)</small></b></div></td></tr>').join('')+'</tbody></table>' }
@@ -4910,7 +4911,7 @@ function dlTeamView(id,embed){
   const P_sum=B('checks')+B('summary'), P_marc=B('marcador');
   /* goles por tramos (a favor / en contra) */
   const trF=[0,0,0,0,0,0], trC=[0,0,0,0,0,0]; st.goalsF.forEach(x=>trF[dlTramo(x.g,x.e)]++); st.goalsC.forEach(x=>trC[dlTramo(x.g,x.e)]++);
-  const P_tr='<div class="panel"><h2 class="hb" style="--c:#1E7A4C"><span class="em">'+IC('⏱')+'</span>Goles por tramos de 15\'</h2><p class="st-note dl-how">💡 Goles del equipo en cada tramo: <span style="color:#1E7A4C">■</span> A favor: '+trF.reduce((a,b)=>a+b,0)+' (1.ª parte '+(trF[0]+trF[1]+trF[2])+' · 2.ª parte '+(trF[3]+trF[4]+trF[5])+') &nbsp; <span style="color:#C0392B">■</span> En contra: '+trC.reduce((a,b)=>a+b,0)+' (1.ª parte '+(trC[0]+trC[1]+trC[2])+' · 2.ª parte '+(trC[3]+trC[4]+trC[5])+')</p>'+dlVBars(trF,trC)+'</div>';
+  const P_tr='<div class="panel"><h2 class="hb" style="--c:#1E7A4C"><span class="em">'+IC('⏱')+'</span>Goles por tramos de 15\'</h2><p class="st-note dl-how">💡 Goles del equipo en cada tramo: <span style="color:#1E7A4C">■</span> A favor: '+trF.reduce((a,b)=>a+b,0)+' (1.ª parte '+(trF[0]+trF[1]+trF[2])+' · 2.ª parte '+(trF[3]+trF[4]+trF[5])+') &nbsp; <span style="color:#C0392B">■</span> En contra: '+trC.reduce((a,b)=>a+b,0)+' (1.ª parte '+(trC[0]+trC[1]+trC[2])+' · 2.ª parte '+(trC[3]+trC[4]+trC[5])+')</p><div class="dl-2"><div><h3 class="dl-h3">⚽ Goles a favor</h3>'+dlVBars(trF,null,'','a',Math.max(1,...trF,...trC))+'</div><div><h3 class="dl-h3">🥅 Goles en contra</h3>'+dlVBars(trC,null,'','c',Math.max(1,...trF,...trC))+'</div></div></div>';
   const P_or=dlOriginPanel(0,0,0,'Goles a favor y en contra del equipo clasificados de dos formas independientes: la <b>situación previa</b> (qué acción lo originó) y la <b>fase de juego</b> en la que ocurrió.',dlBars(st.gfo,st.gco,DLSIT),dlBars(st.gfp,st.gcp,DLPH));
   const goalRow=x=>{ const g=x.g,e=x.e, sc=e.p.find(q=>q[0]==='SCORER'), og=e.p.find(q=>q[0]==='SCORER_OWN_GOAL'), as=e.p.find(q=>q[0]==='ASSIST_PROVIDER');
     const pn=(q,sd)=>{ const p=q?dlPl(g,sd,q[1]):null; return p?p.n:(q?'#'+q[1]:'') };
@@ -5004,8 +5005,8 @@ function viewLigaOld(){
     const rows=clasif(mode);
     h+='<div class="panel"><div class="lg-tabs">'+[['gen','General'],['loc','Como local'],['vis','Como visitante']].map(t=>'<button class="btn" aria-pressed="'+(mode===t[0])+'" data-act="clas-mode" data-m="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>'
      +'<div class="st-scroll"><table class="st"><thead><tr><th>Pos.</th><th>Equipo</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>DG</th><th>Pts</th><th>Últimos 5</th></tr></thead><tbody>'
-     +rows.map((t,i)=>{const dg=t.gf-t.gc; const zc=(mode==='gen'&&rows.length>=10)?(i<4?' zg':i===4?' zb':i>=rows.length-4?' zr':''):'';return '<tr'+(t.cod===LEV_COD?' class="lev"':'')+'><td class="cl-pos'+zc+'">'+(i+1)+'</td><td class="pn">'+tcrest(t.cod)+esc(FFNAME(t.cod))+mineTag(t.cod)+'</td><td>'+t.pj+'</td><td>'+t.g+'</td><td>'+t.e+'</td><td>'+t.p+'</td><td>'+t.gf+'</td><td>'+t.gc+'</td><td class="'+(dg>0?'dgp':dg<0?'dgn':'')+'">'+(dg>0?'+':'')+dg+'</td><td class="cl-pts"><b>'+t.pts+'</b></td><td>'+t.f.slice(-5).map(r=>'<span class="rs '+r+'">'+r+'</span>').join('')+'</td></tr>'}).join('')
-     +'</tbody></table></div>'+(mode==='gen'&&rows.length>=10?'<div class="cl-leg"><span><i class="zg"></i>Copa del Rey</span><span><i class="zb"></i>Posible Copa del Rey (mejor 5.º)</span><span><i class="zr"></i>Descenso</span></div>':'')+'<p class="st-note" style="margin-top:8px">Orden: puntos, diferencia de goles y goles a favor (el desempate oficial por enfrentamiento directo no se aplica). Fila resaltada = Levante U.D..</p></div>';
+     +rows.map((t,i)=>{const dg=t.gf-t.gc; const zc=(mode==='gen'&&rows.length>=10)?(i===0?' zg':i===1?' zb':i>=rows.length-4?' zr':''):'';return '<tr'+(t.cod===LEV_COD?' class="lev"':'')+'><td class="cl-pos'+zc+'">'+(i+1)+'</td><td class="pn">'+tcrest(t.cod)+esc(FFNAME(t.cod))+mineTag(t.cod)+'</td><td>'+t.pj+'</td><td>'+t.g+'</td><td>'+t.e+'</td><td>'+t.p+'</td><td>'+t.gf+'</td><td>'+t.gc+'</td><td class="'+(dg>0?'dgp':dg<0?'dgn':'')+'">'+(dg>0?'+':'')+dg+'</td><td class="cl-pts"><b>'+t.pts+'</b></td><td>'+t.f.slice(-5).map(r=>'<span class="rs '+r+'">'+r+'</span>').join('')+'</td></tr>'}).join('')
+     +'</tbody></table></div>'+(mode==='gen'&&rows.length>=10?'<div class="cl-leg"><span><i class="zg"></i>Campeón · acceso a Copa de Campeones</span><span><i class="zb"></i>Posible acceso a Copa de Campeones como mejor 2.º</span><span><i class="zr"></i>Descenso a Liga Nacional</span></div>':'')+'<p class="st-note" style="margin-top:8px">Orden: puntos, diferencia de goles y goles a favor (el desempate oficial por enfrentamiento directo no se aplica). Fila resaltada = Levante U.D..</p></div>';
     return h;
   }
   const D=ligaData(), nm=p=>PNAME(p.p.cod);
