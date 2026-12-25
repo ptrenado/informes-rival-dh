@@ -234,7 +234,7 @@ body .kc.rpk>div{min-height:120px!important;padding:12px 6px 10px!important}
 .slot .ev{position:absolute;top:-6px;left:calc(50% + 6px);flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:2px;z-index:3;margin:0!important}
 .f2 .slot .ev{left:calc(50% + 9px)}
 
-.lpills{display:inline-flex;gap:10px;flex-wrap:wrap}.lpill{font:700 18px/1 var(--f-body);padding:13px 24px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer;display:inline-flex;gap:6px;align-items:center}.lpill i{font-style:normal}
+.lpills{display:inline-flex;gap:8px;flex-wrap:wrap}.lpill{font:700 15px/1 var(--f-body);padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer;display:inline-flex;gap:6px;align-items:center}.lpill i{font-style:normal}
 .lpill.on{background:#8E1B3C;border-color:#8E1B3C;color:#fff}
 .tb-back{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap}
 .mstrip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;flex-wrap:nowrap}
@@ -848,7 +848,7 @@ body.vcal{padding-block:8px 8px}body.vcal .sub{display:none}body.vcal .top{margi
 .cv-eq .cv-title b{font-size:clamp(34px,6vw,64px)}
 .cv-eq .cv-grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));grid-auto-flow:row;gap:clamp(8px,1.5vh,16px) clamp(10px,1.4vw,20px);justify-content:stretch}
 .cv-eq .cv-tile{flex:none;min-width:0;max-width:none;padding:10px clamp(8px,1vw,16px);gap:clamp(6px,1vh,12px);border-radius:16px;flex-direction:column;justify-content:center;align-items:center;text-align:center}.cv-eq .cv-tile>span:not(.cr):not(.cv-edit){display:block;min-width:0;max-width:100%}.cv-eq .cv-tile b{overflow-wrap:anywhere}
-.cv-eq .cv-bar,.cv-eq .cv-head{display:none!important}.cv-eq .cv-tile{padding:10px 10px 20px!important;gap:clamp(6px,1.2vh,12px)!important;justify-content:center}.cv-eq .cv-tile .cr{width:clamp(80px,min(17vh,10vw),170px);height:clamp(80px,min(17vh,10vw),170px);border-radius:50%!important;padding:13%!important;background-color:rgba(255,255,255,.97)!important;background-origin:content-box!important;background-clip:padding-box!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;box-shadow:0 2px 8px rgba(0,0,0,.25)!important;filter:none}
+.cv-eq .cv-bar,.cv-eq .cv-head{display:none!important}.cv-eq .cv-tile{padding:10px 10px 20px!important;gap:clamp(6px,1.2vh,12px)!important;justify-content:center}.cv-eq .cv-tile .cr{width:clamp(80px,min(17vh,10vw),170px);height:clamp(80px,min(17vh,10vw),170px);border-radius:50%!important;padding:9%!important;background-color:rgba(255,255,255,.97)!important;background-origin:content-box!important;background-clip:padding-box!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;box-shadow:0 2px 8px rgba(0,0,0,.25)!important;filter:none}
 .cv-eq .cv-tile b{font-size:clamp(14px,min(2.4vh,1.6vw),24px);text-align:center;line-height:1.1;letter-spacing:.01em}
 .cv-eq .cv-tile small{font-size:clamp(11px,min(1.8vh,1.3vw),16px);margin-top:4px}
 @media(max-width:900px){.cv-eq .cv-tile{flex-direction:row;text-align:left}.cv-eq .cv-grid{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}.cv-eq .cv-tile{min-height:84px}}
@@ -1218,7 +1218,7 @@ function sheetHTML(m,t,stat){
   if(S.fmt==='2') return sheetHTML2(m,t,stat);
   const meta=[m.jornada?'Jornada '+esc(m.jornada):'',fmtDate(m.date)].filter(Boolean).join(' · ')||'Informe de partido';
   return '<div class="sheet'+(stat?' exporting':'')+'"'+(stat?'':' id="sheet"')+'>'
-   +'<div class="sh-head"><div><div class="sh-team">'+crestHTML(t.crest||escIdFor(t.name))+esc(t.name)+'</div><div class="sh-meta">'+meta+'</div></div><div class="sh-score">'+scoreHTML(m,t)+'</div></div>'
+   +'<div class="sh-head"><div>'+(isLevT(t)?'':'<div class="sh-team">'+crestHTML(t.crest||escIdFor(t.name))+esc(t.name)+'</div>')+'<div class="sh-meta">'+meta+'</div></div><div class="sh-score">'+scoreHTML(m,t)+'</div></div>'
    +'<div class="sh-main">'
    +'<div class="sh-col"><div class="col-h"><span>Once inicial</span><span class="fm">'+esc(parseForm(m.formStart)?m.formStart:'—')+'</span></div>'+pitchHTML(m,'start',stat)+'</div>'
    +'<div class="sh-mid"><div class="box subs'+((m.subs||[]).length>3?' many':'')+((m.subs||[]).length>6?' tight':'')+'"><h3>Cambios</h3>'+subsSheet(m,stat)+'</div></div>'
@@ -1239,7 +1239,7 @@ function cardHTML(p,stat){
 function sheetHTML2(m,t,stat,wide){
   const meta=[m.jornada?'Jornada '+esc(m.jornada):'',fmtDate(m.date)].filter(Boolean).join(' · ')||'Informe de partido';
   return '<div class="sheet f2'+(wide?' wide':'')+(stat?' exporting':'')+'"'+(stat?'':' id="sheet"')+'>'
-   +'<div class="sh-head"><div><div class="sh-team">'+crestHTML(t.crest||escIdFor(t.name))+esc(t.name)+'</div><div class="sh-meta">'+meta+'</div></div><div class="sh-score">'+scoreHTML(m,t)+'</div>'+goalsStrip(m,t)+'</div>'
+   +'<div class="sh-head"><div>'+(isLevT(t)?'':'<div class="sh-team">'+crestHTML(t.crest||escIdFor(t.name))+esc(t.name)+'</div>')+'<div class="sh-meta">'+meta+'</div></div><div class="sh-score">'+scoreHTML(m,t)+'</div>'+goalsStrip(m,t)+'</div>'
    +'<div class="sh-main">'
    +'<div class="sh-col"><div class="col-h"><span>Once inicial</span><span class="fm">'+esc(parseForm(m.formStart)?m.formStart:'—')+'</span></div>'+pitchHTML(m,'start',stat,wide)+'</div>'
    +'<div class="sh-mid"><div class="box subs'+((m.subs||[]).length>3?' many':'')+((m.subs||[]).length>6?' tight':'')+'"><h3>Cambios</h3>'+subsSheet(m,stat)+'</div>'+cardsBox(m)+'</div>'
@@ -2036,7 +2036,7 @@ function viewCal(){
 }
 function startHTML(){
   const lt=crestTeam('Levante U.D.'), cr=lt&&lt.crest?'<span class="rf" style="background-image:url(\'/_blob/'+esc(lt.crest)+'\')"></span>':'<span class="rf empty">LUD</span>';
-  const chips=a=>'<small class="chips'+(a.length>3?' c4':'')+'">'+a.map(x=>'<i>'+x+'</i>').join('')+'</small>';
+  const chips=a=>'';
   const tile=(act,ic,ti,sub,col)=>'<div class="big" role="button" tabindex="0" data-act="'+act+'" style="--tb:'+col+'"><span class="ic">'+ic+'</span><b>'+ti+'</b>'+sub+'</div>';
   const rf=ligaDoc().rfef||ESC_RFEF, icEq=rf?'<span class="rf" style="background-image:url(\'/_blob/'+esc(rf)+'\')"></span>':'<span class="rf empty">RFEF</span>';
   const icCal='<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="3" y="8" width="114" height="74" rx="12" fill="#1F2937"/><rect x="3" y="8" width="114" height="20" rx="12" fill="#F59E0B"/><rect x="3" y="20" width="114" height="8" fill="#F59E0B"/><text x="60" y="23" text-anchor="middle" font-family="system-ui,Arial,sans-serif" font-weight="800" font-size="12" fill="#1F2937" letter-spacing="2">JORNADA</text><circle cx="30" cy="54" r="13" fill="#E11D48" stroke="#fff" stroke-width="2.5"/><circle cx="90" cy="54" r="13" fill="#2563EB" stroke="#fff" stroke-width="2.5"/><text x="60" y="60" text-anchor="middle" font-family="system-ui,Arial,sans-serif" font-weight="800" font-size="17" fill="#fff">VS</text><g fill="#fff" fill-opacity=".85"><circle cx="48" cy="75" r="2"/><circle cx="60" cy="75" r="2"/><circle cx="72" cy="75" r="2"/></g></svg>';
@@ -2063,7 +2063,7 @@ function coverHTML(mode){
    +'<div class="cv-head">'+logoHTML('rfef','RFEF')+'<div class="cv-title"><b>Equipos</b><span>División de Honor Juvenil · Grupo 7 · Temporada 2026-2027</span></div></div>';
   if(!eq){
     const refSub=(()=>{let sub='Datos de la RFEF';try{if(S.loaded.actas){const q=refStats();const tt=refTotals(); sub=tt.total+' árbitros · '+q.T.pj+' partidos'}}catch(e){}return sub})();
-    const chips=a=>'<small class="chips">'+a.map(x=>'<i>'+x+'</i>').join('')+'</small>';
+    const chips=a=>'';
     const tile=(act,ic,ti,sub,col,soon)=>'<div class="big'+(soon?' soon':'')+'" '+(soon?'aria-disabled="true"':'role="button" tabindex="0" data-act="'+act+'"')+' style="--tb:'+col+'"><span class="ic">'+ic+'</span><b>'+ti+'</b>'+sub+(soon?'<em class="soon-b">Próximamente</em>':'')+'</div>';
     const rf=ligaDoc().rfef||ESC_RFEF, icEq=rf?'<span class="rf" style="background-image:url(\'/_blob/'+esc(rf)+'\')"></span>':'<span class="rf empty">RFEF</span>';
     const icPiz='<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="2" y="2" width="116" height="86" rx="9" fill="#37474F"/><rect x="8" y="8" width="104" height="74" rx="4" fill="#2E7D32"/><g fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.6"><rect x="12" y="12" width="96" height="66"/><path d="M60 12V78"/><circle cx="60" cy="45" r="10"/><rect x="12" y="28" width="16" height="34"/><rect x="92" y="28" width="16" height="34"/></g><g stroke="#fff" stroke-width="1.5"><circle cx="30" cy="36" r="4.5" fill="#1E88E5"/><circle cx="30" cy="56" r="4.5" fill="#1E88E5"/><circle cx="52" cy="45" r="4.5" fill="#1E88E5"/><circle cx="74" cy="30" r="4.5" fill="#E53935"/><circle cx="76" cy="58" r="4.5" fill="#E53935"/><circle cx="92" cy="45" r="4.5" fill="#E53935"/></g><path d="M56 45 C66 38 80 36 88 40" fill="none" stroke="#FDD835" stroke-width="2.4" stroke-dasharray="4 3" stroke-linecap="round"/><path d="M88 40 L81 37.5 M88 40 L83 46" stroke="#FDD835" stroke-width="2.4" stroke-linecap="round"/></svg>';
@@ -3007,7 +3007,7 @@ document.addEventListener('click',e=>{ if(!(e.target.closest&&e.target.closest('
     const tmp=document.createElement('div'); tmp.innerHTML=startHTML(); const ic={}; tmp.querySelectorAll('.big[data-act]').forEach(b=>{const i=b.querySelector('.ic'); if(i) ic[b.dataset.act]=i.innerHTML});
     const act=activeOf(); const hasBack=!!backEl();
     const items=ORDER.filter(o=>o[0]==='start'||ic[o[0]]).map(o=>'<button type="button" class="sbi'+(o[0]===act?' on':'')+'" data-sb="'+o[0]+'" data-tip="'+o[1]+'" aria-label="'+o[1]+'">'+(o[0]==='start'?homeIc:ic[o[0]])+'</button>').join('');
-    const h='<div class="sbl">'+items+'</div><div class="sbf"><button type="button" class="sbi" data-sb="back" data-tip="Atrás" aria-label="Atrás"'+(hasBack?'':' disabled')+'>↩️</button><button type="button" class="sbi" data-sb="up" data-tip="Subir" aria-label="Subir">⬆️</button></div>';
+    const h='<div class="sbl">'+items+'</div><div class="sbf"><button type="button" class="sbi" data-sb="back" data-tip="Atrás" aria-label="Atrás"'+(hasBack?'':' disabled')+'><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><button type="button" class="sbi" data-sb="up" data-tip="Subir" aria-label="Subir"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5 11l7-7 7 7"/></svg></button></div>';
     if(h!==sig){ sig=h; sb.innerHTML=h } };
   const backEl=()=>[...document.querySelectorAll('#teambar [data-act], #view [data-act], .cv-bar [data-act]')].find(e=>/^\s*←/.test(e.textContent)&&e.offsetParent!==null);
   sb.addEventListener('click',e=>{ const b=e.target.closest('[data-sb]'); if(!b||b.disabled) return; const k=b.dataset.sb;
@@ -4703,7 +4703,7 @@ function dlBuild(){
       t.res.push({g:g.id,j:g.j,d:g.d,loc:s,opp:op.id,gf:my,gc:th,full:g.ev.length>0});
       const co=(s==='H'?g.H:g.A).co; if(co) t.coach[co]=(t.coach[co]||0)+1;
       (s==='H'?g.pH:g.pA).forEach(p=>{
-        const k=t.id+'|'+flat(p.n); const r=P[k]=P[k]||{k,t:t.id,n:p.n,d:{},pos:{},cv:0,pj:0,tit:0,min:0,g:0,a:0,y:0,r:0,sh:0,sot:0,og:0,pen:0,gkc:0,pjl:[]};
+        const k=t.id+'|'+flat(p.n); const r=P[k]=P[k]||{k,t:t.id,n:p.n,d:{},pos:{},cv:0,pj:0,tit:0,min:0,g:0,a:0,y:0,r:0,sh:0,sot:0,og:0,pen:0,gkc:0,gkp:0,pjl:[]};
         r.d[p.d]=(r.d[p.d]||0)+1; r.cv++; p.__k=k;
         if(p.st){ r.tit++; r.pj++; r.min+=len; p.__in=0; p.__out=len; if(p.pd) r.pos[p.pd[0]]=(r.pos[p.pd[0]]||0)+1 } else { p.__in=-1; p.__out=-1 }
         r.pjl.push(g.id);
@@ -4723,7 +4723,7 @@ function dlBuild(){
         if(sc!=null){ const r=lp(s,sc); if(r){ r.g++; if(dlLab(e,'SITUATION_LEADING_TO')==='PENALTY') r.pen++ } }
         if(og!=null){ const r=lp(o,og); if(r) r.og++ }
         if(as!=null){ const r=lp(s,as); if(r) r.a++ }
-        const gk=tag('DEF_GOALKEEPER'); if(gk!=null){ const r=lp(o,gk); if(r) r.gkc++ }
+        const gk=tag('DEF_GOALKEEPER'); if(gk!=null){ const r=lp(o,gk); if(r){ r.gkc++; if(dlLab(e,'SITUATION_LEADING_TO')==='PENALTY') r.gkp++ } }
       }
       if(e.c==='SHOT'){ const d=tag('SHOT_TAKER'), r=d!=null&&lp(s,d); if(r){ r.sh++; if(dlLab(e,'SHOT_RESULT')==='SAVED_SHOT') r.sot++ } }
     });
@@ -4889,13 +4889,13 @@ function dlClasView(){
   h+=dlSec('🧑‍🎤','Individuales de la liga','Los mejores jugadores de los 16 equipos');
   const P=Object.values(D.P), nm=p=>p.n, tn=p=>D.T[p.t];
   const rk=(ti,ic,col,f,hd,fx)=>{ const l=P.filter(p=>f(p)>0).sort((a,b)=>f(b)-f(a)||a.min-b.min).slice(0,15); if(!l.length) return '';
-    return '<div class="panel"><h2 class="hb" style="--c:'+col+'"><span class="em">'+IC(ic)+'</span>'+ti+'</h2><div class="st-scroll"><table class="st dl-cp"><thead><tr><th>#</th><th>Jugador</th><th>Equipo</th><th>'+hd[0]+'</th><th>'+hd[1]+'</th></tr></thead><tbody>'+l.map((p,i)=>'<tr><td class="rk-n">'+(i+1)+'</td><td class="pn" data-act="dl-player" data-v="'+esc(p.k)+'" style="cursor:pointer">'+esc(nm(p))+'</td><td class="pn">'+dlCr(tn(p))+esc(tn(p).app)+'</td><td><b>'+f(p)+'</b></td><td>'+fx(p)+'</td></tr>').join('')+'</tbody></table></div></div>' };
+    return '<div class="panel"><h2 class="hb" style="--c:'+col+'"><span class="em">'+IC(ic)+'</span>'+ti+'</h2><div class="st-scroll"><table class="st dl-cp"><thead><tr><th>#</th><th>Jugador</th><th>Equipo</th><th>'+hd[0]+'</th><th>'+hd[1]+'</th></tr></thead><tbody>'+l.map((p,i)=>'<tr><td class="rk-n">'+(['🥇','🥈','🥉'][i]||(i+1))+'</td><td class="pn" data-act="dl-player" data-v="'+esc(p.k)+'" style="cursor:pointer">'+esc(nm(p))+'</td><td class="pn">'+dlCr(tn(p))+esc(tn(p).app)+'</td><td><b>'+f(p)+'</b></td><td>'+fx(p)+'</td></tr>').join('')+'</tbody></table></div></div>' };
   const pair=(a,b)=>'<div class="dl-pair">'+a+b+'</div>';
   h+=pair(rk('Goleadores','⚽','#D9541E',p=>p.g,['Goles','Min/gol'],p=>p.g?Math.round(p.min/p.g):'–'),rk('Asistentes','🅰️','#7B4FD6',p=>p.a,['Asist.','PJ'],p=>p.pj));
   h+=pair(rk('Más amarillas','🟨','#C9A227',p=>p.y,['Amar.','PJ'],p=>p.pj),rk('Expulsados','🟥','#C0392B',p=>p.r,['Rojas','PJ'],p=>p.pj));
   h+=pair(rk('Penaltis marcados','🎯','#0E8C9A',p=>p.pen,['Penaltis','Goles'],p=>p.g),rk('Más tiros','🔫','#37474F',p=>p.sh,['Tiros','A puerta'],p=>p.sot));
   const gks=P.filter(p=>p.main==='GK'&&p.min>=270).map(p=>({p,v:p.gkc*90/p.min})).sort((a,b)=>a.v-b.v).slice(0,12);
-  if(gks.length) h+='<div class="panel"><h2 class="hb" style="--c:#0E8C9A"><span class="em">'+IC('🧤')+'</span>Porteros menos goleados</h2><div class="st-scroll"><table class="st dl-cp"><thead><tr><th>#</th><th>Portero</th><th>Equipo</th><th>Goles / 90\'</th><th>Detalle</th></tr></thead><tbody>'+gks.map((r,i)=>'<tr><td class="rk-n">'+(i+1)+'</td><td class="pn">'+esc(r.p.n)+'</td><td class="pn">'+dlCr(tn(r.p))+esc(tn(r.p).app)+'</td><td><b>'+r.v.toFixed(2)+'</b></td><td>'+r.p.gkc+' goles · '+r.p.min+' min · '+r.p.pj+' PJ</td></tr>').join('')+'</tbody></table></div><p class="st-note" style="margin-top:8px">Porteros con al menos 270 minutos.</p></div>';
+  if(gks.length) h+='<div class="panel"><h2 class="hb" style="--c:#0E8C9A"><span class="em">'+IC('🧤')+'</span>Porteros menos goleados</h2><div class="st-scroll"><table class="st dl-cp"><thead><tr><th>#</th><th>Portero</th><th>Equipo</th><th>Goles / 90\'</th><th>Goles de penalti</th><th>Detalle</th></tr></thead><tbody>'+gks.map((r,i)=>'<tr><td class="rk-n">'+(['🥇','🥈','🥉'][i]||(i+1))+'</td><td class="pn">'+esc(r.p.n)+'</td><td class="pn">'+dlCr(tn(r.p))+esc(tn(r.p).app)+'</td><td><b>'+r.v.toFixed(2)+'</b></td><td>'+(r.p.gkp||0)+'</td><td>'+r.p.gkc+' goles · '+r.p.min+' min · '+r.p.pj+' PJ</td></tr>').join('')+'</tbody></table></div><p class="st-note" style="margin-top:8px">Porteros con al menos 270 minutos.</p></div>';
   return head0+stNav(h.slice(head0.length));
 }
 function dlOrigin(F,names){ const k=Object.keys(F).sort((a,b)=>F[b]-F[a]), t=Object.values(F).reduce((a,b)=>a+b,0)||1, m=Math.max(1,...Object.values(F));
@@ -5468,7 +5468,7 @@ async function cvDraw(){
 function cvPost(){ if(S.view==='conv') cvDraw() }
 function levMenuHTML(){
   const lt=crestTeam('Levante U.D.'), cr=lt&&lt.crest?'<span class="rf" style="background-image:url(\'/_blob/'+esc(lt.crest)+'\')"></span>':'<span class="rf empty">LUD</span>';
-  const chips=a=>'<small class="chips">'+a.map(x=>'<i>'+x+'</i>').join('')+'</small>';
+  const chips=a=>'';
   const tile=(act,ic,ti,sub,col,badge,soon)=>'<div class="big'+(soon?' soon':'')+'" '+(soon?'aria-disabled="true"':'role="button" tabindex="0" data-act="'+act+'"')+' style="--tb:'+col+'"><span class="ic">'+ic+'</span><b>'+ti+'</b>'+sub+(badge?'<em class="soon-b'+(soon?'':' prb')+'">'+badge+'</em>':'')+'</div>';
   return '<div class="cover cv-home cv-start">'+coverBG()+'<div class="cv-bar"><button class="btn" data-act="start" style="font-weight:700;margin-right:auto">← Inicio</button></div>'
    +'<div class="cv-head">'+logoHTML('rfef','RFEF')+'<div class="cv-title"><b>Levante U.D.</b><span>División de Honor Juvenil · Grupo 7 · Temporada 2026-2027</span></div></div>'
