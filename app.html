@@ -516,7 +516,7 @@ textarea.in{min-height:110px;resize:vertical}
   .dl-chips{margin:6px 0}.dl-chips .btn{padding:4px 10px}
   .dl-cr{width:22px;height:22px;object-fit:contain;vertical-align:-6px;margin-right:6px}.dl-cr.big{width:56px;height:56px;margin:0}.dl-cr.huge{width:64px;height:64px;margin:0}.dl-cr.empty{display:inline-block}
   .dl-teamchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.dl-teamchips .btn{padding:3px 8px}.dl-teamchips .dl-cr{margin:0;width:26px;height:26px}
-  .dl-f{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;font-size:11px;font-weight:800;color:#fff;margin-right:3px;font-style:normal}.dl-fG{background:#1E7A4C}.dl-fE{background:#9AA4B2}.dl-fP{background:#C0392B}
+  .dl-f{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;font-size:11px;font-weight:800;color:#fff;margin-right:3px;font-style:normal}.dl-fG{background:#1E7A4C}.dl-fE{background:#E0B000;color:#222}.dl-fP{background:#C0392B}
   .dl-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-top:10px}
   .dl-rc{border:1px solid var(--line,#d5dbea);border-radius:12px;padding:8px 10px;background:var(--surface,#fff)}.dl-rc.ok{cursor:pointer;border-left:5px solid #0F766E}.dl-rc.ok:hover{box-shadow:0 2px 10px rgba(0,0,0,.15)}
   .dl-rc small{color:var(--muted,#667);font-weight:600}.dl-rr{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:4px;font-weight:700;font-size:13px}.dl-rr b{font-size:17px;background:#101828;color:#fff;border-radius:8px;padding:2px 9px}.dl-rr .r{text-align:right}.dl-rr .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2035,7 +2035,7 @@ function startHTML(){
   const icPiz='<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="2" y="2" width="116" height="86" rx="9" fill="#37474F"/><rect x="8" y="8" width="104" height="74" rx="4" fill="#2E7D32"/><g fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.6"><rect x="12" y="12" width="96" height="66"/><path d="M60 12V78"/><circle cx="60" cy="45" r="10"/><rect x="12" y="28" width="16" height="34"/><rect x="92" y="28" width="16" height="34"/></g><g stroke="#fff" stroke-width="1.5"><circle cx="30" cy="36" r="4.5" fill="#1E88E5"/><circle cx="30" cy="56" r="4.5" fill="#1E88E5"/><circle cx="76" cy="40" r="4.5" fill="#E53935"/><circle cx="90" cy="52" r="4.5" fill="#E53935"/></g></svg>';
   const icG7='<img class="ballimg" src="ico/balon.png" alt="" draggable="false">';
   const T=[tile('open-lev',cr,'Juvenil A',chips(['Datos','Convocatoria','Planificación']),'#8E1B3C'),
-    tile('open-cal',icCal,'Calendario',chips(['Jornada a jornada','Por equipo','Árbitros']),'#B45309'),
+    tile('open-cal',icCal,'Calendario',chips([(()=>{try{const r=S.dl&&S.dl.rounds&&S.dl.rounds.length?S.dl.rounds[S.dl.rounds.length-1]:0; return r?'Jornada '+r:'Jornadas'}catch(e){return 'Jornadas'}})(),'Enfrentamientos','Por equipo']),'#B45309'),
     tile('open-equipos',icEq,'Equipos',chips(['Fichas','Alineaciones','Informes']),'#1E3A8A'),
     tile('open-dl',icG7,'Datos',chips(['La liga','Por equipo','Partidos','Jugadores']),'#0F766E'),
     tile('open-liga',icTro,'Clasificaciones',chips(['Clasificación','Goleadores','Tarjetas','Porteros']),'#1B5E20')];
@@ -2101,6 +2101,7 @@ function applyMarks(root){
   root.querySelectorAll('.mk-g,.mk-r').forEach(e=>e.classList.remove('mk-g','mk-r'));
   root.querySelectorAll('table.st').forEach(tb=>{
     if(tb.classList.contains('cmp')||tb.classList.contains('cp-tab')) return;
+    if([].some.call(tb.querySelectorAll('thead th'),th=>th.textContent.trim()==='Pts')) return;
     const ths=[].slice.call(tb.querySelectorAll('thead th')); if(!ths.length) return;
     const rows=[].slice.call(tb.querySelectorAll('tbody tr')).filter(r=>!/^\s*total/i.test(r.cells[0]?r.cells[0].textContent:''));
     if(/^tramo/i.test(ths[0].textContent.trim())){
