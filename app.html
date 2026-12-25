@@ -588,18 +588,22 @@ html.sbon .cv-bar [data-act="home"],html.sbon .cv-bar [data-act="start"],html.sb
 html.sbon #sb{display:flex;position:fixed;left:0;top:0;bottom:0;width:64px;z-index:95;flex-direction:column;align-items:center;padding:8px 0;background:linear-gradient(180deg,#16224F,#0A1030);box-shadow:4px 0 18px rgba(0,0,0,.35)}
 #sb .sbl{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;width:100%;min-height:0}
 #sb .sbf{display:flex;flex-direction:column;gap:4px;align-items:center;padding-top:6px;border-top:1px solid rgba(255,255,255,.18);width:44px}
-#sb .sbi{position:relative;width:46px;height:46px;border-radius:13px;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;padding:0;color:#fff;font:700 22px/1 var(--f-display,inherit)}
+#sb .sbi{position:relative;width:52px;height:52px;border-radius:13px;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;padding:0;color:#fff;font:700 22px/1 var(--f-display,inherit)}
 #sb .sbi:hover{background:rgba(255,255,255,.13)}
 #sb .sbi.on{background:rgba(255,255,255,.2);box-shadow:inset 3px 0 0 #FBBF24}
 #sb .sbi[disabled]{opacity:.3;cursor:default;background:transparent}
-#sb .sbi svg{width:36px;height:auto;max-height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
-#sb .sbi img{width:34px;height:34px;object-fit:contain;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
-#sb .sbi .rf{display:block;width:34px;height:34px;background:center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+#sb .sbi svg{width:42px;height:auto;max-height:38px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+#sb .sbi img{width:40px;height:40px;object-fit:contain;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+#sb .sbi .rf{display:block;width:40px;height:40px;background:center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
 #sb .sbi .rf.empty{display:grid;place-items:center;font-size:10px;border:1px dashed rgba(255,255,255,.6);border-radius:8px}
 #sb .sbi::after{content:attr(data-tip);position:absolute;left:56px;top:50%;transform:translateY(-50%);background:#0A0D1C;color:#fff;font:700 13px var(--f-body,inherit);padding:6px 11px;border-radius:8px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 #sb .sbi:hover::after{opacity:1}
 .cv5 .big .ic img.ballimg{height:clamp(54px,13vh,120px);width:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
 .cv7 .big .ic img.ballimg{height:100%;max-height:clamp(60px,15vh,140px);width:auto;aspect-ratio:1;object-fit:contain}
+/* índice rápido en rejilla uniforme */
+.st-nav-w .st-nav.st-grid{display:grid;grid-template-columns:repeat(var(--cols,8),minmax(0,1fr));gap:5px;overflow:visible;flex-wrap:nowrap}
+.st-nav-w .st-nav.st-grid .st-chip{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;width:100%;box-sizing:border-box;padding:5px 7px!important}
+.st-nav-w .st-nav.st-grid .st-chip .em{flex:none}.st-nav-w .st-nav.st-grid .st-chip .stl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media print{#sb{display:none!important}html.sbon body{padding-left:0!important}}
 
 
@@ -3606,8 +3610,9 @@ function stNav(h){
     return '<h2 class="hb" id="'+id+'"'+at+'>'+inner+'</h2>';
   });
   if(items.length<3) return h;
-  const nav='<div class="st-nav-w"><div class="st-nav" role="navigation" aria-label="Ir a un apartado">'
-    +items.map(x=>'<button type="button" class="st-chip" data-act="st-go" data-v="'+x.id+'" style="--c:'+x.col+'"><span class="em">'+x.ic+'</span>'+esc(x.lab)+'</button>').join('')+'</div></div>';
+  const cols=Math.ceil(items.length/Math.ceil(items.length/8));
+  const nav='<div class="st-nav-w"><div class="st-nav st-grid" style="--cols:'+cols+'" role="navigation" aria-label="Ir a un apartado">'
+    +items.map(x=>'<button type="button" class="st-chip" data-act="st-go" data-v="'+x.id+'" style="--c:'+x.col+'" title="'+esc(x.lab)+'"><span class="em">'+x.ic+'</span><span class="stl">'+esc(x.lab)+'</span></button>').join('')+'</div></div>';
   return nav+h;
 }
 function viewStatsMoved(){
@@ -4791,7 +4796,7 @@ function dlClasView(){
   h+=pair(rk('Penaltis marcados','🎯','#0E8C9A',p=>p.pen,['Penaltis','Goles'],p=>p.g),rk('Más tiros','🔫','#37474F',p=>p.sh,['Tiros','A puerta'],p=>p.sot));
   const gks=P.filter(p=>p.main==='GK'&&p.min>=270).map(p=>({p,v:p.gkc*90/p.min})).sort((a,b)=>a.v-b.v).slice(0,12);
   if(gks.length) h+='<div class="panel"><h2 class="hb" style="--c:#0E8C9A"><span class="em">'+IC('🧤')+'</span>Porteros menos goleados</h2><div class="st-scroll"><table class="st dl-cp"><thead><tr><th>#</th><th>Portero</th><th>Equipo</th><th>Goles / 90\'</th><th>Detalle</th></tr></thead><tbody>'+gks.map((r,i)=>'<tr><td class="rk-n">'+(i+1)+'</td><td class="pn">'+esc(r.p.n)+'</td><td class="pn">'+dlCr(tn(r.p))+esc(tn(r.p).app)+'</td><td><b>'+r.v.toFixed(2)+'</b></td><td>'+r.p.gkc+' goles · '+r.p.min+' min · '+r.p.pj+' PJ</td></tr>').join('')+'</tbody></table></div><p class="st-note" style="margin-top:8px">Porteros con al menos 270 minutos.</p></div>';
-  return h;
+  return stNav(h);
 }
 function dlOrigin(F,names){ const k=Object.keys(F).sort((a,b)=>F[b]-F[a]), t=Object.values(F).reduce((a,b)=>a+b,0)||1, m=Math.max(1,...Object.values(F));
   return '<table class="st dl-or"><tbody>'+k.map(x=>'<tr><td class="pn">'+esc(names[x]||x)+'</td><td><div class="dl-b"><i style="width:'+Math.round(100*F[x]/m)+'%;background:#C2410C"></i><b>'+F[x]+' <small>('+Math.round(100*F[x]/t)+'%)</small></b></div></td></tr>').join('')+'</tbody></table>' }
