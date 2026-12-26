@@ -842,6 +842,19 @@ body.vcal{padding-block:8px 8px}body.vcal .sub{display:none}body.vcal .top{margi
 .mk-kc>div b small{font-weight:700;opacity:.7}
 .kc>div.mk-hi{box-shadow:none!important;border:2px solid #1E7A4C!important}.kc>div.mk-lo{box-shadow:none!important;border:2px solid #C2410C!important}.mk-bar{display:inline-block!important;font-size:0;line-height:0;white-space:nowrap}.mk-bar i{display:inline-block!important;height:100%}
 .mk-s{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;font-weight:800;margin:1px}
+.mk2-sh{display:flex;align-items:center;gap:14px;margin:28px 0 6px}.mk2-n{width:40px;height:40px;border-radius:50%;background:#7B4FD6;color:#fff;font:700 20px/40px var(--f-display);text-align:center;flex:none}.mk2-sh b{font:700 24px/1 var(--f-display);letter-spacing:.01em}.mk2-sh span:last-child{color:var(--muted);font-size:15px}
+.mk2-r{display:grid;grid-template-columns:minmax(150px,240px) minmax(0,1fr) minmax(100px,150px);gap:22px;align-items:center;padding:15px 0;border-top:1px solid var(--line)}
+.mk2-l b{display:block;font-size:18px;font-weight:700;line-height:1.2}.mk2-l small{display:block;color:var(--muted);font-size:14px;margin-top:3px}
+.mk2-seg{display:flex;gap:3px;height:36px}.mk2-seg>i{display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:14px;border-radius:7px;white-space:nowrap;overflow:hidden;min-width:8px}.mk2-seg>i b{font:700 19px var(--f-display);margin-right:6px}
+.mk2-pl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:9px;font-size:14px;color:var(--muted)}.mk2-pl>span:not(.mk2-p){margin-right:0}.mk2-pl>span:not(.mk2-p):not(:first-child){margin-left:14px}
+.mk2-p{display:inline-flex;padding:2px 10px;border-radius:999px;color:#fff;font:700 14px/20px var(--f-display);letter-spacing:.08em}.mk2-p.g{background:#3B7A57}.mk2-p.e{background:#9A7B1C}.mk2-p.p{background:#B8352A}
+.mk2-trk{height:18px;border-radius:9px;background:#e1e3e0;overflow:hidden}.mk2-trk i{display:block;height:100%;border-radius:9px}
+.mk2-big{text-align:right}.mk2-big b{display:block;font:700 38px/1 var(--f-display)}.mk2-big small{display:block;color:var(--muted);font-size:14px;margin-top:2px}.mk2-rk{display:block;font-size:14px;font-weight:700;font-style:normal;margin-top:3px}.mk2-rk.hi{color:#1E7A4C}.mk2-rk.lo{color:#C2410C}
+.mk2-sq{display:flex;flex-wrap:wrap;gap:6px}.mk2-sq i{width:32px;height:32px;border-radius:8px;background:#e4e6e2;color:#5f665f;font:700 14px/32px var(--f-display);text-align:center;font-style:normal}.mk2-sq i.on{color:#fff;background:var(--c)}
+.mk2-tot{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:8px 0 14px}.mk2-tot .mk-bar.big{flex:1 1 320px;max-width:none;height:34px;border-radius:9px}.mk2-tot>span{font-size:17px}.mk2-tot .mk2-rk{display:inline;margin:0 0 0 5px;font-size:13px}
+.mk2 .st-h3{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.04em}
+@media(max-width:760px){.mk2-r{grid-template-columns:1fr;gap:8px}.mk2-big{text-align:left}}
+
 .mk-s.f{background:color-mix(in srgb,#1E7A4C 18%,var(--surface));color:#14532d}.mk-s.c{background:color-mix(in srgb,#C2410C 18%,var(--surface));color:#7c2d12}
 .rp-pv{display:flex;flex-direction:column;gap:14px;align-items:center}
 .rp-pg{margin:0;width:100%;max-width:1000px}
@@ -3568,7 +3581,7 @@ function casaFueraHTML(T){
   return '<h3 class="st-h3">Separado en casa y fuera</h3><div class="st-scroll"><table class="st"><thead><tr><th></th><th>En casa ('+H.length+' part.)</th><th>Fuera ('+A.length+' part.)</th><th>Total ('+T.length+')</th></tr></thead><tbody>'
    +rows.map(r=>'<tr><td class="pn">'+r[0]+'</td><td><b>'+sm(H,r[1])+'</b></td><td><b>'+sm(A,r[1])+'</b></td><td><b>'+sm(T,r[1])+'</b></td></tr>').join('')+'</tbody></table></div>';
 }
-function marcadorHTML(st,cod,col,split){
+function marcadorHTMLOld(st,cod,col,split){
   const T=st.games.map(marcTL); if(!T.length) return '';
   try{MKL=marcLiga().R[String(cod)]||null}catch(e){MKL=null}
   const rv=mkRv, fin=mkFin;
@@ -3618,6 +3631,72 @@ function marcadorHTML(st,cod,col,split){
   const rea=reaccionHTML(T), tie=tiempoHTML(T,rv,fin), cf=casaFueraHTML(T);
   if(!split) return H2('')+intro+kp+tabs+cas+rea+tie+cf+'</div>';
   return [H2('')+intro+kp+tabs+'</div>', H2(' · casuísticas y reacción')+cas+rea+cf+'</div>', H2(' · tiempo según el marcador')+tie+'</div>'];
+}
+
+function marcadorHTML(st,cod,col,split){
+  const T=st.games.map(marcTL); if(!T.length) return '';
+  try{MKL=marcLiga().R[String(cod)]||null}catch(e){MKL=null}
+  const rv=mkRv, fin=mkFin, n=T.length;
+  const wc=(l,r)=>l.filter(x=>x.g.res===r).length;
+  const pills=l=>'<span class="mk2-p g">'+wc(l,'G')+' G</span><span class="mk2-p e">'+wc(l,'E')+' E</span><span class="mk2-p p">'+wc(l,'P')+' P</span>';
+  const rk=k=>{const m=k&&MKL&&MKL[k]; return m&&(m.hi||m.lo)?'<em class="mk2-rk '+(m.hi?'hi':'lo')+'">'+(m.hi?'▲ ':'▼ ')+m.rank+'.º de '+m.N+'</em>':''};
+  const tip=k=>{const m=k&&MKL&&MKL[k]; return m?' title="'+esc(MKD[k][0]+': puesto '+m.rank+' de '+m.N+' equipos')+'"':''};
+  const sh=(i,t,s)=>'<div class="mk2-sh"><span class="mk2-n">'+i+'</span><b>'+t+'</b><span>'+s+'</span></div>';
+  const seg=(parts)=>{const tot=parts.reduce((s,p)=>s+p.v,0)||1; return '<div class="mk2-seg">'+parts.filter(p=>p.v>0).map(p=>'<i style="flex:'+p.v+' 1 0;background:'+p.c+'"'+(p.v/tot<.07?' title="'+p.v+' '+esc(p.t)+'"':'')+'>'+(p.v/tot<.07?'':'<b>'+p.v+'</b> '+p.t)+'</i>').join('')+'</div>'};
+  const row=(lab,sub,mid,big,small,k)=>'<div class="mk2-r"'+tip(k)+'><div class="mk2-l"><b>'+lab+'</b><small>'+sub+'</small></div><div class="mk2-m">'+mid+'</div><div class="mk2-big">'+(big===''?'':'<b>'+big+'</b>')+(small?'<small>'+small+'</small>':'')+rk(k)+'</div></div>';
+  const trk=(v,tot,c)=>'<div class="mk2-trk"><i style="width:'+(tot?Math.round(100*v/tot):0)+'%;background:'+c+'"></i></div>';
+  const sq=(l,c)=>{const set=new Map(l.map(x=>[x.g.j,x])); return '<div class="mk2-sq" style="--c:'+c+'">'+T.map(x=>{const on=set.has(x.g.j); return '<i class="'+(on?'on':'')+'" title="J'+x.g.j+' · '+esc(FFNAME(x.g.opp))+(on?'':' (no)')+'">'+x.g.j+'</i>'}).join('')+'</div>'};
+  const aheadM=T.filter(x=>x.ahead.length), behindM=T.filter(x=>x.behind.length);
+  const nA=T.reduce((s,x)=>s+x.ahead.length,0), nB=T.reduce((s,x)=>s+x.behind.length,0);
+  const rem=T.filter(x=>x.rem), remS=T.filter(x=>x.remS), rem2=T.filter(x=>x.rem2), perm2=T.filter(x=>x.perm2), resc=T.filter(x=>x.resc), pie=T.filter(x=>x.pierde);
+  const f1=T.filter(x=>x.first===true), c1=T.filter(x=>x.first===false), s0=T.filter(x=>x.first===null);
+  const htG=T.filter(x=>x.ht[0]>x.ht[1]), htE=T.filter(x=>x.ht[0]===x.ht[1]), htP=T.filter(x=>x.ht[0]<x.ht[1]);
+  const aF=T.reduce((s,x)=>s+x.aF,0), aFc=T.reduce((s,x)=>s+x.aFc,0), aC=T.reduce((s,x)=>s+x.aC,0), aCr=T.reduce((s,x)=>s+x.aCr,0);
+  const lF=T.reduce((s,x)=>s+x.lateF,0), lC=T.reduce((s,x)=>s+x.lateC,0);
+  const GR='#3B7A57', OR='#B5481F', GY='#8C93A0';
+  const tb=(rows,hd)=>rows.length?'<div class="st-scroll"><table class="st"><thead><tr>'+hd.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>':'<p class="st-note">Ninguno todavía.</p>';
+  const evRows=(l,key)=>{const r=[]; l.forEach(x=>x[key].forEach(e=>r.push('<tr><td>J'+x.g.j+'</td><td class="pn">'+mkCF(x.g)+rv(x.g)+'</td><td><b>'+e.m+'\'</b></td><td class="mk-sc">'+mkSc(x.g,e.f,e.c)+'</td><td>'+fin(x.g)+'</td></tr>'))); return r};
+  const flagRows=l=>l.map(x=>'<tr><td>J'+x.g.j+'</td><td class="pn">'+mkCF(x.g)+rv(x.g)+'</td><td>'+x.ev.map(e=>'<span class="mk-s '+(e.own?'f':'c')+'">'+e.m+'\'</span>').join(' ')+'</td><td>'+fin(x.g)+'</td></tr>');
+  const H2=sub=>'<div class="panel mk2"><h2 class="hb" style="--c:#7B4FD6"><span class="em">'+IC('⏱️')+'</span>Evolución del marcador'+sub+'</h2>';
+  const intro='<p class="st-note">Cómo ha ido cada partido gol a gol (minutos de las actas de la RFEF; los goles en propia puerta cuentan para el rival). «Se adelanta» = pasa de empate a ir por delante. <span class="mk-cf h">C</span> casa · <span class="mk-cf a">F</span> fuera; los marcadores van siempre local-visitante. Resultado final = cómo terminó ese partido.</p>'
+   +'<p class="st-note">▲ = entre los 3 mejores del grupo en ese dato · ▼ = entre los 3 peores (solo si destaca de verdad). Los cuadraditos son los partidos: de color = ocurrió en ese partido; pasa el ratón para ver el rival.</p>';
+  /* 1 */
+  const s1=sh(1,'Cómo empieza los partidos','quién marca primero y cómo llega al descanso')
+   +row('¿Quién marca primero?','en '+n+' partidos',seg([{v:f1.length,c:GR,t:'marca primero'},{v:c1.length,c:OR,t:'encaja primero'},{v:s0.length,c:GY,t:'sin goles'}])
+     +'<div class="mk2-pl"><span>Si marca primero, final:</span>'+pills(f1)+'<span>Si encaja primero:</span>'+pills(c1)+'</div>','','')
+   +row('¿Cómo llega al descanso?','resultado a los 45\'',seg([{v:htG.length,c:GR,t:'gana'},{v:htE.length,c:GY,t:'empata'},{v:htP.length,c:OR,t:'pierde'}])
+     +'<div class="mk2-pl"><span>Gana ('+htG.length+'), final:</span>'+pills(htG)+'<span>Empata ('+htE.length+'):</span>'+pills(htE)+'<span>Pierde ('+htP.length+'):</span>'+pills(htP)+'</div>','','')
+   +row('Encaja pronto tras marcar','siguiente gol rival en menos de 10\'',trk(aFc,aF,OR),aFc+' de '+aF,mkPct(aFc,aF),'aFc')
+   +row('Responde pronto tras encajar','marca en menos de 10\'',trk(aCr,aC,GR),aCr+' de '+aC,mkPct(aCr,aC),'aCr');
+  /* 2 */
+  const s2=sh(2,'Cómo cambia el marcador','adelantarse, remontar y perder puntos')
+   +row('Se adelanta','pasa de empate a ir ganando',sq(aheadM,GR)+'<div class="mk2-pl"><span>Final de esos partidos:</span>'+pills(aheadM)+'</div>',nA,'en '+aheadM.length+' part.','ah')
+   +row('El rival se adelanta','pasa de empate a ir ganando',sq(behindM,OR)+'<div class="mk2-pl"><span>Final de esos partidos:</span>'+pills(behindM)+'</div>',nB,'en '+behindM.length+' part.','bh')
+   +row('Remontadas a favor','ganó tras ir por detrás',sq(rem,'#2540D9'),rem.length,'','rem')
+   +row('Remontadas sufridas','perdió tras ir por delante',sq(remS,'#A21CAF'),remS.length,'','remS')
+   +row('Remonta 2 goles','aunque empate',sq(rem2,'#0E8C9A'),rem2.length,'','rem2')
+   +row('Deja remontar 2 goles','aunque empate',sq(perm2,'#B45309'),perm2.length,'','perm2')
+   +row('Empata tras ir perdiendo','punto rescatado',sq(resc,'#3A8A9A'),resc.length,'','resc')
+   +row('Empata tras ir ganando','puntos perdidos',sq(pie,'#B07A12'),pie.length,'','pie')
+   +row('Goles desde el minuto 75','a favor y en contra',seg([{v:lF,c:GR,t:'a favor'},{v:lC,c:OR,t:'en contra'}]),lF+' / '+lC,'','late');
+  const tabs=''
+   +'<div class="twocol mk-2c"><div><h3 class="st-h3 mk-h">'+mkCrest(FFNAME(cod))+'<span>'+esc((team()||{}).name||'El equipo')+' se adelanta</span></h3>'+tb(evRows(aheadM,'ahead'),['J','Rival','Min.','Marc.','Final'])+'</div>'
+   +'<div><h3 class="st-h3 mk-h"><span>El rival se adelanta</span></h3>'+tb(evRows(behindM,'behind'),['J','Rival','Min.','Marc.','Final'])+'</div></div>'
+   +'<div class="twocol"><div><h3 class="st-h3">Remontadas a favor (ganó tras ir por detrás)</h3>'+tb(flagRows(rem),['J','Rival','Goles','Final'])
+   +'<h3 class="st-h3">Remontó 2 goles o más</h3>'+tb(flagRows(rem2),['J','Rival','Goles','Final'])+'</div>'
+   +'<div><h3 class="st-h3">Remontadas sufridas (perdió tras ir por delante)</h3>'+tb(flagRows(remS),['J','Rival','Goles','Final'])
+   +'<h3 class="st-h3">Dejó remontar 2 goles o más</h3>'+tb(flagRows(perm2),['J','Rival','Goles','Final'])+'</div></div>';
+  /* 3 */
+  const tu=T.reduce((s,x)=>s+x.tu,0), tt=T.reduce((s,x)=>s+x.tt,0), td=T.reduce((s,x)=>s+x.td,0), tot=tu+tt+td||1, pc=v=>Math.round(100*v/tot)+'%';
+  const bar=(u,t,d,w)=>{const m=u+t+d||1; return '<span class="mk-bar'+(w?' big':'')+'"><i class="u" style="width:'+(100*u/m)+'%"></i><i class="t" style="width:'+(100*t/m)+'%"></i><i class="d" style="width:'+(100*d/m)+'%"></i></span>'};
+  const s3=sh(3,'Cuánto tiempo va por delante','minutos con el marcador a favor, empatado o en contra')
+   +'<h3 class="st-h3">Tiempo según el marcador</h3><p class="st-note">Porcentaje de minutos jugados con el equipo <span class="mk-s f">por delante</span> · <span class="mk-s t">empatando</span> · <span class="mk-s c">por detrás</span> (partidos de '+STAT_END+' minutos más descuento hasta el último gol).</p>'
+   +'<div class="mk2-tot">'+bar(tu,tt,td,1)+'<span><b>'+pc(tu)+'</b> por delante'+rk('tu')+' · <b>'+pc(tt)+'</b> empatando · <b>'+pc(td)+'</b> por detrás'+rk('td')+'</span></div>'
+   +'<div class="st-scroll"><table class="st"><thead><tr><th>J</th><th>Rival</th><th>Marcador a lo largo del partido</th><th>Delante</th><th>Empate</th><th>Detrás</th><th>Final</th></tr></thead><tbody>'
+   +T.map(x=>'<tr><td>J'+x.g.j+'</td><td class="pn">'+mkCF(x.g)+rv(x.g)+'</td><td>'+bar(x.tu,x.tt,x.td)+'</td><td>'+Math.round(x.tu)+'\'</td><td>'+Math.round(x.tt)+'\'</td><td>'+Math.round(x.td)+'\'</td><td>'+fin(x.g)+'</td></tr>').join('')+'</tbody></table></div>';
+  const s4=sh(4,'Casa y fuera','lo mismo, separado por campo')+casaFueraHTML(T);
+  if(!split) return H2('')+intro+s1+s2+tabs+s3+s4+'</div>';
+  return [H2('')+intro+s1+'</div>', H2(' · cómo cambia')+s2+tabs+'</div>', H2(' · tiempo y campo')+s3+s4+'</div>'];
 }
 
 /* ---------- Contextos de juego (notas del analista por equipo) ---------- */
