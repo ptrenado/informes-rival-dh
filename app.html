@@ -853,6 +853,13 @@ body.vcal{padding-block:8px 8px}body.vcal .sub{display:none}body.vcal .top{margi
 .mk2-sq{display:flex;flex-wrap:wrap;gap:4px}.mk2-sq i{width:25px;height:25px;border-radius:6px;background:#e4e6e2;color:#5f665f;font:700 12px/25px var(--f-display);text-align:center;font-style:normal}.mk2-sq i.on{color:#fff;background:var(--c)}
 .mk2-tot{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:6px 0 10px}.mk2-tot .mk-bar.big{flex:1 1 320px;max-width:none;height:26px;border-radius:7px}.mk2-tot>span{font-size:14px}.mk2-tot .mk2-rk{display:inline;margin:0 0 0 5px;font-size:11.5px}
 .mk2 .st-h3{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.04em}
+
+.mk2-g{display:grid;grid-template-columns:1fr 1fr;column-gap:34px}.mk2-g .mk2-r{grid-template-columns:minmax(100px,135px) minmax(0,1fr) 72px;gap:12px;padding:7px 0;align-content:center}
+.mk2-g .mk2-l b{font-size:13.5px}.mk2-g .mk2-l small{font-size:11.5px}.mk2-g .mk2-big b{font-size:23px}.mk2-g .mk2-big small,.mk2-g .mk2-rk{font-size:11px}
+.mk2-g .mk2-seg{height:24px}.mk2-g .mk2-seg>i{font-size:11.5px}.mk2-g .mk2-seg>i b{font-size:13.5px;margin-right:4px}.mk2-g .mk2-p{font-size:11px;padding:0 7px;line-height:16px}.mk2-g .mk2-pl{font-size:11px;margin-top:5px;gap:4px 6px}
+.mk2-g .mk2-sq{gap:3px}.mk2-g .mk2-sq i{width:21px;height:21px;border-radius:5px;font-size:11px;line-height:21px}.mk2-g .mk2-trk{height:12px}
+.mk2-sh{margin:14px 0 2px}
+@media(max-width:1000px){.mk2-g{grid-template-columns:1fr}}
 @media(max-width:760px){.mk2-r{grid-template-columns:1fr;gap:8px}.mk2-big{text-align:left}}
 
 .mk-s.f{background:color-mix(in srgb,#1E7A4C 18%,var(--surface));color:#14532d}.mk-s.c{background:color-mix(in srgb,#C2410C 18%,var(--surface));color:#7c2d12}
@@ -3662,15 +3669,15 @@ function marcadorHTML(st,cod,col,split){
    +'<p class="st-note">▲ = entre los 3 mejores del grupo en ese dato · ▼ = entre los 3 peores (solo si destaca de verdad). Los cuadraditos son los partidos: de color = ocurrió en ese partido; pasa el ratón para ver el rival.</p>';
   /* 1 */
   const s1=sh(1,'Cómo empieza los partidos','quién marca primero y cómo llega al descanso')
-   +row('¿Quién marca primero?','en '+n+' partidos',seg([{v:f1.length,c:GR,t:'marca primero'},{v:c1.length,c:OR,t:'encaja primero'},{v:s0.length,c:GY,t:'sin goles'}])
+   +'<div class="mk2-g">'+row('¿Quién marca primero?','en '+n+' partidos',seg([{v:f1.length,c:GR,t:'marca primero'},{v:c1.length,c:OR,t:'encaja primero'},{v:s0.length,c:GY,t:'sin goles'}])
      +'<div class="mk2-pl"><span>Si marca primero, final:</span>'+pills(f1)+'<span>Si encaja primero:</span>'+pills(c1)+'</div>','','')
    +row('¿Cómo llega al descanso?','resultado a los 45\'',seg([{v:htG.length,c:GR,t:'gana'},{v:htE.length,c:GY,t:'empata'},{v:htP.length,c:OR,t:'pierde'}])
      +'<div class="mk2-pl"><span>Gana ('+htG.length+'), final:</span>'+pills(htG)+'<span>Empata ('+htE.length+'):</span>'+pills(htE)+'<span>Pierde ('+htP.length+'):</span>'+pills(htP)+'</div>','','')
    +row('Encaja pronto tras marcar','siguiente gol rival en menos de 10\'',trk(aFc,aF,OR),aFc+' de '+aF,mkPct(aFc,aF),'aFc')
-   +row('Responde pronto tras encajar','marca en menos de 10\'',trk(aCr,aC,GR),aCr+' de '+aC,mkPct(aCr,aC),'aCr');
+   +row('Responde pronto tras encajar','marca en menos de 10\'',trk(aCr,aC,GR),aCr+' de '+aC,mkPct(aCr,aC),'aCr')+'</div>';
   /* 2 */
   const s2=sh(2,'Cómo cambia el marcador','adelantarse, remontar y perder puntos')
-   +row('Se adelanta','pasa de empate a ir ganando',sq(aheadM,GR)+'<div class="mk2-pl"><span>Final de esos partidos:</span>'+pills(aheadM)+'</div>',nA,'en '+aheadM.length+' part.','ah')
+   +'<div class="mk2-g">'+row('Se adelanta','pasa de empate a ir ganando',sq(aheadM,GR)+'<div class="mk2-pl"><span>Final de esos partidos:</span>'+pills(aheadM)+'</div>',nA,'en '+aheadM.length+' part.','ah')
    +row('El rival se adelanta','pasa de empate a ir ganando',sq(behindM,OR)+'<div class="mk2-pl"><span>Final de esos partidos:</span>'+pills(behindM)+'</div>',nB,'en '+behindM.length+' part.','bh')
    +row('Remontadas a favor','ganó tras ir por detrás',sq(rem,'#2540D9'),rem.length,'','rem')
    +row('Remontadas sufridas','perdió tras ir por delante',sq(remS,'#A21CAF'),remS.length,'','remS')
@@ -3678,7 +3685,7 @@ function marcadorHTML(st,cod,col,split){
    +row('Deja remontar 2 goles','aunque empate',sq(perm2,'#B45309'),perm2.length,'','perm2')
    +row('Empata tras ir perdiendo','punto rescatado',sq(resc,'#3A8A9A'),resc.length,'','resc')
    +row('Empata tras ir ganando','puntos perdidos',sq(pie,'#B07A12'),pie.length,'','pie')
-   +row('Goles desde el minuto 75','a favor y en contra',seg([{v:lF,c:GR,t:'a favor'},{v:lC,c:OR,t:'en contra'}]),lF+' / '+lC,'','late');
+   +row('Goles desde el minuto 75','a favor y en contra',seg([{v:lF,c:GR,t:'a favor'},{v:lC,c:OR,t:'en contra'}]),lF+' / '+lC,'','late')+'</div>';
   const tabs=''
    +'<div class="twocol mk-2c"><div><h3 class="st-h3 mk-h">'+mkCrest(FFNAME(cod))+'<span>'+esc((team()||{}).name||'El equipo')+' se adelanta</span></h3>'+tb(evRows(aheadM,'ahead'),['J','Rival','Min.','Marc.','Final'])+'</div>'
    +'<div><h3 class="st-h3 mk-h"><span>El rival se adelanta</span></h3>'+tb(evRows(behindM,'behind'),['J','Rival','Min.','Marc.','Final'])+'</div></div>'
