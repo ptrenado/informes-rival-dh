@@ -5,6 +5,34 @@
 .cv-tile small{opacity:.9}
 .cv-grid .cv-tile .cr{background-color:rgba(255,255,255,.96)!important;border-radius:50%!important;padding:5%!important;box-sizing:border-box;background-origin:content-box!important;background-clip:padding-box!important;background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;box-shadow:0 3px 10px rgba(0,0,0,.3)!important;border:0!important}
 .cv-grid .cv-tile[data-lt] .cr{box-shadow:0 2px 8px rgba(0,0,0,.18),inset 0 0 0 1px rgba(0,0,0,.08)}
+
+/* Informe individual (campo por posiciones) */
+.fv-tg{display:flex;gap:8px;margin:0 0 12px}
+.ip-pv{position:relative;width:100%;overflow:hidden;border-radius:8px;box-shadow:0 1px 8px rgba(0,0,0,.18);background:#fff}
+.ipage{width:1123px;height:794px;display:flex;background:#fff;transform-origin:0 0;color:#13231B;font-family:var(--f-body,system-ui,sans-serif);box-sizing:border-box}
+.ip-side{width:70px;flex:none;display:flex;flex-direction:column;align-items:center;padding:12px 0;color:#fff;gap:10px}
+.ip-side .crest{flex:none;display:block;width:50px;height:50px;border-radius:50%;background:#fff center/contain no-repeat;border:2px solid #fff}
+.ip-v{flex:1;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.ip-v b{font:800 40px/1 var(--f-display,inherit);letter-spacing:.08em}.ip-v span{font:700 15px/1 var(--f-display,inherit);opacity:.9;letter-spacing:.06em}
+.ip-main{flex:1;display:flex;flex-direction:column;padding:10px;min-width:0;gap:6px}
+.ip-pit{position:relative;flex:1;border:3px solid #AEB9AC;border-radius:4px;background:#F4F6F2;min-height:0}
+.ip-l1{position:absolute;left:50%;top:0;bottom:0;border-left:3px solid #AEB9AC}
+.ip-l2{position:absolute;left:50%;top:50%;width:110px;height:110px;margin:-55px 0 0 -55px;border:3px solid #AEB9AC;border-radius:50%}
+.ip-l3{position:absolute;left:0;top:24%;bottom:24%;width:15%;border:3px solid #AEB9AC;border-left:0}
+.ip-l4{position:absolute;right:0;top:24%;bottom:24%;width:15%;border:3px solid #AEB9AC;border-right:0}
+.ip-grid{position:absolute;inset:6px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ipz{position:relative;z-index:1;min-height:0;min-width:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:4px;--fs:11.5px;--ph:54px}
+.ipz-t{font:700 9.5px/1 var(--f-display,inherit);letter-spacing:.08em;text-transform:uppercase;color:#56665C;text-align:center;flex:none}
+.ipc{display:grid;grid-template-columns:var(--ph) 1fr;background:#fff;border:1.5px solid #13231B;border-radius:5px;overflow:hidden;flex:0 1 auto;min-height:0}
+.ipc-ph{background:#D5DCD2 center 22%/cover no-repeat;display:flex;align-items:center;justify-content:center;font:700 calc(var(--ph)*.34)/1 var(--f-display,inherit);color:#44564A;position:relative;min-height:var(--ph)}
+.ipc-ft{position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#7A1131;color:#fff;font:700 9px/15px var(--f-display,inherit);text-align:center;font-style:normal}
+.ipc-b{min-width:0;display:flex;flex-direction:column}
+.ipc-h{display:flex;align-items:center;gap:4px;background:#13231B;color:#fff;padding:1px 5px;font:700 calc(var(--fs)*1.08)/1.25 var(--f-display,inherit);white-space:nowrap;overflow:hidden}
+.ipc-h span{overflow:hidden;text-overflow:ellipsis}.ipc-h b{margin-left:auto;font-weight:800}
+.ipk{display:inline-flex;width:calc(var(--fs)*1.2);height:calc(var(--fs)*1.2);background:#fff;border-radius:50%;padding:1px;box-sizing:border-box}.ipk svg,.ipk img{width:100%;height:100%}
+.ipc-m{font:600 calc(var(--fs)*.9)/1.2 var(--f-display,inherit);color:#56665C;padding:1px 5px 0}
+.ipc-t{font:400 var(--fs)/1.22 var(--f-body,system-ui,sans-serif);padding:2px 5px 3px;overflow:hidden;color:#1D2D23;text-align:left}
+.ip-sp{font-size:12px;color:#56665C;flex:none}
 </style></head><body><script>
 /* Capa de datos: la herramienta habla con Firebase (Firestore) en vez de con la base de datos de Claude.
    Cada documento se guarda como {j:"<json>"} (Firestore no admite arrays dentro de arrays). Imágenes en la colección «imgs» ({d:dataURL}). */
@@ -1833,12 +1861,75 @@ function viewPlantilla(){
   h+='<div class="pbtns"><button class="btn danger" data-act="del-team">'+(S.armed==='team'?'¿Eliminar rival, plantilla y partidos?':'Eliminar este rival')+'</button></div>';
   return h;
 }
+
+/* ---------- Fichas de jugador: campo horizontal por posiciones (para imprimir en A4 apaisado) ---------- */
+const fvToggle=()=>'<div class="fv-tg"><button class="btn'+(S.fichasV!=='list'?' primary':'')+'" data-act="fv-set" data-v="campo">⚽ Campo por posiciones</button><button class="btn'+(S.fichasV==='list'?' primary':'')+'" data-act="fv-set" data-v="list">🪪 Fichas sueltas</button></div>';
+const IPZ=[['gk','🧤','Portero',1,2],['li','◀️','Lateral izq.',2,1],['c','🛡️','Centrales',2,2],['ld','▶️','Lateral der.',2,3],['mi','🔁','Interior izq.',3,1],['piv','⚙️','Pivote / medio',3,2],['md','🔁','Interior der.',3,3],['ei','⚡','Extremo izq.',4,1],['mp','🎯','Mediapunta',4,2],['ed','⚡','Extremo der.',4,3],['dc','⚽','Delantero',5,2]];
+function ipZone(p){
+  const sp=posSpot(p.pos); if(!sp) return 'sp';
+  return ({gk:'gk',li:'li',cai:'li',ld:'ld',cad:'ld',c:'c',piv:'piv',mc:'piv',mi:'mi',ii:'mi',md:'md',id:'md',ei:'ei',ed:'ed',mp:'mp',sd:'dc',dc:'dc'})[sp.k]||'sp';
+}
+function ipCard(p){
+  const yr=/^\d{4}$/.test(String(p.by||'').trim())?String(p.by).trim():'';
+  const ft=p.foot==='Zurdo'?'Z':p.foot==='Diestro'?'D':'';
+  const mk=[p.mark,p.mark2].filter(k=>k&&MARKS[k]).map(k=>'<span class="ipk">'+markSVG(k)+'</span>').join('');
+  const d=String(p.desc||'').trim();
+  return '<div class="ipc"><div class="ipc-ph"'+photoStyle(p)+'>'+(phSrc(p)?'':esc(initials(p.name)))+(ft?'<i class="ipc-ft">'+ft+'</i>':'')+'</div>'
+   +'<div class="ipc-b"><div class="ipc-h"><span>'+esc(shortOf(p))+'</span><b>'+esc(p.number||'–')+'</b>'+mk+'</div>'
+   +(yr?'<div class="ipc-m">'+yr+'</div>':'')+'<div class="ipc-t">'+esc(d)+'</div></div></div>';
+}
+function ipPageHTML(t,ps){
+  const by={}; ps.forEach(p=>{(by[ipZone(p)]=by[ipZone(p)]||[]).push(p)});
+  const n=k=>(by[k]||[]).length;
+  const rw=r=>Math.max(1,...IPZ.filter(z=>z[4]===r).map(z=>n(z[0])))+0.7;
+  const col=(TPAL[t.name]||['#7A1131'])[0];
+  const zs=IPZ.map(z=>'<div class="ipz" data-z="'+z[0]+'" style="grid-column:'+z[3]+';grid-row:'+z[4]+'"><div class="ipz-t">'+z[1]+' '+z[2]+'</div>'+(by[z[0]]||[]).map(ipCard).join('')+'</div>').join('');
+  const sp=by.sp?'<div class="ip-sp"><b>Sin posición:</b> '+by.sp.map(p=>esc(shortOf(p))+' ('+esc(p.number||'–')+')').join(' · ')+'</div>':'';
+  return '<div class="ipage"><div class="ip-side" style="background:'+col+'">'+crestHTML(t.crest||escIdFor(t.name))+'<div class="ip-v"><b>INFORME INDIVIDUAL</b><span>'+esc(t.name)+'</span></div></div>'
+   +'<div class="ip-main"><div class="ip-pit"><div class="ip-l1"></div><div class="ip-l2"></div><div class="ip-l3"></div><div class="ip-l4"></div>'
+   +'<div class="ip-grid" style="grid-template-rows:'+[1,2,3].map(r=>rw(r)+'fr').join(' ')+'">'+zs+'</div></div>'+sp+'</div></div>';
+}
+function ipFit(root){
+  root.querySelectorAll('.ipz').forEach(z=>{
+    let fs=11.5, ph=54; z.style.setProperty('--fs',fs+'px'); z.style.setProperty('--ph',ph+'px');
+    let g=0; while(z.scrollHeight>z.clientHeight+1&&g++<40){ fs=Math.max(6.5,fs-.4); ph=Math.max(26,ph-1.6); z.style.setProperty('--fs',fs+'px'); z.style.setProperty('--ph',ph+'px'); if(fs<=6.5&&ph<=26) break }
+  });
+}
+function fitIp(){
+  const w=document.getElementById('ip-pv'); if(!w) return; const pg=w.firstElementChild;
+  pg.style.transform='none'; ipFit(pg);
+  const k=w.clientWidth/1123; pg.style.transform='scale('+k+')'; w.style.height=Math.round(794*k)+'px';
+}
+window.addEventListener('resize',()=>{try{fitIp()}catch(e){}});
+function viewFichasCampo(t,ps,dis){
+  return fvToggle()+'<div class="sheet-tools" style="margin-top:0"><h2>⚽ Informe individual · '+ps.length+' jugadores de '+esc(t.name)+'</h2><div class="btns"><button class="btn primary" data-act="ip-pdf"'+dis+'>🖨️ Guardar PDF (A4 apaisado)</button><button class="btn" data-act="ip-png"'+dis+'>Guardar imagen</button></div></div>'
+   +'<div id="ip-pv" class="ip-pv">'+ipPageHTML(t,ps)+'</div><p class="hint">Cada jugador sale en su posición según el dato «Posición» de su ficha. Los que no la tienen aparecen abajo.</p>';
+}
+function exportIp(kind,btn){
+  const t=team(),ps=teamPlayers(); if(!t) return;
+  withBusy(btn,async()=>{
+    const host=document.createElement('div'); host.style.cssText='position:absolute;left:-10000px;top:0;width:1123px;height:794px';
+    host.innerHTML=ipPageHTML(t,ps); document.body.appendChild(host);
+    try{
+      ipFit(host);
+      const c=await capture(host.firstElementChild), base=slug(t.name)+'_informe-individual';
+      if(kind==='png') await saveFile(base+'.png',await toBlob(c));
+      else{
+        if(!window.jspdf) throw new Error('lib');
+        const pdf=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+        pdf.addImage(c.toDataURL('image/jpeg',0.95),'JPEG',0,0,297,210);
+        await saveFile(base+'.pdf',pdf.output('blob'));
+      }
+    }finally{host.remove()}
+  });
+}
 function viewFichas(){
   const t=team(); if(!t) return emptyTeamHTML();
   const ps=teamPlayers();
   if(!ps.length) return '<div class="empty"><h2>No hay jugadores todavía</h2><p>Añade la plantilla de '+esc(t.name)+' en la pestaña '+PLN()+'.</p></div>';
   const dis=S.downloads?'':' disabled title="Esta vista no permite guardar archivos"';
-  let h='<div class="sheet-tools" style="margin-top:0"><h2>'+ps.length+' ficha'+(ps.length===1?'':'s')+' de '+esc(t.name)+'</h2><div class="btns" style="align-items:flex-end"><label class="fld" style="min-width:250px"><span>Fichas por hoja</span><select class="in" id="f-cards-layout" data-f="pref:cards">'+opts(Object.keys(CARDL).map(k=>[k,CARDL[k].label]),S.cardsLayout)+'</select></label>'+(S.fmt==='2'?'<button class="btn" data-act="cards-all">Seleccionar todos</button><button class="btn" data-act="cards-none">Quitar todos</button>':'<label class="chk"><input type="checkbox" data-f="pref:onlydesc"'+(S.onlyDesc?' checked':'')+'> Solo las que tienen descripción</label>')+'<button class="btn primary" data-act="exp-cards-pdf"'+dis+'>Guardar PDF ('+cardsList().length+' fichas)</button></div></div><div class="cards">';
+  if(S.fichasV!=='list') return viewFichasCampo(t,ps,dis);
+  let h=fvToggle()+'<div class="sheet-tools" style="margin-top:0"><h2>'+ps.length+' ficha'+(ps.length===1?'':'s')+' de '+esc(t.name)+'</h2><div class="btns" style="align-items:flex-end"><label class="fld" style="min-width:250px"><span>Fichas por hoja</span><select class="in" id="f-cards-layout" data-f="pref:cards">'+opts(Object.keys(CARDL).map(k=>[k,CARDL[k].label]),S.cardsLayout)+'</select></label>'+(S.fmt==='2'?'<button class="btn" data-act="cards-all">Seleccionar todos</button><button class="btn" data-act="cards-none">Quitar todos</button>':'<label class="chk"><input type="checkbox" data-f="pref:onlydesc"'+(S.onlyDesc?' checked':'')+'> Solo las que tienen descripción</label>')+'<button class="btn primary" data-act="exp-cards-pdf"'+dis+'>Guardar PDF ('+cardsList().length+' fichas)</button></div></div><div class="cards">';
   ps.forEach(p=>{h+='<div class="cwrap">'+cardHTML(p,false)+'<div class="card-actions">'+(S.fmt==='2'?'<label class="chk" style="margin-right:auto"><input type="checkbox" data-act="card-toggle" data-id="'+esc(p.id)+'"'+(cardChosen(p)?' checked':'')+'> Incluir en el PDF</label>':'')+'<button class="btn" data-act="card-png" data-id="'+esc(p.id)+'"'+dis+'>Guardar imagen</button></div></div>'});
   return h+'</div>';
 }
@@ -2256,7 +2347,7 @@ function render(){
   else if(S.view==='pizarra') v.innerHTML='';
   else if(!allLoaded()) v.innerHTML='<div class="empty">Cargando datos…</div>';
   else v.innerHTML=S.tab==='pizarra'?'':S.tab==='golesL'?viewLevGoles():S.tab==='clasL'?viewLevClas():S.tab==='plantilla'?viewPlantilla():S.tab==='fichas'?viewFichas():S.tab==='campo'&&S.fmt==='2'?viewCampo():S.tab==='stats'?viewStatsMoved():S.tab==='juego'&&S.fmt==='2'?viewJuego():S.tab==='alin'&&S.fmt==='2'?viewAlin():S.tab==='ficha'&&S.fmt==='2'?viewFicha():S.tab==='informe'&&S.fmt==='2'?viewInforme():viewPartido();
-  try{applyMarks($('#view'))}catch(e){} fitSheet(); fitCvPv(); restoreFocus(f); window.scrollTo(sx,sy); requestAnimationFrame(()=>window.scrollTo(sx,sy));
+  try{applyMarks($('#view'))}catch(e){} fitSheet(); fitCvPv(); try{fitIp()}catch(e){} restoreFocus(f); window.scrollTo(sx,sy); requestAnimationFrame(()=>window.scrollTo(sx,sy));
   if(S.focusId){const el=document.getElementById(S.focusId);S.focusId=null;if(el)el.focus()}
   try{pzSync()}catch(e){}
   try{cvPost()}catch(e){}
@@ -2830,6 +2921,9 @@ function act(name,el,ev){
     case 'exp-pdf': exportSheet('pdf',el); break;
     case 'crest-del': {if(el.dataset.w==='team'){const t=team(),o=t.crest;const q=Object.assign({},t);delete q.crest;commit('teams',q);if(o&&S.assets)S.assets.delete(o).catch(()=>{})}else{const m=curMatch(),o=m.oppCrest;const q=Object.assign({},m);delete q.oppCrest;commit('matches',q);if(o&&S.assets)S.assets.delete(o).catch(()=>{})}break}
     case 'coach-photo-del': {const t=team(),o=t.coachPhoto;const q=Object.assign({},t);delete q.coachPhoto;commit('teams',q);if(o&&S.assets)S.assets.delete(o).catch(()=>{});break}
+    case 'fv-set': S.fichasV=el.dataset.v; render(); break;
+    case 'ip-pdf': exportIp('pdf',el); break;
+    case 'ip-png': exportIp('png',el); break;
     case 'cards-all': S.cardSel=null;render();break;
     case 'cards-none': S.cardSel=[];render();break;
     case 'card-toggle': {const cur=S.cardSel?S.cardSel.slice():teamPlayers().map(x=>x.id);const i=cur.indexOf(el.dataset.id);if(i>=0)cur.splice(i,1);else cur.push(el.dataset.id);S.cardSel=cur.length===teamPlayers().length?null:cur;render();break}
