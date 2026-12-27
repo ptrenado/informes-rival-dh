@@ -20,12 +20,11 @@
 .ip-l2{position:absolute;left:50%;top:50%;width:110px;height:110px;margin:-55px 0 0 -55px;border:3px solid #AEB9AC;border-radius:50%}
 .ip-l3{position:absolute;left:0;top:24%;bottom:24%;width:15%;border:3px solid #AEB9AC;border-left:0}
 .ip-l4{position:absolute;right:0;top:24%;bottom:24%;width:15%;border:3px solid #AEB9AC;border-right:0}
-.ip-grid{position:absolute;inset:3px;display:grid;grid-template-columns:1.05fr 1.15fr 1.15fr 1.15fr 1.05fr;gap:8px}
+.ip-cards{position:absolute;inset:0}
+.ip-gx,.ip-gy{position:absolute;display:none;z-index:9;pointer-events:none}.ip-gx{top:0;bottom:0;width:0;border-left:1.5px dashed #E4572E}.ip-gy{left:0;right:0;height:0;border-top:1.5px dashed #E4572E}
+.ipc.drag{z-index:8;box-shadow:0 4px 14px rgba(0,0,0,.35)}.ipc-h,.ipc-ph{cursor:grab;touch-action:none;user-select:none}.ipc.drag .ipc-h,.ipc.drag .ipc-ph{cursor:grabbing}
 .ipage{--k:1}
-.ipcol{position:relative;z-index:1;min-height:0;min-width:0;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:calc(3px*var(--k))}
-.ipg{display:flex;flex-direction:column;gap:calc(3px*var(--k));min-height:0}
-.ipg.m{flex:1 1 auto;justify-content:center}
-.ipc{display:grid;grid-template-columns:calc(50px*var(--k)) 1fr;background:#fff;border:1.3px solid #13231B;border-radius:4px;overflow:hidden;flex:0 0 auto}
+.ipc{position:absolute;width:calc(196px*var(--k));height:calc(92.2px*var(--k));display:grid;grid-template-columns:calc(50px*var(--k)) 1fr;background:#fff;border:1.3px solid #13231B;border-radius:4px;overflow:hidden;flex:0 0 auto}
 .ipc-ph{background:#D5DCD2 center 22%/cover no-repeat;display:flex;align-items:center;justify-content:center;font:700 calc(17px*var(--k))/1 var(--f-display,inherit);color:#44564A;position:relative}
 .ipc-ft{position:absolute;left:2px;top:2px;width:calc(14px*var(--k));height:calc(14px*var(--k));border-radius:50%;color:#fff;font:700 calc(8.5px*var(--k))/calc(13px*var(--k)) var(--f-display,inherit);text-align:center;font-style:normal;border:1px solid #fff}
 .ipc-ft.D{background:#D32F2F}.ipc-ft.Z{background:#1565C0}
@@ -1879,36 +1878,88 @@ function ipCard(p,stat){
   const id=esc(p.id), d=String(p.desc||'');
   const ta=stat?'<div class="ipc-t">'+esc(d)+'</div>'
     :'<textarea class="ipc-t" rows="1" id="f-desc-'+id+'" data-k="desc:'+id+'" data-live="desc" data-pid="'+id+'" maxlength="260" placeholder="Descripción…" aria-label="Descripción de '+esc(p.name)+'">'+esc(d)+'</textarea>';
-  return '<div class="ipc"><div class="ipc-ph"'+photoStyle(p)+'>'+(phSrc(p)?'':esc(initials(p.name)))+(ft?'<i class="ipc-ft '+ft+'">'+ft+'</i>':'')+'</div>'
+  return '<div class="ipc" data-pid="'+id+'" data-z="'+ipZone(p)+'"'+(p.ipx!=null&&p.ipx!==''&&p.ipy!=null?' data-ix="'+(+p.ipx)+'" data-iy="'+(+p.ipy)+'"':'')+'><div class="ipc-ph"'+photoStyle(p)+'>'+(phSrc(p)?'':esc(initials(p.name)))+(ft?'<i class="ipc-ft '+ft+'">'+ft+'</i>':'')+'</div>'
    +'<div class="ipc-b"><div class="ipc-h"><span class="ipc-n">'+esc(p.number||'–')+' - '+esc(shortOf(p))+yr+'</span>'+mk+'</div>'+ta+'</div></div>';
 }
 const IPC=[[['gk']],[['li'],['c'],['ld']],[['mi'],['piv'],['md']],[['ei'],['mp'],['ed']],[['dc']]];
 function ipPageHTML(t,ps,stat){
   const by={}; ps.forEach(p=>{(by[ipZone(p)]=by[ipZone(p)]||[]).push(p)});
   const col=(TPAL[t.name]||['#7A1131'])[0];
-  const cols=IPC.map(c=>'<div class="ipcol">'+c.map((g,i)=>{const k=g[0];const pos=c.length===1?'m':(i===0?'t':i===1?'m':'b');
-    return '<div class="ipg '+pos+'" data-z="'+k+'">'+(by[k]||[]).map(p=>ipCard(p,stat)).join('')+'</div>'}).join('')+'</div>').join('');
-  const sp=by.sp?'<div class="ip-sp"><b>Sin posición:</b> '+by.sp.map(p=>esc(shortOf(p))+' ('+esc(p.number||'–')+')').join(' · ')+'</div>':'';
+  const cards=ps.filter(p=>ipZone(p)!=='sp').map(p=>ipCard(p,stat)).join('');
+  const sp='<div class="ip-sp">'+(by.sp?'<b>Sin posición:</b> '+by.sp.map(p=>esc(shortOf(p))+' ('+esc(p.number||'–')+')').join(' · '):'&nbsp;')+'</div>';
   return '<div class="ipage"><div class="ip-side" style="background:'+col+'">'+crestHTML(t.crest||escIdFor(t.name))+'<div class="ip-v"><b>INFORME INDIVIDUAL</b></div></div>'
    +'<div class="ip-main"><div class="ip-pit"><div class="ip-l1"></div><div class="ip-l2"></div><div class="ip-l3"></div><div class="ip-l4"></div>'
-   +'<div class="ip-grid">'+cols+'</div></div>'+sp+'</div></div>';
+   +'<div class="ip-cards">'+cards+'</div><div class="ip-gx"></div><div class="ip-gy"></div></div>'+sp+'</div></div>';
 }
 function ipFit(root){
   const pg=root.classList&&root.classList.contains('ipage')?root:root.querySelector('.ipage'); if(!pg) return;
-  const bad=()=>[...pg.querySelectorAll('.ipcol')].some(c=>c.scrollHeight>c.clientHeight+1);
-  let k=1.25; pg.style.setProperty('--k',k); let g=0;
-  while(bad()&&g++<60&&k>0.5){ k=Math.round((k-.02)*100)/100; pg.style.setProperty('--k',k) }
+  pg.style.setProperty('--k',1); ipLayout(pg);
 }
+const IPA={gk:.095,li:.295,c:.295,ld:.295,mi:.5,piv:.5,md:.5,ei:.7,mp:.7,ed:.7,dc:.905};
+function ipLayout(pg){
+  const pit=pg.querySelector('.ip-pit'), PW=pit.clientWidth, PH=pit.clientHeight;
+  const cs=[...pg.querySelectorAll('.ipc')]; if(!cs.length) return;
+  const W=cs[0].offsetWidth, H=cs[0].offsetHeight, G=6, by={}, pos=new Map();
+  cs.forEach(c=>{(by[c.dataset.z]=by[c.dataset.z]||[]).push(c)});
+  const cap=(k,dir)=>Math.max(1,Math.floor(1+(dir==='left'?IPA[k]*PW-W/2:PW-IPA[k]*PW-W/2)/(W+G)));
+  const rowsE=(k,dir)=>{const n=(by[k]||[]).length; return !n?0:dir==='down'?n:Math.ceil(n/cap(k,dir))};
+  const edge=(k,top,dir)=>(by[k]||[]).forEach((c,i)=>{
+    let x=IPA[k]*PW-W/2,r=i,j=0;
+    if(dir!=='down'){const cp=cap(k,dir); r=Math.floor(i/cp); j=i%cp; x+=(dir==='left'?-j:j)*(W+G)}
+    pos.set(c,[x,top?r*(H+G):PH-H-r*(H+G)]);
+  });
+  const stack=(k,used)=>{const a=by[k]||[],n=a.length; if(!n) return;
+    const Rm=Math.max(1,Math.floor((PH+G)/(H+G))-used), nc=Math.ceil(n/Rm), rows=Math.ceil(n/nc);
+    a.forEach((c,i)=>{const j=Math.floor(i/rows), r=i%rows, nr=Math.min(rows,n-j*rows), y0=(PH-(nr*H+(nr-1)*G))/2;
+      pos.set(c,[IPA[k]*PW-W/2+(j-(nc-1)/2)*(W+G), y0+r*(H+G)])});
+  };
+  edge('li',true,'left'); edge('ld',false,'left'); edge('mi',true,'down'); edge('md',false,'down'); edge('ei',true,'right'); edge('ed',false,'right');
+  stack('gk',0); stack('c',rowsE('li','left')+rowsE('ld','left')); stack('piv',rowsE('mi','down')+rowsE('md','down')); stack('mp',rowsE('ei','right')+rowsE('ed','right')); stack('dc',0);
+  cs.forEach(c=>{
+    let p=pos.get(c)||[0,0]; if(c.dataset.ix!==undefined&&c.dataset.ix!=='') p=[+c.dataset.ix,+c.dataset.iy];
+    c.style.left=Math.max(0,Math.min(PW-W,Math.round(p[0])))+'px'; c.style.top=Math.max(0,Math.min(PH-H,Math.round(p[1])))+'px';
+  });
+}
+let ipDrag=null;
+document.addEventListener('pointerdown',e=>{
+  const h=e.target.closest&&e.target.closest('#ip-pv .ipc-h, #ip-pv .ipc-ph'); if(!h||(e.button&&e.button>0)) return;
+  const c=h.closest('.ipc'), pit=c.closest('.ip-pit'), r=pit.getBoundingClientRect();
+  ipDrag={c:c,pit:pit,sc:r.width/pit.offsetWidth,sx:e.clientX,sy:e.clientY,x0:parseFloat(c.style.left),y0:parseFloat(c.style.top),W:c.offsetWidth,H:c.offsetHeight,PW:pit.clientWidth,PH:pit.clientHeight,x:0,y:0,
+    others:[...pit.querySelectorAll('.ipc')].filter(o=>o!==c).map(o=>({x:parseFloat(o.style.left),y:parseFloat(o.style.top)})),gx:pit.querySelector('.ip-gx'),gy:pit.querySelector('.ip-gy')};
+  c.classList.add('drag'); try{h.setPointerCapture(e.pointerId)}catch(_){} e.preventDefault();
+});
+document.addEventListener('pointermove',e=>{
+  const d=ipDrag; if(!d) return; const G=6,T=9,W=d.W,H=d.H,PW=d.PW,PH=d.PH;
+  let x=d.x0+(e.clientX-d.sx)/d.sc, y=d.y0+(e.clientY-d.sy)/d.sc;
+  x=Math.max(0,Math.min(PW-W,x)); y=Math.max(0,Math.min(PH-H,y));
+  const cx=[[0,0],[PW-W,PW],[(PW-W)/2,PW/2]], cy=[[0,0],[PH-H,PH],[(PH-H)/2,PH/2]];
+  d.others.forEach(o=>{cx.push([o.x,o.x],[o.x+W+G,o.x+W+G],[o.x-W-G,o.x-G]); cy.push([o.y,o.y],[o.y+H+G,o.y+H+G],[o.y-H-G,o.y-G])});
+  const pick=(v,cands)=>{let b=null,bd=T+1; cands.forEach(k=>{const dd=Math.abs(v-k[0]); if(dd<bd){bd=dd;b=k}}); return b};
+  const sx=pick(x,cx), sy=pick(y,cy);
+  if(sx){x=sx[0]; d.gx.style.display='block'; d.gx.style.left=sx[1]+'px'} else d.gx.style.display='none';
+  if(sy){y=sy[0]; d.gy.style.display='block'; d.gy.style.top=sy[1]+'px'} else d.gy.style.display='none';
+  d.x=x; d.y=y; d.c.style.left=x+'px'; d.c.style.top=y+'px';
+});
+function ipDrop(){
+  const d=ipDrag; if(!d) return; ipDrag=null;
+  d.c.classList.remove('drag'); d.gx.style.display='none'; d.gy.style.display='none';
+  const x=d.x, y=d.y; if(x===0&&y===0&&d.x===0&&Math.abs(d.x0)>0&&false) return;
+  const hit=d.others.some(o=>x<o.x+d.W-1&&x+d.W>o.x+1&&y<o.y+d.H-1&&y+d.H>o.y+1);
+  if(hit){ d.c.style.left=d.x0+'px'; d.c.style.top=d.y0+'px'; toast('Ahí ya hay otro jugador.'); return }
+  if(Math.abs(x-d.x0)<1&&Math.abs(y-d.y0)<1) return;
+  d.c.dataset.ix=Math.round(x); d.c.dataset.iy=Math.round(y);
+  patchPlayer(d.c.dataset.pid,{ipx:Math.round(x),ipy:Math.round(y)},{silent:true});
+}
+document.addEventListener('pointerup',ipDrop); document.addEventListener('pointercancel',ipDrop);
 function fitIp(){
   const w=document.getElementById('ip-pv'); if(!w) return; const pg=w.firstElementChild;
   pg.style.transform='none'; ipFit(pg);
   const k=w.clientWidth/1123; pg.style.transform='scale('+k+')'; w.style.height=Math.round(794*k)+'px';
 }
 window.addEventListener('resize',()=>{try{fitIp()}catch(e){}});
-document.addEventListener('input',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('ipc-t')) try{fitIp()}catch(x){}});
 function viewFichasCampo(t,ps,dis){
-  return fvToggle()+'<div class="sheet-tools" style="margin-top:0"><h2>⚽ Informe individual · '+ps.length+' jugadores de '+esc(t.name)+'</h2><div class="btns"><button class="btn primary" data-act="ip-pdf"'+dis+'>🖨️ Guardar PDF (A4 apaisado)</button><button class="btn" data-act="ip-png"'+dis+'>Guardar imagen</button></div></div>'
-   +'<div id="ip-pv" class="ip-pv">'+ipPageHTML(t,ps,false)+'</div><p class="hint">Escribe la descripción aquí o en «Fichas sueltas»: se guarda en el mismo jugador. Cada uno sale en su posición según el dato «Posición» de su ficha.</p>';
+  return fvToggle()+'<div class="sheet-tools" style="margin-top:0"><h2>⚽ Informe individual · '+ps.length+' jugadores de '+esc(t.name)+'</h2><div class="btns"><button class="btn" data-act="ip-reset">↺ Restablecer posiciones</button><button class="btn primary" data-act="ip-pdf"'+dis+'>🖨️ Guardar PDF (A4 apaisado)</button><button class="btn" data-act="ip-png"'+dis+'>Guardar imagen</button></div></div>'
+   +'<div id="ip-pv" class="ip-pv">'+ipPageHTML(t,ps,false)+'</div><p class="hint">Escribe la descripción aquí o en «Fichas sueltas»: se guarda en el mismo jugador. Cada uno sale en su posición según el dato «Posición» de su ficha; arrastra la barra negra o la foto para moverlo (se pega a bordes y a otras cajas).</p>';
 }
 function exportIp(kind,btn){
   const t=team(),ps=teamPlayers(); if(!t) return;
@@ -2927,6 +2978,7 @@ function act(name,el,ev){
     case 'crest-del': {if(el.dataset.w==='team'){const t=team(),o=t.crest;const q=Object.assign({},t);delete q.crest;commit('teams',q);if(o&&S.assets)S.assets.delete(o).catch(()=>{})}else{const m=curMatch(),o=m.oppCrest;const q=Object.assign({},m);delete q.oppCrest;commit('matches',q);if(o&&S.assets)S.assets.delete(o).catch(()=>{})}break}
     case 'coach-photo-del': {const t=team(),o=t.coachPhoto;const q=Object.assign({},t);delete q.coachPhoto;commit('teams',q);if(o&&S.assets)S.assets.delete(o).catch(()=>{});break}
     case 'fv-set': S.fichasV=el.dataset.v; render(); break;
+    case 'ip-reset': teamPlayers().forEach(p=>{if(p.ipx!=null) patchPlayer(p.id,{ipx:null,ipy:null},{silent:true})}); render(); toast('Posiciones restablecidas.'); break;
     case 'ip-pdf': exportIp('pdf',el); break;
     case 'ip-png': exportIp('png',el); break;
     case 'cards-all': S.cardSel=null;render();break;
