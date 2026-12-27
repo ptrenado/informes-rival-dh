@@ -12,8 +12,8 @@
 .ipage{width:1123px;height:794px;display:flex;background:#fff;transform-origin:0 0;color:#13231B;font-family:var(--f-body,system-ui,sans-serif);box-sizing:border-box}
 .ip-side{width:40px;flex:none;display:flex;flex-direction:column;align-items:center;padding:8px 0;color:#fff;gap:8px}
 .ip-side .crest{flex:none;display:block;width:32px;height:32px;border-radius:50%;background:#fff center/contain no-repeat;border:1.5px solid #fff}
-.ip-v{flex:1;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;white-space:nowrap}
-.ip-v b{font:800 25px/1 var(--f-display,inherit);letter-spacing:.1em}
+.ip-v{flex:1;position:relative;width:100%}
+.ip-v b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);white-space:nowrap;font:800 25px/1 var(--f-display,inherit);letter-spacing:.1em}
 .ip-main{flex:1;display:flex;flex-direction:column;padding:6px;min-width:0;gap:4px}
 .ip-pit{position:relative;flex:1;border:3px solid #AEB9AC;border-radius:4px;background:#F4F6F2;min-height:0}
 .ip-l1{position:absolute;left:50%;top:0;bottom:0;border-left:3px solid #AEB9AC}
