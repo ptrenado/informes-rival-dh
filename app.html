@@ -10,28 +10,30 @@
 .fv-tg{display:flex;gap:8px;margin:0 0 12px}
 .ip-pv{position:relative;width:100%;overflow:hidden;border-radius:8px;box-shadow:0 1px 8px rgba(0,0,0,.18);background:#fff}
 .ipage{width:1123px;height:794px;display:flex;background:#fff;transform-origin:0 0;color:#13231B;font-family:var(--f-body,system-ui,sans-serif);box-sizing:border-box}
-.ip-side{width:70px;flex:none;display:flex;flex-direction:column;align-items:center;padding:12px 0;color:#fff;gap:10px}
-.ip-side .crest{flex:none;display:block;width:50px;height:50px;border-radius:50%;background:#fff center/contain no-repeat;border:2px solid #fff}
-.ip-v{flex:1;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;gap:6px;text-align:center}
-.ip-v b{font:800 40px/1 var(--f-display,inherit);letter-spacing:.08em}.ip-v span{font:700 15px/1 var(--f-display,inherit);opacity:.9;letter-spacing:.06em}
-.ip-main{flex:1;display:flex;flex-direction:column;padding:10px;min-width:0;gap:6px}
+.ip-side{width:40px;flex:none;display:flex;flex-direction:column;align-items:center;padding:8px 0;color:#fff;gap:8px}
+.ip-side .crest{flex:none;display:block;width:32px;height:32px;border-radius:50%;background:#fff center/contain no-repeat;border:1.5px solid #fff}
+.ip-v{flex:1;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.ip-v b{font:800 25px/1 var(--f-display,inherit);letter-spacing:.1em}
+.ip-main{flex:1;display:flex;flex-direction:column;padding:6px;min-width:0;gap:4px}
 .ip-pit{position:relative;flex:1;border:3px solid #AEB9AC;border-radius:4px;background:#F4F6F2;min-height:0}
 .ip-l1{position:absolute;left:50%;top:0;bottom:0;border-left:3px solid #AEB9AC}
 .ip-l2{position:absolute;left:50%;top:50%;width:110px;height:110px;margin:-55px 0 0 -55px;border:3px solid #AEB9AC;border-radius:50%}
 .ip-l3{position:absolute;left:0;top:24%;bottom:24%;width:15%;border:3px solid #AEB9AC;border-left:0}
 .ip-l4{position:absolute;right:0;top:24%;bottom:24%;width:15%;border:3px solid #AEB9AC;border-right:0}
-.ip-grid{position:absolute;inset:6px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.ipz{position:relative;z-index:1;min-height:0;min-width:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:4px;--fs:11.5px;--ph:54px}
-.ipz-t{font:700 9.5px/1 var(--f-display,inherit);letter-spacing:.08em;text-transform:uppercase;color:#56665C;text-align:center;flex:none}
-.ipc{display:grid;grid-template-columns:var(--ph) 1fr;background:#fff;border:1.5px solid #13231B;border-radius:5px;overflow:hidden;flex:0 1 auto;min-height:0}
+.ip-grid{position:absolute;inset:3px;display:grid;grid-template-columns:.9fr 1.2fr 1.2fr 1.2fr .9fr;gap:8px}
+.ipcol{position:relative;z-index:1;min-height:0;min-width:0;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:4px;--fs:11.5px;--ph:52px}
+.ipg{display:flex;flex-direction:column;gap:4px;min-height:0}
+.ipg.m{flex:1 1 auto;justify-content:center}
+.ipc{display:grid;grid-template-columns:var(--ph) 1fr;background:#fff;border:1.5px solid #13231B;border-radius:5px;overflow:hidden;flex:0 0 auto}
 .ipc-ph{background:#D5DCD2 center 22%/cover no-repeat;display:flex;align-items:center;justify-content:center;font:700 calc(var(--ph)*.34)/1 var(--f-display,inherit);color:#44564A;position:relative;min-height:var(--ph)}
-.ipc-ft{position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#7A1131;color:#fff;font:700 9px/15px var(--f-display,inherit);text-align:center;font-style:normal}
+.ipc-ft{position:absolute;left:2px;top:2px;width:17px;height:17px;border-radius:50%;color:#fff;font:700 10px/16px var(--f-display,inherit);text-align:center;font-style:normal;border:1px solid #fff}
+.ipc-ft.D{background:#D32F2F}.ipc-ft.Z{background:#1565C0}
 .ipc-b{min-width:0;display:flex;flex-direction:column}
-.ipc-h{display:flex;align-items:center;gap:4px;background:#13231B;color:#fff;padding:1px 5px;font:700 calc(var(--fs)*1.08)/1.25 var(--f-display,inherit);white-space:nowrap;overflow:hidden}
-.ipc-h span{overflow:hidden;text-overflow:ellipsis}.ipc-h b{margin-left:auto;font-weight:800}
-.ipk{display:inline-flex;width:calc(var(--fs)*1.2);height:calc(var(--fs)*1.2);background:#fff;border-radius:50%;padding:1px;box-sizing:border-box}.ipk svg,.ipk img{width:100%;height:100%}
-.ipc-m{font:600 calc(var(--fs)*.9)/1.2 var(--f-display,inherit);color:#56665C;padding:1px 5px 0}
-.ipc-t{font:400 var(--fs)/1.22 var(--f-body,system-ui,sans-serif);padding:2px 5px 3px;overflow:hidden;color:#1D2D23;text-align:left}
+.ipc-h{display:flex;align-items:center;gap:4px;background:#13231B;color:#fff;padding:1px 5px;font:700 calc(var(--fs)*1.08)/1.3 var(--f-display,inherit);white-space:nowrap;overflow:hidden;min-height:calc(var(--fs)*1.5)}
+.ipc-n{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ipk{margin-left:auto;display:inline-flex;flex:none;width:calc(var(--fs)*1.3);height:calc(var(--fs)*1.3);background:#fff;border-radius:50%;padding:1px;box-sizing:border-box}.ipk+.ipk{margin-left:0}.ipk svg,.ipk img{width:100%;height:100%}
+.ipc-t{display:block;width:100%;box-sizing:border-box;border:0;outline:0;background:transparent;resize:none;overflow:hidden;font:400 var(--fs)/1.22 var(--f-body,system-ui,sans-serif);padding:2px 5px 3px;color:#1D2D23;text-align:left;min-height:0;margin:0}
+textarea.ipc-t:focus{background:#FFF8D6}textarea.ipc-t::placeholder{color:#A5B0A8}
 .ip-sp{font-size:12px;color:#56665C;flex:none}
 </style></head><body><script>
 /* Capa de datos: la herramienta habla con Firebase (Firestore) en vez de con la base de datos de Claude.
@@ -1869,30 +1871,33 @@ function ipZone(p){
   const sp=posSpot(p.pos); if(!sp) return 'sp';
   return ({gk:'gk',li:'li',cai:'li',ld:'ld',cad:'ld',c:'c',piv:'piv',mc:'piv',mi:'mi',ii:'mi',md:'md',id:'md',ei:'ei',ed:'ed',mp:'mp',sd:'dc',dc:'dc'})[sp.k]||'sp';
 }
-function ipCard(p){
-  const yr=/^\d{4}$/.test(String(p.by||'').trim())?String(p.by).trim():'';
+function ipCard(p,stat){
+  const yr=/^\d{4}$/.test(String(p.by||'').trim())?' ('+String(p.by).trim()+')':'';
   const ft=p.foot==='Zurdo'?'Z':p.foot==='Diestro'?'D':'';
-  const mk=[p.mark,p.mark2].filter(k=>k&&MARKS[k]).map(k=>'<span class="ipk">'+markSVG(k)+'</span>').join('');
-  const d=String(p.desc||'').trim();
-  return '<div class="ipc"><div class="ipc-ph"'+photoStyle(p)+'>'+(phSrc(p)?'':esc(initials(p.name)))+(ft?'<i class="ipc-ft">'+ft+'</i>':'')+'</div>'
-   +'<div class="ipc-b"><div class="ipc-h"><span>'+esc(shortOf(p))+'</span><b>'+esc(p.number||'–')+'</b>'+mk+'</div>'
-   +(yr?'<div class="ipc-m">'+yr+'</div>':'')+'<div class="ipc-t">'+esc(d)+'</div></div></div>';
+  const mk=[p.mark,p.mark2].filter(k=>k&&MARKS[k]).map(k=>'<span class="ipk" title="'+esc(MARKS[k].l)+'">'+markSVG(k)+'</span>').join('');
+  const id=esc(p.id), d=String(p.desc||'');
+  const ta=stat?'<div class="ipc-t">'+esc(d)+'</div>'
+    :'<textarea class="ipc-t" rows="1" id="f-desc-'+id+'" data-k="desc:'+id+'" data-live="desc" data-pid="'+id+'" maxlength="260" placeholder="Descripción…" aria-label="Descripción de '+esc(p.name)+'">'+esc(d)+'</textarea>';
+  return '<div class="ipc"><div class="ipc-ph"'+photoStyle(p)+'>'+(phSrc(p)?'':esc(initials(p.name)))+(ft?'<i class="ipc-ft '+ft+'">'+ft+'</i>':'')+'</div>'
+   +'<div class="ipc-b"><div class="ipc-h"><span class="ipc-n">'+esc(p.number||'–')+' - '+esc(shortOf(p))+yr+'</span>'+mk+'</div>'+ta+'</div></div>';
 }
-function ipPageHTML(t,ps){
+const IPC=[[['gk']],[['li'],['c'],['ld']],[['mi'],['piv'],['md']],[['ei'],['mp'],['ed']],[['dc']]];
+function ipPageHTML(t,ps,stat){
   const by={}; ps.forEach(p=>{(by[ipZone(p)]=by[ipZone(p)]||[]).push(p)});
-  const n=k=>(by[k]||[]).length;
-  const rw=r=>Math.max(1,...IPZ.filter(z=>z[4]===r).map(z=>n(z[0])))+0.7;
   const col=(TPAL[t.name]||['#7A1131'])[0];
-  const zs=IPZ.map(z=>'<div class="ipz" data-z="'+z[0]+'" style="grid-column:'+z[3]+';grid-row:'+z[4]+'"><div class="ipz-t">'+z[1]+' '+z[2]+'</div>'+(by[z[0]]||[]).map(ipCard).join('')+'</div>').join('');
+  const cols=IPC.map(c=>'<div class="ipcol">'+c.map((g,i)=>{const k=g[0];const pos=c.length===1?'m':(i===0?'t':i===1?'m':'b');
+    return '<div class="ipg '+pos+'" data-z="'+k+'">'+(by[k]||[]).map(p=>ipCard(p,stat)).join('')+'</div>'}).join('')+'</div>').join('');
   const sp=by.sp?'<div class="ip-sp"><b>Sin posición:</b> '+by.sp.map(p=>esc(shortOf(p))+' ('+esc(p.number||'–')+')').join(' · ')+'</div>':'';
-  return '<div class="ipage"><div class="ip-side" style="background:'+col+'">'+crestHTML(t.crest||escIdFor(t.name))+'<div class="ip-v"><b>INFORME INDIVIDUAL</b><span>'+esc(t.name)+'</span></div></div>'
+  return '<div class="ipage"><div class="ip-side" style="background:'+col+'">'+crestHTML(t.crest||escIdFor(t.name))+'<div class="ip-v"><b>INFORME INDIVIDUAL</b></div></div>'
    +'<div class="ip-main"><div class="ip-pit"><div class="ip-l1"></div><div class="ip-l2"></div><div class="ip-l3"></div><div class="ip-l4"></div>'
-   +'<div class="ip-grid" style="grid-template-rows:'+[1,2,3].map(r=>rw(r)+'fr').join(' ')+'">'+zs+'</div></div>'+sp+'</div></div>';
+   +'<div class="ip-grid">'+cols+'</div></div>'+sp+'</div></div>';
 }
 function ipFit(root){
-  root.querySelectorAll('.ipz').forEach(z=>{
-    let fs=11.5, ph=54; z.style.setProperty('--fs',fs+'px'); z.style.setProperty('--ph',ph+'px');
-    let g=0; while(z.scrollHeight>z.clientHeight+1&&g++<40){ fs=Math.max(6.5,fs-.4); ph=Math.max(26,ph-1.6); z.style.setProperty('--fs',fs+'px'); z.style.setProperty('--ph',ph+'px'); if(fs<=6.5&&ph<=26) break }
+  const tas=root.querySelectorAll('textarea.ipc-t');
+  const sz=()=>tas.forEach(x=>{x.style.height='0';x.style.height=Math.max(x.scrollHeight,0)+'px'});
+  root.querySelectorAll('.ipcol').forEach(c=>{
+    let fs=11.5, ph=52; const set=()=>{c.style.setProperty('--fs',fs+'px');c.style.setProperty('--ph',ph+'px');c.querySelectorAll('textarea.ipc-t').forEach(x=>{x.style.height='0';x.style.height=x.scrollHeight+'px'})};
+    set(); let g=0; while(c.scrollHeight>c.clientHeight+1&&g++<45){ fs=Math.max(6.2,fs-.35); ph=Math.max(24,ph-1.4); set(); if(fs<=6.2&&ph<=24) break }
   });
 }
 function fitIp(){
@@ -1901,15 +1906,16 @@ function fitIp(){
   const k=w.clientWidth/1123; pg.style.transform='scale('+k+')'; w.style.height=Math.round(794*k)+'px';
 }
 window.addEventListener('resize',()=>{try{fitIp()}catch(e){}});
+document.addEventListener('input',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('ipc-t')) try{fitIp()}catch(x){}});
 function viewFichasCampo(t,ps,dis){
   return fvToggle()+'<div class="sheet-tools" style="margin-top:0"><h2>⚽ Informe individual · '+ps.length+' jugadores de '+esc(t.name)+'</h2><div class="btns"><button class="btn primary" data-act="ip-pdf"'+dis+'>🖨️ Guardar PDF (A4 apaisado)</button><button class="btn" data-act="ip-png"'+dis+'>Guardar imagen</button></div></div>'
-   +'<div id="ip-pv" class="ip-pv">'+ipPageHTML(t,ps)+'</div><p class="hint">Cada jugador sale en su posición según el dato «Posición» de su ficha. Los que no la tienen aparecen abajo.</p>';
+   +'<div id="ip-pv" class="ip-pv">'+ipPageHTML(t,ps,false)+'</div><p class="hint">Escribe la descripción aquí o en «Fichas sueltas»: se guarda en el mismo jugador. Cada uno sale en su posición según el dato «Posición» de su ficha.</p>';
 }
 function exportIp(kind,btn){
   const t=team(),ps=teamPlayers(); if(!t) return;
   withBusy(btn,async()=>{
     const host=document.createElement('div'); host.style.cssText='position:absolute;left:-10000px;top:0;width:1123px;height:794px';
-    host.innerHTML=ipPageHTML(t,ps); document.body.appendChild(host);
+    host.innerHTML=ipPageHTML(t,ps,true); document.body.appendChild(host);
     try{
       ipFit(host);
       const c=await capture(host.firstElementChild), base=slug(t.name)+'_informe-individual';
