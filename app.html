@@ -1384,15 +1384,31 @@ function coachPanel(t){
   const up=S.assets?'<label class="btn" style="cursor:pointer">'+(t.coachPhoto?'Cambiar foto':'Subir foto')+'<input type="file" accept="image/*" hidden data-coach="1" aria-label="Foto del entrenador"></label>'+(t.coachPhoto?'<button class="btn" data-act="coach-photo-del">Quitar foto</button>':''):'';
   return '<section class="panel" aria-label="Entrenador"><h2>Entrenador</h2><div class="pbtns" style="align-items:flex-end"><div class="coach-av"'+(t.coachPhoto?' style="background-image:url(\'/_blob/'+esc(t.coachPhoto)+'\')"':'')+'>'+(t.coachPhoto?'':'DT')+'</div><label class="fld" style="min-width:260px"><span>Nombre del entrenador</span><input class="in" id="f-coach" data-k="coach" data-live="coach" value="'+esc(t.coachName||'')+'" maxlength="40" autocomplete="off" placeholder="Nombre y apellido"></label>'+up+'</div><p class="hint">Aparece arriba a la derecha de la hoja, junto al nombre del equipo.</p></section>';
 }
+/* en horizontal, separa a los jugadores colocados por la vertical que se solapan (los que tienen posición propia no se mueven) */
+function campoRelax(items){
+  const W=TK.W,H=TK.H, bx=150, by=136;
+  items.forEach(it=>{ const c=clampTok(it.x,it.y,tokHalf(it.p)); it.x=c.x; it.y=c.y });
+  for(let k=0;k<80;k++){ let moved=false;
+    for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){
+      const a=items[i],b=items[j]; if(a.fix&&b.fix) continue;
+      const dx=(b.x-a.x)*W/100, dy=(b.y-a.y)*H/100, ox=bx-Math.abs(dx), oy=by-Math.abs(dy); if(ox<=0||oy<=0) continue;
+      moved=true; const sg=(v)=>v>=0?1:-1; const wa=a.fix?0:(b.fix?1:.5), wb=b.fix?0:(a.fix?1:.5);
+      if(oy<=ox){ const m=oy*100/H; a.y-=sg(dy)*m*wa; b.y+=sg(dy)*m*wb } else { const m=ox*100/W; a.x-=sg(dx)*m*wa; b.x+=sg(dx)*m*wb }
+    }
+    items.forEach(it=>{ if(!it.fix){ const c=clampTok(it.x,it.y,tokHalf(it.p)); it.x=c.x; it.y=c.y } });
+    if(!moved) break;
+  }
+}
 function campoSheet(t){
-  const ps=teamPlayers().filter(p=>!p.noCampo); const groups={}; const bench=[]; let toks='';
+  const ps=teamPlayers().filter(p=>!p.noCampo); const groups={}; const bench=[]; let toks=''; const items=[];
   /* el campo ocupa todo el hueco de la hoja (794x1123): 746 de ancho y hasta abajo; si hay jugadores sin posición se deja sitio al recuadro */
   const nBench=ps.filter(p=>!(typeof p.cx==='number'&&typeof p.cy==='number')&&!posSpot(p.pos)).length;
   const hz=S.campoO==='h'; if(hz) setTK(1075,nBench?546:676,true); else setTK(746,nBench?873:1005,false);
   const hasXY=p=>typeof p.cx==='number'&&typeof p.cy==='number';
   const place=(p,x,y)=>{const c=clampTok(x,y,tokHalf(p));return tokenHTML(p,'left:calc('+c.x.toFixed(1)+'% - '+(64*TK.z).toFixed(1)+'px);top:calc('+c.y.toFixed(1)+'% - '+(46*TK.z).toFixed(1)+'px)')};
   ps.forEach(p=>{
-    if(hasXY(p)){toks+=hz?place(p,100-p.cy,p.cx):place(p,p.cx,p.cy);return}
+    if(hz&&typeof p.hx==='number'&&typeof p.hy==='number'){items.push({p:p,x:p.hx,y:p.hy,fix:1});return}
+    if(hasXY(p)&&!(hz&&p.hauto)){items.push(hz?{p:p,x:100-p.cy,y:p.cx}:{p:p,x:p.cx,y:p.cy});return}
     const s=posSpot(p.pos); if(!s){bench.push(p);return} (groups[s.k]=groups[s.k]||{s:s,list:[]}).list.push(p)});
   Object.keys(groups).forEach(k=>{
     const g=groups[k], s=g.s, n=g.list.length, up=s.y>=50?-1:1;
@@ -1416,9 +1432,11 @@ function campoSheet(t){
       const yMin=(TK.ly+TK.r+TK.off)/TK.H*100, yMax=(TK.H-TK.ly-(TK.r+23)+TK.off)/TK.H*100;
       y=yMin+(y-11)/81*(yMax-yMin)+0;   /* delanteros arriba del todo, portero abajo del todo */
       }
-      toks+=place(p,x,y);
+      items.push({p:p,x:x,y:y});
     });
   });
+  if(hz) campoRelax(items);
+  items.forEach(it=>{ toks+=place(it.p,it.x,it.y) });
   return '<div class="pl-sheet'+(hz?' hz':'')+'" id="sheet"><div class="pl-head"><div class="sh-team">'+crestHTML(t.crest||escIdFor(t.name))+esc(t.name)+'</div>'+coachHeadHTML(t)+'</div>'
    +'<div class="pitch big'+(hz?' hz':'')+'" style="width:'+TK.W+'px;height:'+TK.H+'px">'+(hz?PITCHH:PITCH)+toks+'</div>'
    +(bench.length?'<div class="pl-bench"><b>Sin posición asignada</b>'+bench.map(p=>tokenHTML(p)).join('')+'</div>':'')+'</div>';
@@ -3083,7 +3101,7 @@ function act(name,el,ev){
     case 'st-sortreset': S.sortK=null; S.sortD=1; render(); break;
     case 'xi-pick': xiPick(el.dataset.team,el.dataset.cod); break;
     case 'xi-reset': xiReset(el.dataset.team); break;
-    case 'reset-campo': S.players.filter(p=>p.teamId===S.teamId&&(typeof p.cx==='number'||typeof p.cy==='number')).forEach(p=>{const q=Object.assign({},p);delete q.cx;delete q.cy;commit('players',q,{silent:true})}); render(); break;
+    case 'reset-campo': S.players.filter(p=>p.teamId===S.teamId&&(typeof p.cx==='number'||typeof p.cy==='number'||typeof p.hx==='number'||typeof p.hy==='number')).forEach(p=>{const q=Object.assign({},p); if(S.campoO==='h'){delete q.hx;delete q.hy;q.hauto='1'}else{delete q.cx;delete q.cy}commit('players',q,{silent:true})}); render(); break;
     case 'campo-o': S.campoO=el.dataset.v==='h'?'h':'v'; try{localStorage.setItem('campoO',S.campoO)}catch(e){} render(); break;
     case 'exp-campo-png': exportCampo('png',el); break;
     case 'exp-campo-pdf': exportCampo('pdf',el); break;
@@ -3221,17 +3239,17 @@ document.addEventListener('pointermove',e=>{
 document.addEventListener('pointerup',()=>{
   if(!DRAG) return; const d=DRAG; DRAG=null;
   d.pitch.querySelectorAll('.snapg').forEach(g=>g.remove());
-  if(d.moved){window.__DRAGGED=Date.now(); const hzd=TK.hz; patchPlayer(d.pid,hzd?{cx:Math.round(d.y*10)/10,cy:Math.round((100-d.x)*10)/10}:{cx:Math.round(d.x*10)/10,cy:Math.round(d.y*10)/10});
+  if(d.moved){window.__DRAGGED=Date.now(); const hzd=TK.hz; patchPlayer(d.pid,hzd?{hx:Math.round(d.x*10)/10,hy:Math.round(d.y*10)/10}:{cx:Math.round(d.x*10)/10,cy:Math.round(d.y*10)/10});
     /* imán: si queda alineado con otros dos o más (misma altura / misma columna), se reparten a partes iguales */
     try{ const all=d.others.concat([{pid:d.pid,x:d.x,y:d.y}]); const mv=[];
       const dist=(grp,ax)=>{ if(grp.length<3) return; const o=ax==='x'?'y':'x'; grp.sort((a,b)=>a[ax]-b[ax]); const a=grp[0][ax], z=grp[grp.length-1][ax]; grp.forEach((g,i)=>{ const v=Math.round((a+(z-a)*i/(grp.length-1))*10)/10; if(Math.abs(v-g[ax])>.05&&g.pid!==d.pid||(g.pid===d.pid&&Math.abs(v-g[ax])>.05)) mv.push([g.pid,ax,v]) }) };
       if(d.sy!=null) dist(all.filter(g=>Math.abs(g.y-d.y)<.7),'x');
       if(d.sx!=null) dist(all.filter(g=>Math.abs(g.x-d.x)<.7),'y');
-      mv.forEach(m=>{ const o={}; if(hzd){ if(m[1]==='x') o.cy=Math.round((100-m[2])*10)/10; else o.cx=m[2] } else o[m[1]==='x'?'cx':'cy']=m[2]; patchPlayer(m[0],o) }) }catch(e){} }
+      mv.forEach(m=>{ const o={}; if(hzd) o[m[1]==='x'?'hx':'hy']=m[2]; else o[m[1]==='x'?'cx':'cy']=m[2]; patchPlayer(m[0],o) }) }catch(e){} }
 });
 document.addEventListener('dblclick',e=>{
   const tk=e.target.closest&&e.target.closest('.pitch.big .tk[data-pid]'); if(!tk) return;
-  const p=player(tk.dataset.pid); if(!p) return; const q=Object.assign({},p); delete q.cx; delete q.cy; commit('players',q);
+  const p=player(tk.dataset.pid); if(!p) return; const q=Object.assign({},p); if(S.campoO==='h'){ delete q.hx; delete q.hy; q.hauto='1' } else { delete q.cx; delete q.cy } commit('players',q);
 });
 window.addEventListener('resize',fitSheet);
 document.addEventListener('click',e=>{ if(!(e.target.closest&&e.target.closest('.rf-pop,.rf-av'))) document.querySelectorAll('.rf-pop').forEach(p=>p.remove()) });
