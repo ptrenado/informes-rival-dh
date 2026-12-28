@@ -2375,7 +2375,7 @@ function evFix(root){
         let done=true;
         outer: for(const a of slots){ const ca=solids(a).map(R).concat(chips(a).map(R)); if(!ca.length) continue;
           for(const b of slots){ if(b===a) continue; const pit=b.closest('.pitch')||sh, pr=R(pit), sc=(pr.width/pit.offsetWidth)||1;
-            const lim={l:pr.left+pr.width*.035,r:pr.right-pr.width*.035};
+            const lim={l:pr.left+pr.width*.015,r:pr.right-pr.width*.015};
             const ob=solids(b).map(R).concat(chips(b).map(R));
             for(const x of ca){ for(const y of ob){ if(!hit(x,y)) continue;
               if(y.left<x.left-2) continue;                       /* el otro está a la izquierda: se resuelve moviendo a */
@@ -2387,7 +2387,7 @@ function evFix(root){
       }
     };
     let best=1,bn=1e9,bm=null;
-    for(const ps of [1,.95,.9,.86,.82,.78]){ sh.style.setProperty('--ps',ps); reset(); relax(); const n=score(); if(n<bn){bn=n;best=ps;bm=slots.map(sl=>sl.style.marginLeft)} if(n===0) break }
+    for(const ps of [1,.97,.94,.91,.88]){ sh.style.setProperty('--ps',ps); reset(); relax(); const n=score(); if(n<bn){bn=n;best=ps;bm=slots.map(sl=>sl.style.marginLeft)} if(n===0) break }
     sh.style.setProperty('--ps',best); slots.forEach((sl,i)=>{sl.style.marginLeft=bm[i]});
   });
 }
