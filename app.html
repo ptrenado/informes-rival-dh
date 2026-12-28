@@ -2368,12 +2368,12 @@ function evFix(root){
     const solids=sl=>[sl.querySelector('.ph'),sl.querySelector('.num'),sl.querySelector('.nm')].filter(Boolean);
     const chips=sl=>[...sl.querySelectorAll('.ev .chip')];
     const reset=()=>slots.forEach(sl=>{sl.style.marginLeft=''});
-    const score=()=>{ let n=0; slots.forEach(sl=>{ const mine=chips(sl).map(R); if(!mine.length) return;
+    const score=()=>{ let n=0; slots.forEach(sl=>{ const mine=solids(sl).map(R).concat(chips(sl).map(R)); if(!mine.length) return;
       slots.forEach(o=>{ if(o===sl) return; const oth=solids(o).map(R).concat(chips(o).map(R)); mine.forEach(a=>oth.forEach(b=>{ if(hit(a,b)) n++ })) }) }); return n };
     const relax=()=>{
       for(let it=0;it<40;it++){
         let done=true;
-        outer: for(const a of slots){ const ca=chips(a).map(R); if(!ca.length) continue;
+        outer: for(const a of slots){ const ca=solids(a).map(R).concat(chips(a).map(R)); if(!ca.length) continue;
           for(const b of slots){ if(b===a) continue; const pit=b.closest('.pitch')||sh, pr=R(pit), sc=(pr.width/pit.offsetWidth)||1;
             const lim={l:pr.left+pr.width*.035,r:pr.right-pr.width*.035};
             const ob=solids(b).map(R).concat(chips(b).map(R));
