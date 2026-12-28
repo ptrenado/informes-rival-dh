@@ -454,6 +454,8 @@ body .kc.rpk>div{min-height:120px!important;padding:12px 6px 10px!important}
 .sheet.f2.wide .slot .nm{font-size:17px;line-height:22px;max-width:124px;padding:0 8px;margin-top:-13px;position:relative;z-index:1}
 .sheet.f2.wide .slot .ev{margin-top:2px}
 .slot .ev{--r:14px;left:calc(50% + var(--r))!important;top:3px!important;gap:3px!important}
+.slot .ev.evL{left:auto!important;right:calc(50% + var(--r))!important;align-items:flex-end}
+.slot .ev.evT,.slot .ev.evB{left:0!important;right:0!important;flex-direction:row;flex-wrap:nowrap;justify-content:center;align-items:center}.slot .ev.evT{top:-22px!important}.slot .ev.evB{top:auto!important;bottom:-22px!important}
 .f2 .slot .ev{--r:15px}.sheet.f2:not(.wide) .slot .ev{--r:23px}.sheet.f2.wide .slot .ev{--r:25px}
 .slot .ev .chip,.slot .ev .chip.og{background:#fff!important;box-shadow:0 0 0 1.5px rgba(19,35,27,.75)!important;padding:1px 6px 1px 2px!important;border-radius:999px!important;gap:3px!important;font-size:11.5px!important;line-height:17px!important;color:var(--sh-ink)!important;text-shadow:none!important;white-space:nowrap}
 .slot .ev .chip .ci{width:15px!important;height:15px!important}
@@ -2357,12 +2359,35 @@ function restoreFocus(f){
   el.focus({preventScroll:true});
   try{if(f.s!=null)el.setSelectionRange(f.s,f.e)}catch(e){}
 }
+/* Eventos de la ficha del partido: si los iconos de un jugador tapan a otro jugador (o a sus eventos), se prueba otra colocación hasta que no se solapen */
+function evFix(root){
+  const sheets=root.classList&&root.classList.contains('sheet')?[root]:[...root.querySelectorAll('.sheet')];
+  const R=e=>e.getBoundingClientRect();
+  const hit=(a,b)=>a.left<b.right-.5&&a.right>b.left+.5&&a.top<b.bottom-.5&&a.bottom>b.top+.5;
+  const C=[['',1],['evL',1],['',.84],['evL',.84],['evT',1],['evB',1],['',.72],['evL',.72],['evT',.8],['evB',.8]];
+  const set=(ev,c)=>{ev.classList.remove('evL','evT','evB'); if(c[0]) ev.classList.add(c[0]); ev.style.transform=c[1]<1?'scale('+c[1]+')':''; ev.style.transformOrigin=c[0]==='evL'?'100% 0':(c[0]==='evT'||c[0]==='evB')?'50% 50%':'0 0'};
+  sheets.forEach(sh=>{
+    const slots=[...sh.querySelectorAll('.slot')]; if(!slots.length) return;
+    slots.forEach(sl=>{const e=sl.querySelector('.ev'); if(e) set(e,C[0])});
+    const solids=sl=>[sl.querySelector('.ph'),sl.querySelector('.num'),sl.querySelector('.nm')].filter(Boolean);
+    const score=(sl,ev)=>{ let n=0; const mine=[...ev.querySelectorAll('.chip')].map(R);
+      slots.forEach(o=>{ if(o===sl) return; const oth=solids(o).map(R).concat([...o.querySelectorAll('.ev .chip')].map(R)); mine.forEach(a=>oth.forEach(b=>{ if(hit(a,b)) n++ })) });
+      return n };
+    slots.forEach(sl=>{
+      const ev=sl.querySelector('.ev'); if(!ev||!ev.querySelector('.chip')) return;
+      let best=C[0],bn=1e9;
+      for(const c of C){ set(ev,c); const n=score(sl,ev); if(n<bn){bn=n;best=c} if(n===0) break }
+      set(ev,best);
+    });
+  });
+}
 function fitSheet(){
   const w=$('#sheetwrap'); if(!w) return;
   const sc=$('#scaler'); const W=+(sc.dataset.w||1123), H=+(sc.dataset.h||794);
   const s=Math.max(0.5,Math.min(1,w.clientWidth/W));
   sc.style.transform='scale('+s+')';
   const fit=$('#fit'); fit.style.width=Math.round(W*s)+'px'; fit.style.height=Math.round(H*s)+'px';
+  try{evFix(document)}catch(e){}
 }
 const ICARB='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M18 100 Q18 62 50 60 Q82 62 82 100Z" fill="#212121"/><path d="M39 61 L50 76 L61 61Z" fill="#fff"/><path d="M76 74 L88 44" stroke="#212121" stroke-width="10" stroke-linecap="round"/><rect x="80" y="12" width="15" height="22" rx="2.5" fill="#FDD835" stroke="#8D6E00" stroke-width="2" transform="rotate(12 87 23)"/><circle cx="88" cy="44" r="5.5" fill="#F1C9A5"/><circle cx="50" cy="36" r="17" fill="#F1C9A5"/><path d="M32 33 Q34 14 50 14 Q66 14 68 33 Q60 24 50 24 Q40 24 32 33Z" fill="#3E2723"/><rect x="45" y="46" width="12" height="5" rx="2.5" fill="#B0BEC5" stroke="#546E7A" stroke-width="1.5"/><path d="M44 49 Q38 70 46 72" stroke="#546E7A" stroke-width="1.5" fill="none"/></svg>';
 function posChip(t){
@@ -2474,6 +2499,7 @@ function prepClone(doc){
   ghost(doc);
 }
 async function capture(el){
+  try{evFix(el)}catch(e){}
   if(!window.html2canvas) throw new Error('lib');
   if(document.fonts&&document.fonts.ready){try{await document.fonts.ready}catch(e){}}
   return window.html2canvas(el,{scale:2,useCORS:true,backgroundColor:'#F8F9F6',logging:false,windowWidth:1280,onclone:prepClone});
