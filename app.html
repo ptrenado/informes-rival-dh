@@ -1400,13 +1400,14 @@ function campoSheet(t){
     g.list.forEach((p,i)=>{
       let x=s.x, y=s.y;
       if(hz){
-        const stX=152*TK.z/TK.W*100, stY=112*TK.z/TK.H*100; x=100-s.y; y=s.x;
-        if(s.m==='row'){ const r=Math.floor(i/per), idx=i%per, cnt=Math.min(per,n-r*per); y=s.x+(idx-(cnt-1)/2)*stY*(1.0); x=x-up*r*stX }
-        else{ x=x-up*i*stX }
-        const xMin=(TK.lx+64*TK.z)/TK.W*100, xMax=(TK.W-TK.lx-64*TK.z)/TK.W*100;
-        x=xMin+(x-8)/81*(xMax-xMin);
+        const stX=152/TK.W*100;
         const yMin=(TK.ly+TK.r+TK.off)/TK.H*100, yMax=(TK.H-TK.ly-(TK.r+23*TK.z)+TK.off)/TK.H*100;
-        if(s.m==='row') y=Math.max(yMin,Math.min(yMax,yMin+(y-11)/78*(yMax-yMin)+(y-s.x)*0)); else y=yMin+(y-11)/78*(yMax-yMin);
+        const stY=Math.min(136/TK.H*100,(yMax-yMin)/Math.max(1,per-1));
+        const xMin=(TK.lx+64*TK.z)/TK.W*100, xMax=(TK.W-TK.lx-64*TK.z)/TK.W*100;
+        x=100-s.y; y=yMin+(s.x-11)/78*(yMax-yMin);
+        if(s.m==='row'){ const r=Math.floor(i/per), idx=i%per, cnt=Math.min(per,n-r*per); y+=(idx-(cnt-1)/2)*stY; x=x-up*r*stX }
+        else{ x=x-up*i*stX }
+        x=xMin+(x-8)/81*(xMax-xMin);
       }else{
       if(s.m==='row'){
         const r=Math.floor(i/per), idx=i%per, cnt=Math.min(per,n-r*per);
