@@ -421,9 +421,9 @@ body .kc.rpk>div{min-height:120px!important;padding:12px 6px 10px!important}
 .sheet.f2 .sh-mid{flex:none;width:max-content;min-width:196px;max-width:330px}
 .sheet.f2 .sub-obs{width:0;min-width:100%}
 .sheet.f2 .sub-line,.sheet.f2 .co-row{white-space:nowrap}
-.sheet.f2:not(.wide) .slot .ph{width:65px;height:65px;border-width:2.5px}
-.sheet.f2:not(.wide) .slot .num{min-width:27px;height:27px;border-radius:14px;font-size:16px;line-height:24px;left:-10px;bottom:-5px}
-.sheet.f2:not(.wide) .slot .nm{font-size:16px;line-height:21px;max-width:118px;padding:0 7px}
+.sheet.f2:not(.wide) .slot .ph{width:calc(65px*var(--ps,1));height:calc(65px*var(--ps,1));border-width:2.5px;margin-top:calc(32.5px*(1 - var(--ps,1)))}
+.sheet.f2:not(.wide) .slot .num{min-width:calc(27px*var(--ps,1));height:calc(27px*var(--ps,1));border-radius:14px;font-size:calc(16px*var(--ps,1));line-height:calc(24px*var(--ps,1));left:calc(-10px*var(--ps,1));bottom:calc(-5px*var(--ps,1))}
+.sheet.f2:not(.wide) .slot .nm{font-size:calc(16px*var(--ps,1));line-height:calc(21px*var(--ps,1));max-width:118px;padding:0 7px}
 .sheet.f2:not(.wide) .slot{gap:3px;width:118px}
 .sheet.f2:not(.wide) .slot .chip{font-size:14px;line-height:17px;padding:0 6px 0 5px;border-radius:8px}
 .sheet.f2:not(.wide) .slot .chip svg{width:13px;height:13px}
@@ -449,14 +449,13 @@ body .kc.rpk>div{min-height:120px!important;padding:12px 6px 10px!important}
 .sheet.f2.wide .pitch.hz{width:100%;height:auto;flex:1;min-height:0;transform:none;margin:0;overflow:visible}
 .sheet.f2.wide .pitch.hz svg.bg{width:100%;height:100%}
 .f2.wide .col-h{margin-bottom:3px;font-size:12px}.f2.wide .col-h .fm{font-size:12px;padding:1px 8px}
-.sheet.f2.wide .slot{width:124px;gap:0}.sheet.f2.wide .slot .ph{width:68px;height:68px;border-width:3px}
-.sheet.f2.wide .slot .num{min-width:29px;height:29px;border-radius:15px;font-size:17px;line-height:26px;left:-8px;bottom:auto;top:2px;z-index:2}
-.sheet.f2.wide .slot .nm{font-size:17px;line-height:22px;max-width:124px;padding:0 8px;margin-top:-13px;position:relative;z-index:1}
+.sheet.f2.wide .slot{width:124px;gap:0}.sheet.f2.wide .slot .ph{width:calc(68px*var(--ps,1));height:calc(68px*var(--ps,1));border-width:3px;margin-top:calc(34px*(1 - var(--ps,1)))}
+.sheet.f2.wide .slot .num{min-width:calc(29px*var(--ps,1));height:calc(29px*var(--ps,1));border-radius:15px;font-size:calc(17px*var(--ps,1));line-height:calc(26px*var(--ps,1));left:calc(-8px*var(--ps,1));bottom:auto;top:2px;z-index:2}
+.sheet.f2.wide .slot .nm{font-size:calc(17px*var(--ps,1));line-height:calc(22px*var(--ps,1));max-width:124px;padding:0 8px;margin-top:calc(-13px*var(--ps,1));position:relative;z-index:1}
 .sheet.f2.wide .slot .ev{margin-top:2px}
 .slot .ev{--r:14px;left:calc(50% + var(--r))!important;top:3px!important;gap:3px!important}
-.slot .ev.evL{left:auto!important;right:calc(50% + var(--r))!important;align-items:flex-end}
-.slot .ev.evT,.slot .ev.evB{left:0!important;right:0!important;flex-direction:row;flex-wrap:nowrap;justify-content:center;align-items:center}.slot .ev.evT{top:-22px!important}.slot .ev.evB{top:auto!important;bottom:-22px!important}
-.f2 .slot .ev{--r:15px}.sheet.f2:not(.wide) .slot .ev{--r:23px}.sheet.f2.wide .slot .ev{--r:25px}
+.slot.swsel .ph{outline:3px solid #E4572E;outline-offset:2px}.exporting .slot.swsel .ph{outline:0}
+.f2 .slot .ev{--r:15px}.sheet.f2:not(.wide) .slot .ev{--r:calc(32.5px*var(--ps,1) - 9.5px)}.sheet.f2.wide .slot .ev{--r:calc(34px*var(--ps,1) - 9px)}
 .slot .ev .chip,.slot .ev .chip.og{background:#fff!important;box-shadow:0 0 0 1.5px rgba(19,35,27,.75)!important;padding:1px 6px 1px 2px!important;border-radius:999px!important;gap:3px!important;font-size:11.5px!important;line-height:17px!important;color:var(--sh-ink)!important;text-shadow:none!important;white-space:nowrap}
 .slot .ev .chip .ci{width:15px!important;height:15px!important}
 .sheet.f2.wide .slot .ev .chip,.sheet.f2:not(.wide) .slot .ev .chip{font-size:11.5px!important;line-height:17px!important;padding:1px 6px 1px 2px!important}
@@ -1825,7 +1824,7 @@ function viewPartido(){
   if(!m) return h+'<div class="empty"><h2>Todavía no hay partidos de este rival</h2><p>Crea uno para colocar el once inicial, y los cambios.</p></div>';
   h+='<div class="pt-split"><div class="pt-left"><div class="sheet-tools"><h2>Ficha del partido</h2><div class="btns"><button class="btn" data-act="exp-png"'+dis+'>Guardar imagen</button><button class="btn primary" data-act="exp-pdf"'+dis+'>Guardar PDF</button></div></div>';
   h+='<div class="sheetwrap" id="sheetwrap"><div class="fit" id="fit"><div class="scaler" id="scaler"'+(S.fmt==='2'?' data-w="740" data-h="690" style="width:740px;height:690px"':'')+'>'+sheetHTML(m,t)+'</div></div></div>';
-  h+='<p class="hint" style="margin-bottom:10px">Pulsa un puesto del campo para elegir o cambiar al jugador. Las observaciones de cada cambio se escriben en la propia ficha, bajo el cambio.</p></div>';
+  h+='<p class="hint" style="margin-bottom:10px">Pulsa un jugador y luego otro para intercambiarlos de posición (Esc cancela). Pulsa dos veces el mismo, o un puesto vacío, para elegir o cambiar al jugador. Las observaciones de cada cambio se escriben en la propia ficha, bajo el cambio.</p></div>';
   h+='<div class="pt-right">'+subsPanel(m)+eventsPanel(m)+'</div></div>';
   return h;
 }
@@ -2359,26 +2358,19 @@ function restoreFocus(f){
   el.focus({preventScroll:true});
   try{if(f.s!=null)el.setSelectionRange(f.s,f.e)}catch(e){}
 }
-/* Eventos de la ficha del partido: si los iconos de un jugador tapan a otro jugador (o a sus eventos), se prueba otra colocación hasta que no se solapen */
+/* Ficha del partido: los eventos van siempre a la derecha del jugador y con su tamaño; si pisan a otro jugador, se reduce un poco a todos los jugadores (por igual) */
 function evFix(root){
   const sheets=root.classList&&root.classList.contains('sheet')?[root]:[...root.querySelectorAll('.sheet')];
   const R=e=>e.getBoundingClientRect();
   const hit=(a,b)=>a.left<b.right-.5&&a.right>b.left+.5&&a.top<b.bottom-.5&&a.bottom>b.top+.5;
-  const C=[['',1],['evL',1],['',.84],['evL',.84],['evT',1],['evB',1],['',.72],['evL',.72],['evT',.8],['evB',.8]];
-  const set=(ev,c)=>{ev.classList.remove('evL','evT','evB'); if(c[0]) ev.classList.add(c[0]); ev.style.transform=c[1]<1?'scale('+c[1]+')':''; ev.style.transformOrigin=c[0]==='evL'?'100% 0':(c[0]==='evT'||c[0]==='evB')?'50% 50%':'0 0'};
   sheets.forEach(sh=>{
     const slots=[...sh.querySelectorAll('.slot')]; if(!slots.length) return;
-    slots.forEach(sl=>{const e=sl.querySelector('.ev'); if(e) set(e,C[0])});
     const solids=sl=>[sl.querySelector('.ph'),sl.querySelector('.num'),sl.querySelector('.nm')].filter(Boolean);
-    const score=(sl,ev)=>{ let n=0; const mine=[...ev.querySelectorAll('.chip')].map(R);
-      slots.forEach(o=>{ if(o===sl) return; const oth=solids(o).map(R).concat([...o.querySelectorAll('.ev .chip')].map(R)); mine.forEach(a=>oth.forEach(b=>{ if(hit(a,b)) n++ })) });
-      return n };
-    slots.forEach(sl=>{
-      const ev=sl.querySelector('.ev'); if(!ev||!ev.querySelector('.chip')) return;
-      let best=C[0],bn=1e9;
-      for(const c of C){ set(ev,c); const n=score(sl,ev); if(n<bn){bn=n;best=c} if(n===0) break }
-      set(ev,best);
-    });
+    const score=()=>{ let n=0; slots.forEach(sl=>{ const mine=[...sl.querySelectorAll('.ev .chip')].map(R); if(!mine.length) return;
+      slots.forEach(o=>{ if(o===sl) return; const oth=solids(o).map(R).concat([...o.querySelectorAll('.ev .chip')].map(R)); mine.forEach(a=>oth.forEach(b=>{ if(hit(a,b)) n++ })) }) }); return n };
+    let best=1,bn=1e9;
+    for(const ps of [1,.95,.9,.86,.82,.78,.74,.7]){ sh.style.setProperty('--ps',ps); const n=score(); if(n<bn){bn=n;best=ps} if(n===0) break }
+    sh.style.setProperty('--ps',best);
   });
 }
 function fitSheet(){
@@ -2388,6 +2380,7 @@ function fitSheet(){
   sc.style.transform='scale('+s+')';
   const fit=$('#fit'); fit.style.width=Math.round(W*s)+'px'; fit.style.height=Math.round(H*s)+'px';
   try{evFix(document)}catch(e){}
+  try{if(S.swapSel){const e=document.querySelector('#sheet .slot[data-which="'+S.swapSel.which+'"][data-i="'+S.swapSel.i+'"]'); if(e) e.classList.add('swsel'); else S.swapSel=null}}catch(e){}
 }
 const ICARB='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M18 100 Q18 62 50 60 Q82 62 82 100Z" fill="#212121"/><path d="M39 61 L50 76 L61 61Z" fill="#fff"/><path d="M76 74 L88 44" stroke="#212121" stroke-width="10" stroke-linecap="round"/><rect x="80" y="12" width="15" height="22" rx="2.5" fill="#FDD835" stroke="#8D6E00" stroke-width="2" transform="rotate(12 87 23)"/><circle cx="88" cy="44" r="5.5" fill="#F1C9A5"/><circle cx="50" cy="36" r="17" fill="#F1C9A5"/><path d="M32 33 Q34 14 50 14 Q66 14 68 33 Q60 24 50 24 Q40 24 32 33Z" fill="#3E2723"/><rect x="45" y="46" width="12" height="5" rx="2.5" fill="#B0BEC5" stroke="#546E7A" stroke-width="1.5"/><path d="M44 49 Q38 70 46 72" stroke="#546E7A" stroke-width="1.5" fill="none"/></svg>';
 function posChip(t){
@@ -2468,6 +2461,16 @@ function openPicker(which,i){
    +'<div class="pk-list">'+list+'</div>'+(arr[i]?'<button class="btn danger" data-act="pk-clear">Dejar el puesto vacío</button>':'')+'</div></div>';
   const fl=$('#pk-filter'); if(fl) fl.focus();
 }
+function slotClick(el){
+  const m=curMatch(); if(!m) return; const which=el.dataset.which, i=+el.dataset.i, arr=norm(m[which]), sel=S.swapSel;
+  if(sel&&sel.which===which&&sel.i!==i){
+    const t=arr[sel.i]||''; arr[sel.i]=arr[i]||''; arr[i]=t; S.swapSel=null; patchMatch({[which]:arr}); toast('Jugadores intercambiados.'); return }
+  if(sel&&sel.which===which&&sel.i===i){ S.swapSel=null; el.classList.remove('swsel'); openPicker(which,i); return }
+  if(!arr[i]){ S.swapSel=null; openPicker(which,i); return }
+  document.querySelectorAll('#sheet .slot.swsel').forEach(e=>e.classList.remove('swsel'));
+  S.swapSel={which:which,i:i}; el.classList.add('swsel');
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S.swapSel){ S.swapSel=null; document.querySelectorAll('.slot.swsel').forEach(x=>x.classList.remove('swsel')) } });
 function closePicker(){S.picker=null;$('#modal-root').innerHTML=''}
 function assign(which,i,pid){
   const m=curMatch(); if(!m) return; const arr=norm(m[which]);
@@ -3002,7 +3005,7 @@ function act(name,el,ev){
     case 'foot-set': { ev&&ev.stopPropagation(); const w=el.closest('.dz'), sl=w&&w.querySelector('select'); if(sl){ sl.value=(sl.value===el.dataset.v)?'':el.dataset.v; onField(sl) } break }
     case 'del-match': arm('match',()=>{removeDoc('matches',S.matchId);S.matchId=null;ensureSelection();render()}); break;
     case 'del-team': arm('team',()=>{const id=S.teamId;S.players.filter(p=>p.teamId===id).forEach(p=>removeDoc('players',p.id));S.matches.filter(x=>x.teamId===id).forEach(x=>removeDoc('matches',x.id));removeDoc('teams',id);S.teamId=null;S.matchId=null;ensureSelection();render()}); break;
-    case 'pick': openPicker(el.dataset.which,+el.dataset.i); break;
+    case 'pick': slotClick(el); break;
     case 'pk-bg': if(ev&&ev.target===el) closePicker(); break;
     case 'pk-close': closePicker(); break;
     case 'pk-go-roster': closePicker(); S.tab='plantilla'; render(); break;
