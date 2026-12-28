@@ -5917,16 +5917,16 @@ function plGet(){
   if(r){ d.mc=String(r.mc||''); d.mcw=String(r.mcw||''); if(r.lab&&typeof r.lab==='object') d.lab=JSON.parse(JSON.stringify(r.lab));
     if(r.wk&&typeof r.wk==='object') Object.keys(r.wk).forEach(k=>{ const w=r.wk[k]; if(w&&Array.isArray(w.days)) d.wk[k]={days:plParseDays(w.days,PL_DEF().days)} });
     else if(Array.isArray(r.days)){ const lk=r.mcw||plBase(); d.wk[lk]={days:plParseDays(r.days,PL_DEF().days)} }
-    if(Array.isArray(r.tpl)&&r.tpl.some(z=>z&&z.sv===2)) d.tpl=plParseDays(r.tpl,PL_DEF().days);   /* el microciclo tipo antiguo (8 huecos) se descarta: sale el nuevo en blanco */
+    if(Array.isArray(r.tpl)&&r.tplv===3){ d.tpl=plParseDays(r.tpl,PL_DEF().days); d.tplv=3 }   /* el microciclo tipo antiguo (8 huecos) se descarta: sale el nuevo en blanco */
   }
   if(d.wk[key]) d.days=d.wk[key].days; else d.wk[key]={days:d.days};
   if(S.plTpl) return Object.assign({},d,{days:d.tpl||PL_DEF().days,_real:d});
   return d;
 }
 function plSet(d,now){
-  if(d._real){ const re=d._real; re.tpl=d.days; re.lab=d.lab; d=re }
+  if(d._real){ const re=d._real; re.tpl=d.days; re.tplv=3; re.lab=d.lab; d=re }
   if(S.db&&!S.loaded.liga){ toast('Espera un momento: se están cargando los datos.'); return false }
-  if(d.wk&&d.key){ d.wk[d.key]={days:d.days}; d={mc:d.mc,mcw:d.mcw,lab:d.lab,tpl:d.tpl,wk:d.wk} }
+  if(d.wk&&d.key){ d.wk[d.key]={days:d.days}; d={mc:d.mc,mcw:d.mcw,lab:d.lab,tpl:d.tpl,tplv:d.tplv,wk:d.wk} }
   S.plLocal=d; S.plPend=true; clearTimeout(S.plT);
   if(!S.db) return true;
   S.plT=setTimeout(()=>{ S.plPend=false; try{ ligaSet('plan',d) }catch(e){ toast('No se pudo guardar la planificación.') } },now?0:450);
@@ -5969,7 +5969,7 @@ function plTxt(k,day,q,d){
 }
 function plAct(a,el){
   const d=plGet(), di=+el.dataset.d, i=+el.dataset.i;
-  if(a==='clr'){ if(!S.plClr){ S.plClr=true; setTimeout(()=>{S.plClr=false},4000); toast('Pulsa otra vez «Vaciar» para confirmar.'); return } S.plClr=false; const l=d.lab, mc=d.mc, w=d.mcw; const n=PL_DEF(); n.lab=l; n.mc=mc; n.mcw=w; n.tpl=d.tpl; n.wk=d.wk; n.key=d.key; plSet(n,true); render(); return }
+  if(a==='clr'){ if(!S.plClr){ S.plClr=true; setTimeout(()=>{S.plClr=false},4000); toast('Pulsa otra vez «Vaciar» para confirmar.'); return } S.plClr=false; const l=d.lab, mc=d.mc, w=d.mcw; const n=PL_DEF(); n.lab=l; n.mc=mc; n.mcw=w; n.tpl=d.tpl; n.tplv=d.tplv; n.wk=d.wk; n.key=d.key; plSet(n,true); render(); return }
   if(a==='addslot'){ const day=d.days[di]; if(day&&day.s.length<PL_MAXS){ day.s.push({t:'',k:-1,a:'',b:''}); plSet(d,true); render() } return }
   if(a==='delslot'){ const day=d.days[di]; if(day&&day.s.length>PL_N){ day.s.pop(); if(S.plSel&&S.plSel.d===di&&S.plSel.i>=day.s.length) S.plSel=null; plSet(d,true); render() } return }
   if(a==='edit'){ S.plEdit={d:di,i:i}; render(); return }
