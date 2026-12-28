@@ -371,7 +371,7 @@ body .kc.rpk>div{min-height:120px!important;padding:12px 6px 10px!important}
 .plgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:2px solid #111;border-radius:16px;overflow:hidden;background:#fff}
 .plday{display:flex;flex-direction:column;min-width:0;min-height:0;border-left:1.5px solid #111;background:#fff}.plday:first-child{border-left:0}
 .plday h3{margin:0;background:#2F4A93;color:#fff;text-align:center;padding:clamp(6px,calc(var(--u) * 1.2),12px) 2px;font:800 clamp(13px,calc(var(--u) * 2.2),22px)/1 var(--f-display);letter-spacing:.02em;flex:none}
-.plcol{flex:1;min-height:0;display:grid;grid-template-rows:repeat(9,minmax(0,1fr));color:#111}
+.plcol{flex:1;min-height:0;display:grid;grid-template-rows:repeat(var(--R,6),minmax(0,1fr));color:#111}
 .pls{display:grid;grid-template-rows:clamp(13px,calc(var(--u) * 2),19px) minmax(0,1fr);min-height:0;--sc:transparent;position:relative}
 .plt{width:100%;border:0;border-radius:0;background:#666;color:#fff;text-align:center;font:700 clamp(9px,calc(var(--u) * 1.35),13px)/1 var(--f-body);padding:0;min-width:0;display:block}.plt::placeholder{color:#bbb}
 .plcap{display:flex;align-items:center;justify-content:center;letter-spacing:.08em}
@@ -386,7 +386,7 @@ body .kc.rpk>div{min-height:120px!important;padding:12px 6px 10px!important}
 .plx2{font:800 clamp(10px,calc(var(--u) * 1.5),15px)/1 var(--f-display);margin:0 auto}
 .plsel{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:14px}
 .pled{position:absolute;top:1px;right:1px;z-index:3;border:0;background:rgba(255,255,255,.85);border-radius:4px;width:clamp(14px,calc(var(--u) * 2),20px);height:clamp(14px,calc(var(--u) * 2),20px);padding:0;font-size:clamp(9px,calc(var(--u) * 1.3),13px);line-height:1;cursor:pointer;color:#444}
-.plmsel{flex:none;padding:3px 4px;background:#EEF2FA;border-bottom:1px solid #c9d2ea}.plmsel select{width:100%;border:1px solid #9fb0dc;border-radius:6px;background:#fff;color:#1c2f6b;font:700 clamp(9px,calc(var(--u) * 1.25),12px)/1 var(--f-body);padding:3px 2px;cursor:pointer}
+.plmsel{flex:none;padding:3px 4px;background:#EEF2FA;border-bottom:1px solid #c9d2ea;display:flex;gap:3px;align-items:center}.pladdb{flex:none;border:1px solid #9fb0dc;border-radius:6px;background:#fff;color:#1c2f6b;font:800 13px/1 var(--f-body);width:22px;height:22px;padding:0;cursor:pointer}.pladdb:hover{background:#dfe7ff}.pladdb:disabled{opacity:.35;cursor:default}.plmsel select{flex:1;min-width:0;border:1px solid #9fb0dc;border-radius:6px;background:#fff;color:#1c2f6b;font:700 clamp(9px,calc(var(--u) * 1.25),12px)/1 var(--f-body);padding:3px 2px;cursor:pointer}
 .pls.vac{grid-template-rows:minmax(0,1fr)}.pls.vac .plb{border-left-color:transparent}
 .pls:not(.big) .plb{flex-direction:row;justify-content:flex-start;gap:5%;padding:2px 3px 2px 5px}
 .pls:not(.big) .plb.emp{justify-content:center}
@@ -394,7 +394,7 @@ body .kc.rpk>div{min-height:120px!important;padding:12px 6px 10px!important}
 .pls:not(.big) .pltx{flex:1;min-width:0;text-align:center;align-items:center;justify-content:center;font-size:clamp(8px,calc(var(--u) * 1.3),13px)}.pls:not(.big) .pltx b{font-weight:800}.pls:not(.big) .pltx small{font-weight:500;font-size:.78em;margin-top:1px}
 .pls:not(.big) .plpi{flex:0 0 38%;width:38%;max-width:none}.plfd .plb .pltx{justify-content:center}.pls.plfd .plb{flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:2px}.pls.plfd .plb .plpi{flex:0 0 auto;width:auto;height:52%;max-height:none}.pls.plfd .plb .pltx{flex:0 0 auto}.pls.plfd .plb .pladd{position:absolute;right:6px;top:50%;transform:translateY(-50%)}.plfd .plb .plpi{flex:0 0 34%;width:34%;height:auto;max-height:90%;align-self:center}
 .plcx{position:relative;z-index:2;width:94%;display:flex;flex-direction:column;gap:2px;margin-top:3px}.plcx label{display:flex;gap:4px;align-items:center;margin:0;color:#111;font:700 clamp(9px,calc(var(--u) * 1.3),12px)/1 var(--f-body)}.plcx input{flex:1;min-width:0;border:0;border-bottom:1px solid #999;background:transparent;font:500 clamp(9px,calc(var(--u) * 1.3),12px)/1.1 var(--f-body);color:#111;padding:1px 2px}
-.plcol.alt{grid-template-rows:auto repeat(9,minmax(0,1fr))}
+.plcol.alt{grid-template-rows:auto repeat(var(--R,6),minmax(0,1fr))}
 .plmx{position:relative;z-index:2;width:92%;flex:1 1 0;min-height:0;resize:none;border:1px dashed #bbb;border-radius:4px;background:#fafafa;font:500 clamp(9px,calc(var(--u) * 1.3),12px)/1.2 var(--f-body);color:#111;padding:2px 4px;margin-top:2px}
 .plmode{position:absolute;inset:auto;top:0;right:0;width:26px;height:20px;z-index:3}.plmdb{position:absolute;top:0;right:4px;z-index:2;font-weight:800;color:#555;pointer-events:none}
 .pls.plsel2{outline:2px solid #0F766E;outline-offset:-2px;z-index:2}.pls.plclz .plb{box-shadow:inset 0 -1px 0 #111}.pls.pm .plb{box-shadow:inset 0 -2px 0 #111}.pltpn{align-self:center;font:600 13px var(--f-body);color:#0F766E;margin-right:6px}.plsaved{margin-right:auto;align-self:center;font:600 12px var(--f-body);color:#6b7280}.plsaved.on{color:#0F766E}.plrest{display:flex;flex-direction:column;min-height:0}.plbar2{position:relative;background:#666;color:#fff;text-align:center;font:700 clamp(9px,calc(var(--u) * 1.35),13px)/1 var(--f-body);padding:0;height:clamp(13px,calc(var(--u) * 2),19px);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
@@ -3004,6 +3004,8 @@ function act(name,el,ev){
     case 'pl-tpl': plAct('tpl',el); break;
     case 'pl-tplok': plAct('tplok',el); break;
     case 'pl-tplfill': plAct('tplfill',el); break;
+    case 'pl-addslot': plAct('addslot',el); break;
+    case 'pl-delslot': plAct('delslot',el); break;
     case 'pl-tplapply': plAct('tplapply',el); break;
     case 'pl-labok': plAct('labok',el); break;
     case 'pl-labreset': plAct('labreset',el); break;
@@ -5889,16 +5891,21 @@ const PL_DAYS=['LUNES','MARTES','MIÉRCOLES','JUEVES','VIERNES','SÁBADO','DOMIN
 const PL_FIELDS={C2N:'Campo 2 natural',C3N:'Campo 3 natural',C3A:'Campo 3 artificial',C4A:'Campo 4 artificial'};
 const PL_CXF=[['l','Lugar'],['h','Hora de salida'],['e','Estadio del partido'],['c','Ciudad/Pueblo']];
 const PL_CAL={};
-const PL_N=8, PL_CONV=23, PL_MATCH=24, PL_TRAIN=25;
-const PL_HRS=['9:00','9:30','9:40','10:00','10:20 + 10:30','12:00','12:00','12:30'];
-const PL_DEF=()=>({mc:'',mcw:'',lab:{},days:PL_DAYS.map(()=>({m:'',f:'',s:Array.from({length:PL_N},(_,i)=>({t:PL_HRS[i],k:-1,a:'',b:''})),mt:['',''],cx:{l:'',h:'',e:'',c:''},mo:{a:'',b:''}}))});
+const PL_N=5, PL_MAXS=8, PL_CONV=23, PL_MATCH=24, PL_TRAIN=25;
+const PL_HRS=['16:00','16:15','16:30','17:00','19:00'];
+const PL_DEF=()=>({mc:'',mcw:'',lab:{},days:PL_DAYS.map(()=>({sv:2,m:'',f:'',s:Array.from({length:PL_N},(_,i)=>({t:PL_HRS[i],k:-1,a:'',b:''})),mt:['',''],cx:{l:'',h:'',e:'',c:''},mo:{a:'',b:''}}))});
 function plRaw(){ if(S.plPend&&S.plLocal) return S.plLocal; let d=null; try{d=ligaDoc().plan}catch(e){} return plSeeded(d) }
 const PL_SEED={"days":[{"cx":{"c":"","e":"","h":"","l":""},"f":"","m":"rest","mo":{"a":"","b":""},"mt":["",""],"s":[{"a":"","b":"","k":-1,"t":"9:00"},{"a":"","b":"","k":-1,"t":"9:30"},{"a":"","b":"","k":-1,"t":"9:40"},{"a":"","b":"","k":-1,"t":"10:00"},{"a":"","b":"","k":-1,"t":"10:20 + 10:30"},{"a":"","b":"","k":-1,"t":"12:00"},{"a":"","b":"","k":-1,"t":"12:00"},{"a":"","b":"","k":-1,"t":"12:30"}]},{"cx":{"c":"","e":"","h":"","l":""},"f":"","m":"rest","mo":{"a":"","b":""},"mt":["",""],"s":[{"a":"","b":"","k":-1,"t":"9:00"},{"a":"","b":"","k":-1,"t":"9:30"},{"a":"","b":"","k":-1,"t":"9:40"},{"a":"","b":"","k":-1,"t":"10:00"},{"a":"","b":"","k":-1,"t":"10:20 + 10:30"},{"a":"","b":"","k":-1,"t":"12:00"},{"a":"","b":"","k":-1,"t":"12:00"},{"a":"","b":"","k":-1,"t":"12:30"}]},{"cx":{"c":"","e":"","h":"","l":""},"f":"C3N","m":"","mo":{"a":"","b":""},"mt":["",""],"s":[{"a":"","b":"","k":21,"t":"10:30"},{"a":"","b":"","k":23,"t":"11:00"},{"a":"","b":"","k":12,"t":"9:40"},{"a":"","b":"","k":18,"t":"11:10"},{"a":"","b":"","k":26,"t":"11:50 + 12:00"},{"a":"","b":"","k":12,"t":"12:00"},{"a":"","b":"","k":19,"t":"13:30"},{"a":"","b":"","k":12,"t":"12:30"}]},{"cx":{"c":"","e":"","h":"","l":""},"f":"C2N","m":"","mo":{"a":"","b":""},"mt":["",""],"s":[{"a":"","b":"","k":21,"t":"9:00"},{"a":"","b":"","k":23,"t":"9:30"},{"a":"","b":"","k":2,"t":"9:40"},{"a":"","b":"","k":18,"t":"10:00"},{"a":"","b":"","k":26,"t":"10:20 + 10:30"},{"a":"","b":"","k":12,"t":"12:00"},{"a":"","b":"","k":19,"t":"12:00"},{"a":"","b":"","k":12,"t":"12:30"}]},{"cx":{"c":"","e":"","h":"","l":""},"f":"C3N","m":"","mo":{"a":"","b":""},"mt":["",""],"s":[{"a":"","b":"","k":21,"t":"9:00"},{"a":"","b":"","k":23,"t":"9:30"},{"a":"","b":"","k":14,"t":"9:40"},{"a":"","b":"","k":18,"t":"10:00"},{"a":"","b":"","k":26,"t":"10:20 + 10:30"},{"a":"","b":"","k":12,"t":"12:00"},{"a":"","b":"","k":19,"t":"12:00"},{"a":"","b":"","k":12,"t":"12:30"}]},{"cx":{"c":"","e":"","h":"","l":""},"f":"C3N","m":"","mo":{"a":"","b":""},"mt":["",""],"s":[{"a":"","b":"","k":21,"t":"9:00"},{"a":"","b":"","k":23,"t":"9:30"},{"a":"","b":"","k":22,"t":"9:40"},{"a":"","b":"","k":18,"t":"10:00"},{"a":"","b":"","k":26,"t":"10:20 + 10:30"},{"a":"","b":"","k":12,"t":"12:00"},{"a":"","b":"","k":12,"t":"12:00"},{"a":"","b":"","k":12,"t":"12:30"}]},{"cx":{"c":"Buñol","e":"Miniestadi","h":"","l":"Ciudad Deportiva de Buñol"},"f":"C2N","m":"match","mo":{"a":"","b":""},"mt":["10:30","12:00"],"s":[{"a":"","b":"","k":23,"t":"10:30"},{"a":"","b":"","k":24,"t":"12:00"},{"a":"","b":"","k":-1,"t":"9:40"},{"a":"","b":"","k":-1,"t":"10:00"},{"a":"","b":"","k":-1,"t":"10:20 + 10:30"},{"a":"","b":"","k":-1,"t":"12:00"},{"a":"","b":"","k":-1,"t":"12:00"},{"a":"","b":"","k":-1,"t":"12:30"}]}],"lab":{"1":{"n":"Viaje en Bus","p":"Kinepolis - Soneja"},"14":{"n":"ABP Plan de partido"},"15":{"p":"Sala de reuniones"},"17":{"p":"Fuera de vestuario"},"2":{"n":"Vídeo Post-partido"},"22":{"p":"Prensa"},"26":{"n":"Vendajes + Campo","p":"Servicios médicos"},"3":{"p":"Externa"},"6":{"p":"Servicios médicos"},"7":{"n":"Viaje en Avión","p":"Valencia - Mallorca"},"8":{"n":"Vídeo grupal"}},"mc":"21","mcw":"2026-12-07","tpl":[{"cx":{"c":"","e":"","h":"","l":""},"f":"C4A","m":"","mo":{"a":"","b":""},"mt":["",""],"s":[{"a":"","b":"","k":21,"t":"9:00"},{"a":"","b":"","k":23,"t":"9:30"},{"a":"","b":"","k":12,"t":"9:40"},{"a":"","b":"","k":18,"t":"9:40"},{"a":"","b":"","k":26,"t":"10:20 + 10:30"},{"a":"","b":"","k":12,"t":"9:40"},{"a":"","b":"","k":19,"t":"12:00"},{"a":"","b":"","k":12,"t":"9:40"}]},{"cx":{"c":"","e":"","h":"","l":""},"f":"","m":"rest","mo":{"a":"","b":""},"mt":["",""],"s":[{"a":"","b":"","k":-1,"t":"9:00"},{"a":"","b":"","k":-1,"t":"9:30"},{"a":"","b":"","k":-1,"t":"9:40"},{"a":"","b":"","k":-1,"t":"10:00"},{"a":"","b":"","k":-1,"t":"10:20 + 10:30"},{"a":"","b":"","k":-1,"t":"12:00"},{"a":"","b":"","k":-1,"t":"12:00"},{"a":"","b":"","k":-1,"t":"12:30"}]},{"cx":{"c":"","e":"","h":"","l":""},"f":"C4A","m":"","mo":{"a":"","b":""},"mt":["",""],"s":[{"a":"","b":"","k":21,"t":"9:00"},{"a":"","b":"","k":23,"t":"9:30"},{"a":"","b":"","k":2,"t":"9:40"},{"a":"","b":"","k":18,"t":"10:00"},{"a":"","b":"","k":26,"t":"10:20 + 10:30"},{"a":"","b":"","k":12,"t":"9:40"},{"a":"","b":"","k":19,"t":"12:00"},{"a":"","b":"","k":12,"t":"9:40"}]},{"cx":{"c":"","e":"","h":"","l":""},"f":"C4A","m":"","mo":{"a":"","b":""},"mt":["",""],"s":[{"a":"","b":"","k":21,"t":"9:00"},{"a":"","b":"","k":23,"t":"9:30"},{"a":"","b":"","k":12,"t":"9:40"},{"a":"","b":"","k":18,"t":"9:40"},{"a":"","b":"","k":26,"t":"10:20 + 10:30"},{"a":"","b":"","k":12,"t":"9:40"},{"a":"","b":"","k":19,"t":"12:00"},{"a":"","b":"","k":12,"t":"9:40"}]},{"cx":{"c":"","e":"","h":"","l":""},"f":"C4A","m":"","mo":{"a":"","b":""},"mt":["",""],"s":[{"a":"","b":"","k":21,"t":"9:00"},{"a":"","b":"","k":23,"t":"9:30"},{"a":"","b":"","k":14,"t":"9:40"},{"a":"","b":"","k":18,"t":"10:00"},{"a":"","b":"","k":26,"t":"10:20 + 10:30"},{"a":"","b":"","k":22,"t":"12:00"},{"a":"","b":"","k":12,"t":"9:40"},{"a":"","b":"","k":12,"t":"9:40"}]},{"cx":{"c":"","e":"","h":"","l":""},"f":"","m":"match","mo":{"a":"","b":""},"mt":["",""],"s":[{"a":"","b":"","k":-1,"t":"9:00"},{"a":"","b":"","k":-1,"t":"9:30"},{"a":"","b":"","k":-1,"t":"9:40"},{"a":"","b":"","k":-1,"t":"10:00"},{"a":"","b":"","k":-1,"t":"10:20 + 10:30"},{"a":"","b":"","k":-1,"t":"12:00"},{"a":"","b":"","k":-1,"t":"12:00"},{"a":"","b":"","k":-1,"t":"12:30"}]},{"cx":{"c":"","e":"","h":"","l":""},"f":"","m":"rest","mo":{"a":"","b":""},"mt":["",""],"s":[{"a":"","b":"","k":-1,"t":"9:00"},{"a":"","b":"","k":-1,"t":"9:30"},{"a":"","b":"","k":-1,"t":"9:40"},{"a":"","b":"","k":-1,"t":"10:00"},{"a":"","b":"","k":-1,"t":"10:20 + 10:30"},{"a":"","b":"","k":-1,"t":"12:00"},{"a":"","b":"","k":-1,"t":"12:00"},{"a":"","b":"","k":-1,"t":"12:30"}]}]};
 function plSeeded(d){ if(!(d&&typeof d==='object')) return PL_SEED; const e=x=>!x||(typeof x==='object'&&!Object.keys(x).length); const emptyDays=!Array.isArray(d.days)||d.days.every(z=>!z||((z.m==='rest'||z.m==='match')?false:!z.f&&(z.s||[]).every(q=>!q||q.k===undefined||q.k===null||q.k<0))); const o=Object.assign({},d); if(e(d.lab)) o.lab=PL_SEED.lab; if(!Array.isArray(d.tpl)) o.tpl=PL_SEED.tpl; if(!d.mc){o.mc=PL_SEED.mc; o.mcw=d.mcw||PL_SEED.mcw} if(!d.wk&&emptyDays) o.days=PL_SEED.days; return o }
 function plParseDays(src,days){
     PL_DAYS.forEach((_,i)=>{ const x=src&&src[i]; if(!x) return; const o=days[i];
       o.m=x.m==='rest'||x.m==='match'?x.m:(x.rest?'rest':''); o.f=PL_FIELDS[x.f]?x.f:''; if(x.cx&&typeof x.cx==='object') o.cx={l:String(x.cx.l||''),h:String(x.cx.h||''),e:String(x.cx.e||''),c:String(x.cx.c||'')}; if(x.mo&&typeof x.mo==='object') o.mo={a:String(x.mo.a||''),b:String(x.mo.b||'')};
-      (Array.isArray(x.s)?x.s:[]).slice(0,PL_N).forEach((q,j)=>{ o.s[j]={t:(j===4&&String(q.t)==='10:30')?PL_HRS[4]:String(q.t||PL_HRS[j]),k:(q.k===undefined||q.k===null||q.k<0||q.k>=PL_ITEMS.length)?-1:+q.k,a:String(q.a||''),b:String(q.b||'')} });
+      { const src2=Array.isArray(x.s)?x.s:[], ok=q=>q&&typeof q==='object', cl=(q,t)=>({t:t,k:(q.k===undefined||q.k===null||q.k<0||q.k>=PL_ITEMS.length)?-1:+q.k,a:String(q.a||''),b:String(q.b||'')});
+        let L;
+        if(x.sv===2) L=src2.filter(ok).slice(0,PL_MAXS).map((q,j)=>cl(q,q.t===undefined?(j<PL_N?PL_HRS[j]:''):String(q.t)));
+        else L=src2.filter(q=>ok(q)&&q.k>=0&&q.k<PL_ITEMS.length).slice(0,PL_MAXS).map(q=>cl(q,String(q.t||'')));   /* formato antiguo (8 huecos): se conservan solo los cuadros con actividad */
+        while(L.length<PL_N) L.push({t:PL_HRS[L.length],k:-1,a:'',b:''});
+        o.s=L }
       if(Array.isArray(x.mt)) o.mt=[String(x.mt[0]||''),String(x.mt[1]||'')] });
   return days;
 }
@@ -5960,6 +5967,8 @@ function plTxt(k,day,q,d){
 function plAct(a,el){
   const d=plGet(), di=+el.dataset.d, i=+el.dataset.i;
   if(a==='clr'){ if(!S.plClr){ S.plClr=true; setTimeout(()=>{S.plClr=false},4000); toast('Pulsa otra vez «Vaciar» para confirmar.'); return } S.plClr=false; const l=d.lab, mc=d.mc, w=d.mcw; const n=PL_DEF(); n.lab=l; n.mc=mc; n.mcw=w; n.tpl=d.tpl; n.wk=d.wk; n.key=d.key; plSet(n,true); render(); return }
+  if(a==='addslot'){ const day=d.days[di]; if(day&&day.s.length<PL_MAXS){ day.s.push({t:'',k:-1,a:'',b:''}); plSet(d,true); render() } return }
+  if(a==='delslot'){ const day=d.days[di]; if(day&&day.s.length>PL_N){ day.s.pop(); if(S.plSel&&S.plSel.d===di&&S.plSel.i>=day.s.length) S.plSel=null; plSet(d,true); render() } return }
   if(a==='edit'){ S.plEdit={d:di,i:i}; render(); return }
   if(a==='editok'){ S.plEdit=null; render(); return }
   if(a==='editreset'){ const q=i<0?d.days[di].mo:d.days[di].s[i]; if(q){ q.a=''; q.b='' } plSet(d,true); render(); return }
@@ -5998,7 +6007,7 @@ function plOnChange(el){
 }
 const PL_PITCH='<svg viewBox="0 0 40 26" class="plpi" aria-hidden="true"><rect x="1.5" y="1.5" width="37" height="23" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 1.5v23M1.5 8.5h5.5v9H1.5M38.5 8.5H33v9h5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 function plFieldSel(di,cur){ return '<select class="plsel" data-plf="f:'+di+'" aria-label="Campo de entrenamiento"><option value="">— Campo —</option>'+Object.keys(PL_FIELDS).map(k=>'<option value="'+k+'"'+(cur===k?' selected':'')+'>'+PL_FIELDS[k]+'</option>').join('')+'</select>' }
-function plModeSel(di,cur){ return '<div class="plmsel"><select data-plf="m:'+di+'" aria-label="Tipo de día"><option value="train"'+(cur===''?' selected':'')+'>Día de entrenamiento</option><option value="rest"'+(cur==='rest'?' selected':'')+'>Día de descanso</option><option value="match"'+(cur==='match'?' selected':'')+'>Día de partido</option></select></div>' }
+function plModeSel(di,cur,n){ return '<div class="plmsel"><select data-plf="m:'+di+'" aria-label="Tipo de día"><option value="train"'+(cur===''?' selected':'')+'>Día de entrenamiento</option><option value="rest"'+(cur==='rest'?' selected':'')+'>Día de descanso</option><option value="match"'+(cur==='match'?' selected':'')+'>Día de partido</option></select>'+(cur===''?'<button type="button" class="pladdb" data-act="pl-addslot" data-d="'+di+'" title="Añadir un cuadro a este día"'+(n>=PL_MAXS?' disabled':'')+'>＋</button>'+(n>PL_N?'<button type="button" class="pladdb" data-act="pl-delslot" data-d="'+di+'" title="Quitar el último cuadro de este día">−</button>':''):'')+'</div>' }
 function plSplit(a){ a=String(a||''); const i=a.indexOf(' '); return (i>0&&a.length>16)?a.slice(0,i)+'\n'+a.slice(i+1):a }
 function plCell(d,di,day,row,span,k,tf,tv,si){
   const it=k>=0?PL_ITEMS[k]:null, q=si===-1?day.mo:(si!==undefined?day.s[si]:{}), tx=it?plTxt(k,day,q,d):null, big=span>1;
@@ -6017,11 +6026,11 @@ function viewPlan(){
   const cols=d.days.map((day,di)=>{
     let body='';
     const strip=lab=>'<div class="plbar2" style="grid-row:1">'+lab+'</div>';
-    if(day.m==='rest') body=strip('DESCANSO')+'<div class="plrest" style="grid-row:2/11"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 42A36 36 0 0 1 78 24"/><path d="M84 58A36 36 0 0 1 22 76"/><path d="M80 12v14H66M20 88V74h14"/></g><path d="M54 24 36 54h12l-4 24 20-32H52z" fill="#111"/></svg></div>';
-    else if(day.m==='match') body=strip('PARTIDO')+plCell(d,di,day,2,3,PL_CONV,'mt:'+di+':0',day.mt[0])+plCell(d,di,day,5,3,PL_MATCH,'mt:'+di+':1',day.mt[1],-1);
+    if(day.m==='rest') body=strip('DESCANSO')+'<div class="plrest" style="grid-row:2/'+(PL_N+2)+'"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 42A36 36 0 0 1 78 24"/><path d="M84 58A36 36 0 0 1 22 76"/><path d="M80 12v14H66M20 88V74h14"/></g><path d="M54 24 36 54h12l-4 24 20-32H52z" fill="#111"/></svg></div>';
+    else if(day.m==='match') body=strip('PARTIDO')+plCell(d,di,day,2,2,PL_CONV,'mt:'+di+':0',day.mt[0])+plCell(d,di,day,4,2,PL_MATCH,'mt:'+di+':1',day.mt[1],-1);
     else body='<div class="pls plfd" style="grid-row:1"><div class="plt plcap">CAMPO</div><div class="plb">'+PL_PITCH+'<span class="pltx"><b>'+(day.f?esc(PL_FIELDS[day.f]):'')+'</b></span>'+(day.f?'':'<span class="pladd">＋</span>')+plFieldSel(di,day.f)+'</div></div>'
       +day.s.map((q,i)=>plCell(d,di,day,i+2,1,q.k,'t:'+di+':'+i,q.t,i)).join('');
-    return '<section class="plday"><h3>'+PL_DAYS[di]+'<span class="pldt">'+plDayDate(ws,di)+'</span></h3>'+plModeSel(di,day.m)+'<div class="plcol'+(day.m?' alt':'')+'">'+body+'</div></section>';
+    return '<section class="plday"><h3>'+PL_DAYS[di]+'<span class="pldt">'+plDayDate(ws,di)+'</span></h3>'+plModeSel(di,day.m,day.s.length)+'<div class="plcol'+(day.m?' alt':'')+'" style="--R:'+(day.m?PL_N+1:1+day.s.length)+'">'+body+'</div></section>';
   }).join('');
   let modal='';
   if(S.plEdit){ const ed0=d.days[S.plEdit.d], q=S.plEdit.i<0?(ed0&&ed0.mo&&Object.assign({},ed0.mo,{k:PL_MATCH})):(ed0&&ed0.s[S.plEdit.i]); if(q&&q.k>=0){ const df=plTxt(q.k,ed0,{},d);
@@ -6058,6 +6067,12 @@ document.addEventListener('mousedown',e=>{
   if(m[1]==='k'&&q&&q.k>=0&&!same){ e.preventDefault(); const a=document.activeElement; if(a&&a.blur) a.blur(); if(!S.plHint){ S.plHint=true; toast('Cuadro seleccionado: Cmd+C para copiarlo, Cmd+V para pegarlo en otro. Púlsalo otra vez para cambiar su actividad.') } }
 },true);
 document.addEventListener('keydown',e=>{
+  if((e.key==='Delete'||e.key==='Backspace')&&S.view==='plan'&&!S.plLab&&!S.plEdit&&S.plSel&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
+    const ae=document.activeElement; if(!(ae&&(ae.tagName==='TEXTAREA'||(ae.tagName==='INPUT'&&ae.type!=='button')))){
+      const d=plGet(), q=d.days[S.plSel.d]&&d.days[S.plSel.d].s[S.plSel.i];
+      if(q){ e.preventDefault(); if(q.k>=0||q.a||q.b){ q.k=-1; q.a=''; q.b=''; plSet(d,true); render(); toast('Cuadro vaciado.') } return }
+    }
+  }
   if(S.view!=='plan'||S.plLab||S.plEdit||!S.plSel||!(e.metaKey||e.ctrlKey)||e.altKey) return;
   const k=String(e.key).toLowerCase(); if(k!=='c'&&k!=='v') return;
   const ae=document.activeElement; if(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA')){ if(!(ae.dataset&&/^t:/.test(ae.dataset.plf||''))||ae.selectionStart!==ae.selectionEnd) return }
@@ -6075,7 +6090,7 @@ async function plDraw(){
   const rv=wm.rival||E.rival, rcrest=rv?await cvLoad(cvCrestUrl(teamByName(rv)?teamByName(rv).name:rv)):null;
   const W=2400, H=1697, ML=60, FW=W-2*ML, CW=FW/7, BAR=38, HD=92, TOP=170;
   cv.width=W; cv.height=H;
-  const fy=TOP, fh=H-TOP-24, colH=fh-HD, RH=colH/9;
+  const fy=TOP, fh=H-TOP-24, colH=fh-HD; let RH=colH/(PL_N+1);
   const x=cv.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,W,H);
   const FF="Roboto,'Public Sans',Arial,sans-serif", F=(w,s)=>w+' '+s+'px '+FF;
   const rr=(a,b,w,h,r)=>{ x.beginPath(); x.moveTo(a+r,b); x.arcTo(a+w,b,a+w,b+h,r); x.arcTo(a+w,b+h,a,b+h,r); x.arcTo(a,b+h,a,b,r); x.arcTo(a,b,a+w,b,r); x.closePath() };
@@ -6123,7 +6138,7 @@ async function plDraw(){
     lines.forEach((s,li)=>{ x.font=F(s[1],s[1]===500&&big?18:fs); x.fillText(s[0],cxm,y0+li*lh) });
   };
   d.days.forEach((day,di)=>{
-    const X0=ML+CW*di, Y0=fy+HD;
+    const X0=ML+CW*di, Y0=fy+HD; RH=colH/(day.m?PL_N+1:1+day.s.length);
     if(day.m==='rest'){
       bar(X0,Y0,CW,'DESCANSO');
       const cx0=X0+CW/2, cy0=Y0+colH/2, R=62; x.strokeStyle='#111'; x.lineWidth=7; x.lineCap='round'; x.lineJoin='round';
@@ -6134,8 +6149,8 @@ async function plDraw(){
     } else if(day.m==='match'){
       bar(X0,Y0,CW,'PARTIDO');
       const cxl=plHome()?'':PL_CXF.filter(p=>day.cx[p[0]]).map(p=>p[1]+': '+day.cx[p[0]]).join('\n');
-      cell(X0,Y0+BAR,RH*3,PL_CONV,day.mt[0],day,{},cxl);
-      cell(X0,Y0+BAR+RH*3,RH*3,PL_MATCH,day.mt[1],day,day.mo,'');
+      cell(X0,Y0+BAR,RH*2,PL_CONV,day.mt[0],day,{},cxl);
+      cell(X0,Y0+BAR+RH*2,RH*2,PL_MATCH,day.mt[1],day,day.mo,'');
     } else {
       if(day.f){ bar(X0,Y0,CW,'CAMPO'); x.fillStyle='#EEF2FA'; x.fillRect(X0,Y0+BAR,CW,RH-BAR);
         const bh=RH-BAR, ph=Math.min(54,bh*0.4), pw=ph*1.6, fs0=20, py=Y0+BAR+(bh-(ph+8+fs0))/2; pitch(X0+CW/2-pw/2,py,pw,ph);
