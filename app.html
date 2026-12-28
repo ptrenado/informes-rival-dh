@@ -476,6 +476,7 @@ body .kc.rpk>div{min-height:120px!important;padding:12px 6px 10px!important}
 
 /* Formato 2: copia exacta del formato 1; los cambios nuevos se escriben con el prefijo .f2 */
 .pitch.big{width:620px;height:860px;margin:0 auto;flex:none}
+.pitch.big .tk.sel .ph{box-shadow:0 0 0 4px #F57C00}
 .pl-sheet.hz{width:1123px;height:794px;padding:16px 18px;gap:6px}.pl-sheet.hz .tk{width:109px}.pl-sheet.hz .tk .ph{width:65px;height:65px}.pl-sheet.hz .tk .num,.pl-sheet.hz .tk .fb{min-width:24px;height:24px;border-radius:12px;font-size:13.2px;line-height:21px}.pl-sheet.hz .tk .nm{font-size:13.2px;line-height:18px;max-width:109px}.pl-lower{display:grid;grid-template-columns:1fr;gap:16px;align-items:start;margin-bottom:12px}.pl-lower>div{min-width:0}@media screen and (min-width:1181px){.pl-lower{grid-template-columns:var(--tw,47%) minmax(0,1fr)}}.pl-sheet.hz .tk.coach{width:100px}
 .ori{display:inline-flex;gap:4px;margin-right:6px}
 .pl-split.hz{grid-template-columns:1fr!important}
@@ -1370,7 +1371,7 @@ function footBtns(id,key,cur,miss,cls){ const c=(cur==='Diestro'||cur==='Zurdo')
 function footBadge(v){const q=flat(v||''); if(!q) return ''; if(/zurd|izq/.test(q)) return '<span class="fb i">Z</span>'; if(/diest|der/.test(q)) return '<span class="fb d">D</span>'; return ''}
 function tokenHTML(p,st){
   let nm=shortOf(p); if(nm.length>12) nm=nm.slice(0,11)+'…';
-  return '<div class="tk" data-pid="'+esc(p.id)+'"'+(st?' style="'+st+'"':'')+'><button class="tk-x" data-act="tk-del" data-id="'+esc(p.id)+'" title="Quitar del campo" aria-label="Quitar a '+esc(p.name)+' del campo">×</button><div class="ph"'+photoStyle(p)+'>'+(phSrc(p)?'':esc(initials(p.name)))+'<span class="num">'+esc(p.number||'–')+'</span>'+footBadge(p.foot)+[[p.mark,p.markTxt],[p.mark2,p.markTxt2]].filter(m=>MARKS[m[0]]).map((m,ix)=>'<span class="mkb b'+ix+'" title="'+esc(m[1]||MARKS[m[0]].t)+'">'+markSVG(m[0])+'</span>').join('')+'</div><div class="nm">'+esc(nm)+'</div>'+(p.by||p.age||p.height?(()=>{const y=/^\d{4}$/.test(String(p.by||''))?String(p.by):(p.age?'~'+(new Date().getFullYear()-(+p.age)):''); return '<span class="mt" title="'+(y?'Año '+esc(y):'')+(y&&p.height?' · ':'')+(p.height?esc(p.height)+' cm':'')+'">'+esc(y)+(y&&p.height?' · ':'')+(p.height?esc(p.height)+'cm':'')+'</span>'})():'')+'</div>';
+  return '<div class="tk'+(S.tkSel===p.id?' sel':'')+'" data-pid="'+esc(p.id)+'"'+(st?' style="'+st+'"':'')+'><button class="tk-x" data-act="tk-del" data-id="'+esc(p.id)+'" title="Quitar del campo" aria-label="Quitar a '+esc(p.name)+' del campo">×</button><div class="ph"'+photoStyle(p)+'>'+(phSrc(p)?'':esc(initials(p.name)))+'<span class="num">'+esc(p.number||'–')+'</span>'+footBadge(p.foot)+[[p.mark,p.markTxt],[p.mark2,p.markTxt2]].filter(m=>MARKS[m[0]]).map((m,ix)=>'<span class="mkb b'+ix+'" title="'+esc(m[1]||MARKS[m[0]].t)+'">'+markSVG(m[0])+'</span>').join('')+'</div><div class="nm">'+esc(nm)+'</div>'+(p.by||p.age||p.height?(()=>{const y=/^\d{4}$/.test(String(p.by||''))?String(p.by):(p.age?'~'+(new Date().getFullYear()-(+p.age)):''); return '<span class="mt" title="'+(y?'Año '+esc(y):'')+(y&&p.height?' · ':'')+(p.height?esc(p.height)+' cm':'')+'">'+esc(y)+(y&&p.height?' · ':'')+(p.height?esc(p.height)+'cm':'')+'</span>'})():'')+'</div>';
 }
 function coachHeadHTML(t){
   if(!t.coachPhoto&&!String(t.coachName||'').trim()) return '';
@@ -1730,7 +1731,7 @@ function exportAlin(kind,btn){
 function exportCampo(kind,btn){
   const t=team(); if(!t) return;
   withBusy(btn,async()=>{
-    const canvas=await capture($('#sheet')); const base=slug(t.name)+'_plantilla-campo'+(S.campoO==='h'?'-horizontal':'');
+    const selEl=document.querySelector('#sheet .tk.sel'); if(selEl) selEl.classList.remove('sel'); const canvas=await capture($('#sheet')); if(selEl) selEl.classList.add('sel'); const base=slug(t.name)+'_plantilla-campo'+(S.campoO==='h'?'-horizontal':'');
     if(kind==='png') await saveFile(base+'.png',await toBlob(canvas));
     else{
       if(!window.jspdf) throw new Error('lib');
@@ -3236,7 +3237,7 @@ document.addEventListener('pointermove',e=>{
   if(!DRAG) return; const r=DRAG.pitch.getBoundingClientRect();
   let x=(e.clientX-DRAG.dx-r.left)/r.width*100, y=(e.clientY-DRAG.dy-r.top)/r.height*100;
   DRAG.sx=null; DRAG.sy=null;
-  if(!e.altKey&&DRAG.others){ let bx=1.8,by=2.2; DRAG.others.forEach(o=>{ if(Math.abs(o.x-x)<bx){bx=Math.abs(o.x-x);DRAG.sx=o.x} if(Math.abs(o.y-y)<by){by=Math.abs(o.y-y);DRAG.sy=o.y} }); if(DRAG.sx!=null) x=DRAG.sx; if(DRAG.sy!=null) y=DRAG.sy }
+  if(!e.altKey&&DRAG.others){ let bx=.7,by=.9; DRAG.others.forEach(o=>{ if(Math.abs(o.x-x)<bx){bx=Math.abs(o.x-x);DRAG.sx=o.x} if(Math.abs(o.y-y)<by){by=Math.abs(o.y-y);DRAG.sy=o.y} }); if(DRAG.sx!=null) x=DRAG.sx; if(DRAG.sy!=null) y=DRAG.sy }
   const nmEl=DRAG.tk.querySelector('.nm'); const cl=clampTok(x,y,Math.min(64*TK.z,Math.max(TK.r,(nmEl?nmEl.offsetWidth:80)/2))); x=cl.x; y=cl.y; DRAG.x=x; DRAG.y=y; DRAG.moved=true;
   ['v','h'].forEach(k=>{ let g=DRAG.pitch.querySelector('.snapg.'+k); const on=k==='v'?DRAG.sx!=null:DRAG.sy!=null; if(on&&!g){ g=document.createElement('div'); g.className='snapg '+k; DRAG.pitch.appendChild(g) } if(g){ if(!on) g.remove(); else if(k==='v') g.style.left=x.toFixed(1)+'%'; else g.style.top=y.toFixed(1)+'%' } });
   DRAG.tk.classList.add('drag'); DRAG.tk.style.left='calc('+x.toFixed(1)+'% - '+(64*TK.z).toFixed(1)+'px)'; DRAG.tk.style.top='calc('+y.toFixed(1)+'% - '+(46*TK.z).toFixed(1)+'px)';
@@ -3244,13 +3245,21 @@ document.addEventListener('pointermove',e=>{
 document.addEventListener('pointerup',()=>{
   if(!DRAG) return; const d=DRAG; DRAG=null;
   d.pitch.querySelectorAll('.snapg').forEach(g=>g.remove());
-  if(d.moved){window.__DRAGGED=Date.now(); const hzd=TK.hz; patchPlayer(d.pid,hzd?{hx:Math.round(d.x*10)/10,hy:Math.round(d.y*10)/10}:{cx:Math.round(d.x*10)/10,cy:Math.round(d.y*10)/10});
-    /* imán: si queda alineado con otros dos o más (misma altura / misma columna), se reparten a partes iguales */
-    try{ const all=d.others.concat([{pid:d.pid,x:d.x,y:d.y}]); const mv=[];
-      const dist=(grp,ax)=>{ if(grp.length<3) return; const o=ax==='x'?'y':'x'; grp.sort((a,b)=>a[ax]-b[ax]); const a=grp[0][ax], z=grp[grp.length-1][ax]; grp.forEach((g,i)=>{ const v=Math.round((a+(z-a)*i/(grp.length-1))*10)/10; if(Math.abs(v-g[ax])>.05&&g.pid!==d.pid||(g.pid===d.pid&&Math.abs(v-g[ax])>.05)) mv.push([g.pid,ax,v]) }) };
-      if(d.sy!=null) dist(all.filter(g=>Math.abs(g.y-d.y)<.7),'x');
-      if(d.sx!=null) dist(all.filter(g=>Math.abs(g.x-d.x)<.7),'y');
-      mv.forEach(m=>{ const o={}; if(hzd) o[m[1]==='x'?'hx':'hy']=m[2]; else o[m[1]==='x'?'cx':'cy']=m[2]; patchPlayer(m[0],o) }) }catch(e){} }
+  if(d.moved){window.__DRAGGED=Date.now(); const hzd=TK.hz; patchPlayer(d.pid,hzd?{hx:Math.round(d.x*10)/10,hy:Math.round(d.y*10)/10}:{cx:Math.round(d.x*10)/10,cy:Math.round(d.y*10)/10}); S.tkSel=d.pid }
+  else{ /* clic sin arrastrar: selecciona al jugador (flechas del teclado para afinar) */
+    S.tkSel=(S.tkSel===d.pid)?null:d.pid; document.querySelectorAll('.pitch.big .tk.sel').forEach(e=>e.classList.remove('sel')); if(S.tkSel) d.tk.classList.add('sel') }
+});
+document.addEventListener('pointerdown',e=>{ if(S.tkSel&&!(e.target.closest&&e.target.closest('.pitch.big .tk'))){ S.tkSel=null; document.querySelectorAll('.pitch.big .tk.sel').forEach(x=>x.classList.remove('sel')) } },true);
+/* flechas: mueven al jugador seleccionado píxel a píxel (Mayús = más rápido); sin imán */
+document.addEventListener('keydown',e=>{
+  if(!S.tkSel||!/^Arrow(Up|Down|Left|Right)$/.test(e.key)||e.metaKey||e.ctrlKey||e.altKey) return;
+  const ae=document.activeElement; if(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) return;
+  const tk=document.querySelector('.pitch.big .tk[data-pid="'+S.tkSel+'"]'); const p=player(S.tkSel); if(!tk||!p) return;
+  const mm=/calc\(([-\d.]+)% - [\d.]+px\)/.exec(tk.style.left||''), my=/calc\(([-\d.]+)% - [\d.]+px\)/.exec(tk.style.top||''); if(!mm||!my) return;
+  e.preventDefault(); const st=e.shiftKey?10:2; let x=+mm[1], y=+my[1];
+  if(e.key==='ArrowLeft') x-=st/TK.W*100; if(e.key==='ArrowRight') x+=st/TK.W*100; if(e.key==='ArrowUp') y-=st/TK.H*100; if(e.key==='ArrowDown') y+=st/TK.H*100;
+  const c=clampTok(x,y,tokHalf(p)); x=Math.round(c.x*100)/100; y=Math.round(c.y*100)/100;
+  patchPlayer(S.tkSel,TK.hz?{hx:x,hy:y}:{cx:x,cy:y});
 });
 document.addEventListener('dblclick',e=>{
   const tk=e.target.closest&&e.target.closest('.pitch.big .tk[data-pid]'); if(!tk) return;
@@ -5894,15 +5903,15 @@ const PL_DAYS=['LUNES','MARTES','MIÉRCOLES','JUEVES','VIERNES','SÁBADO','DOMIN
 const PL_FIELDS={C2N:'Campo 2 natural',C3N:'Campo 3 natural',C3A:'Campo 3 artificial',C4A:'Campo 4 artificial'};
 const PL_CXF=[['l','Lugar'],['h','Hora de salida'],['e','Estadio del partido'],['c','Ciudad/Pueblo']];
 const PL_CAL={};
-const PL_N=5, PL_MAXS=8, PL_CONV=23, PL_MATCH=24, PL_TRAIN=25;
+const PL_BUS=1, PL_AIR=7, PL_N=5, PL_MAXS=8, PL_CONV=23, PL_MATCH=24, PL_TRAIN=25;
 const PL_HRS=['16:00','16:15','16:30','17:00','19:00'];
-const PL_DEF=()=>({mc:'',mcw:'',lab:{},days:PL_DAYS.map(()=>({sv:2,m:'',f:'',s:Array.from({length:PL_N},(_,i)=>({t:PL_HRS[i],k:-1,a:'',b:''})),mt:['',''],cx:{l:'',h:'',e:'',c:''},mo:{a:'',b:''}}))});
+const PL_DEF=()=>({mc:'',mcw:'',lab:{},days:PL_DAYS.map(()=>({sv:2,m:'',f:'',s:Array.from({length:PL_N},(_,i)=>({t:PL_HRS[i],k:-1,a:'',b:''})),mt:['',''],mk:'',cx:{l:'',h:'',e:'',c:'',r:'',t:''},mo:{a:'',b:''}}))});
 function plRaw(){ if(S.plPend&&S.plLocal) return S.plLocal; let d=null; try{d=ligaDoc().plan}catch(e){} return plSeeded(d) }
 const PL_SEED={"days":[{"cx":{"c":"","e":"","h":"","l":""},"f":"","m":"rest","mo":{"a":"","b":""},"mt":["",""],"s":[{"a":"","b":"","k":-1,"t":"9:00"},{"a":"","b":"","k":-1,"t":"9:30"},{"a":"","b":"","k":-1,"t":"9:40"},{"a":"","b":"","k":-1,"t":"10:00"},{"a":"","b":"","k":-1,"t":"10:20 + 10:30"},{"a":"","b":"","k":-1,"t":"12:00"},{"a":"","b":"","k":-1,"t":"12:00"},{"a":"","b":"","k":-1,"t":"12:30"}]},{"cx":{"c":"","e":"","h":"","l":""},"f":"","m":"rest","mo":{"a":"","b":""},"mt":["",""],"s":[{"a":"","b":"","k":-1,"t":"9:00"},{"a":"","b":"","k":-1,"t":"9:30"},{"a":"","b":"","k":-1,"t":"9:40"},{"a":"","b":"","k":-1,"t":"10:00"},{"a":"","b":"","k":-1,"t":"10:20 + 10:30"},{"a":"","b":"","k":-1,"t":"12:00"},{"a":"","b":"","k":-1,"t":"12:00"},{"a":"","b":"","k":-1,"t":"12:30"}]},{"cx":{"c":"","e":"","h":"","l":""},"f":"C3N","m":"","mo":{"a":"","b":""},"mt":["",""],"s":[{"a":"","b":"","k":21,"t":"10:30"},{"a":"","b":"","k":23,"t":"11:00"},{"a":"","b":"","k":12,"t":"9:40"},{"a":"","b":"","k":18,"t":"11:10"},{"a":"","b":"","k":26,"t":"11:50 + 12:00"},{"a":"","b":"","k":12,"t":"12:00"},{"a":"","b":"","k":19,"t":"13:30"},{"a":"","b":"","k":12,"t":"12:30"}]},{"cx":{"c":"","e":"","h":"","l":""},"f":"C2N","m":"","mo":{"a":"","b":""},"mt":["",""],"s":[{"a":"","b":"","k":21,"t":"9:00"},{"a":"","b":"","k":23,"t":"9:30"},{"a":"","b":"","k":2,"t":"9:40"},{"a":"","b":"","k":18,"t":"10:00"},{"a":"","b":"","k":26,"t":"10:20 + 10:30"},{"a":"","b":"","k":12,"t":"12:00"},{"a":"","b":"","k":19,"t":"12:00"},{"a":"","b":"","k":12,"t":"12:30"}]},{"cx":{"c":"","e":"","h":"","l":""},"f":"C3N","m":"","mo":{"a":"","b":""},"mt":["",""],"s":[{"a":"","b":"","k":21,"t":"9:00"},{"a":"","b":"","k":23,"t":"9:30"},{"a":"","b":"","k":14,"t":"9:40"},{"a":"","b":"","k":18,"t":"10:00"},{"a":"","b":"","k":26,"t":"10:20 + 10:30"},{"a":"","b":"","k":12,"t":"12:00"},{"a":"","b":"","k":19,"t":"12:00"},{"a":"","b":"","k":12,"t":"12:30"}]},{"cx":{"c":"","e":"","h":"","l":""},"f":"C3N","m":"","mo":{"a":"","b":""},"mt":["",""],"s":[{"a":"","b":"","k":21,"t":"9:00"},{"a":"","b":"","k":23,"t":"9:30"},{"a":"","b":"","k":22,"t":"9:40"},{"a":"","b":"","k":18,"t":"10:00"},{"a":"","b":"","k":26,"t":"10:20 + 10:30"},{"a":"","b":"","k":12,"t":"12:00"},{"a":"","b":"","k":12,"t":"12:00"},{"a":"","b":"","k":12,"t":"12:30"}]},{"cx":{"c":"Buñol","e":"Miniestadi","h":"","l":"Ciudad Deportiva de Buñol"},"f":"C2N","m":"match","mo":{"a":"","b":""},"mt":["10:30","12:00"],"s":[{"a":"","b":"","k":23,"t":"10:30"},{"a":"","b":"","k":24,"t":"12:00"},{"a":"","b":"","k":-1,"t":"9:40"},{"a":"","b":"","k":-1,"t":"10:00"},{"a":"","b":"","k":-1,"t":"10:20 + 10:30"},{"a":"","b":"","k":-1,"t":"12:00"},{"a":"","b":"","k":-1,"t":"12:00"},{"a":"","b":"","k":-1,"t":"12:30"}]}],"lab":{"1":{"n":"Viaje en Bus","p":"Kinepolis - Soneja"},"14":{"n":"ABP Plan de partido"},"15":{"p":"Sala de reuniones"},"17":{"p":"Fuera de vestuario"},"2":{"n":"Vídeo Post-partido"},"22":{"p":"Prensa"},"26":{"n":"Vendajes + Campo","p":"Servicios médicos"},"3":{"p":"Externa"},"6":{"p":"Servicios médicos"},"7":{"n":"Viaje en Avión","p":"Valencia - Mallorca"},"8":{"n":"Vídeo grupal"}},"mc":"21","mcw":"2026-12-07","tpl":[{"cx":{"c":"","e":"","h":"","l":""},"f":"C4A","m":"","mo":{"a":"","b":""},"mt":["",""],"s":[{"a":"","b":"","k":21,"t":"9:00"},{"a":"","b":"","k":23,"t":"9:30"},{"a":"","b":"","k":12,"t":"9:40"},{"a":"","b":"","k":18,"t":"9:40"},{"a":"","b":"","k":26,"t":"10:20 + 10:30"},{"a":"","b":"","k":12,"t":"9:40"},{"a":"","b":"","k":19,"t":"12:00"},{"a":"","b":"","k":12,"t":"9:40"}]},{"cx":{"c":"","e":"","h":"","l":""},"f":"","m":"rest","mo":{"a":"","b":""},"mt":["",""],"s":[{"a":"","b":"","k":-1,"t":"9:00"},{"a":"","b":"","k":-1,"t":"9:30"},{"a":"","b":"","k":-1,"t":"9:40"},{"a":"","b":"","k":-1,"t":"10:00"},{"a":"","b":"","k":-1,"t":"10:20 + 10:30"},{"a":"","b":"","k":-1,"t":"12:00"},{"a":"","b":"","k":-1,"t":"12:00"},{"a":"","b":"","k":-1,"t":"12:30"}]},{"cx":{"c":"","e":"","h":"","l":""},"f":"C4A","m":"","mo":{"a":"","b":""},"mt":["",""],"s":[{"a":"","b":"","k":21,"t":"9:00"},{"a":"","b":"","k":23,"t":"9:30"},{"a":"","b":"","k":2,"t":"9:40"},{"a":"","b":"","k":18,"t":"10:00"},{"a":"","b":"","k":26,"t":"10:20 + 10:30"},{"a":"","b":"","k":12,"t":"9:40"},{"a":"","b":"","k":19,"t":"12:00"},{"a":"","b":"","k":12,"t":"9:40"}]},{"cx":{"c":"","e":"","h":"","l":""},"f":"C4A","m":"","mo":{"a":"","b":""},"mt":["",""],"s":[{"a":"","b":"","k":21,"t":"9:00"},{"a":"","b":"","k":23,"t":"9:30"},{"a":"","b":"","k":12,"t":"9:40"},{"a":"","b":"","k":18,"t":"9:40"},{"a":"","b":"","k":26,"t":"10:20 + 10:30"},{"a":"","b":"","k":12,"t":"9:40"},{"a":"","b":"","k":19,"t":"12:00"},{"a":"","b":"","k":12,"t":"9:40"}]},{"cx":{"c":"","e":"","h":"","l":""},"f":"C4A","m":"","mo":{"a":"","b":""},"mt":["",""],"s":[{"a":"","b":"","k":21,"t":"9:00"},{"a":"","b":"","k":23,"t":"9:30"},{"a":"","b":"","k":14,"t":"9:40"},{"a":"","b":"","k":18,"t":"10:00"},{"a":"","b":"","k":26,"t":"10:20 + 10:30"},{"a":"","b":"","k":22,"t":"12:00"},{"a":"","b":"","k":12,"t":"9:40"},{"a":"","b":"","k":12,"t":"9:40"}]},{"cx":{"c":"","e":"","h":"","l":""},"f":"","m":"match","mo":{"a":"","b":""},"mt":["",""],"s":[{"a":"","b":"","k":-1,"t":"9:00"},{"a":"","b":"","k":-1,"t":"9:30"},{"a":"","b":"","k":-1,"t":"9:40"},{"a":"","b":"","k":-1,"t":"10:00"},{"a":"","b":"","k":-1,"t":"10:20 + 10:30"},{"a":"","b":"","k":-1,"t":"12:00"},{"a":"","b":"","k":-1,"t":"12:00"},{"a":"","b":"","k":-1,"t":"12:30"}]},{"cx":{"c":"","e":"","h":"","l":""},"f":"","m":"rest","mo":{"a":"","b":""},"mt":["",""],"s":[{"a":"","b":"","k":-1,"t":"9:00"},{"a":"","b":"","k":-1,"t":"9:30"},{"a":"","b":"","k":-1,"t":"9:40"},{"a":"","b":"","k":-1,"t":"10:00"},{"a":"","b":"","k":-1,"t":"10:20 + 10:30"},{"a":"","b":"","k":-1,"t":"12:00"},{"a":"","b":"","k":-1,"t":"12:00"},{"a":"","b":"","k":-1,"t":"12:30"}]}]};
 function plSeeded(d){ if(!(d&&typeof d==='object')) return PL_SEED; const e=x=>!x||(typeof x==='object'&&!Object.keys(x).length); const emptyDays=!Array.isArray(d.days)||d.days.every(z=>!z||((z.m==='rest'||z.m==='match')?false:!z.f&&(z.s||[]).every(q=>!q||q.k===undefined||q.k===null||q.k<0))); const o=Object.assign({},d); if(e(d.lab)) o.lab=PL_SEED.lab; if(!Array.isArray(d.tpl)) o.tpl=PL_SEED.tpl; if(!d.mc){o.mc=PL_SEED.mc; o.mcw=d.mcw||PL_SEED.mcw} if(!d.wk&&emptyDays) o.days=PL_SEED.days; return o }
 function plParseDays(src,days){
     PL_DAYS.forEach((_,i)=>{ const x=src&&src[i]; if(!x) return; const o=days[i];
-      o.m=x.m==='rest'||x.m==='match'?x.m:(x.rest?'rest':''); o.f=PL_FIELDS[x.f]?x.f:''; if(x.cx&&typeof x.cx==='object') o.cx={l:String(x.cx.l||''),h:String(x.cx.h||''),e:String(x.cx.e||''),c:String(x.cx.c||'')}; if(x.mo&&typeof x.mo==='object') o.mo={a:String(x.mo.a||''),b:String(x.mo.b||'')};
+      o.m=x.m==='rest'||x.m==='match'?x.m:(x.rest?'rest':''); o.f=PL_FIELDS[x.f]?x.f:''; if(x.cx&&typeof x.cx==='object') o.cx={l:String(x.cx.l||''),h:String(x.cx.h||''),e:String(x.cx.e||''),c:String(x.cx.c||''),r:String(x.cx.r||''),t:String(x.cx.t||'')}; o.mk=x.mk==='bus'||x.mk==='air'?x.mk:''; if(x.mo&&typeof x.mo==='object') o.mo={a:String(x.mo.a||''),b:String(x.mo.b||'')};
       { const src2=Array.isArray(x.s)?x.s:[], ok=q=>q&&typeof q==='object', cl=(q,t)=>({t:t,k:(q.k===undefined||q.k===null||q.k<0||q.k>=PL_ITEMS.length)?-1:+q.k,a:String(q.a||''),b:String(q.b||'')});
         let L;
         if(x.sv===2) L=src2.filter(ok).slice(0,PL_MAXS).map((q,j)=>cl(q,q.t===undefined?(j<PL_N?PL_HRS[j]:''):String(q.t)));
@@ -5992,7 +6001,7 @@ function plOnInput(el){
   if(f==='mc'){ d.mc=el.value.replace(/[^0-9]/g,'').slice(0,3); d.mcw=plWs() }
   else if((m=f.match(/^t:(\d):(\d)$/))) d.days[+m[1]].s[+m[2]].t=el.value;
   else if((m=f.match(/^mt:(\d):(\d)$/))) d.days[+m[1]].mt[+m[2]]=el.value;
-  else if((m=f.match(/^cx:(\d):([lhec])$/))) d.days[+m[1]].cx[m[2]]=el.value;
+  else if((m=f.match(/^cx:(\d):([lhecrt])$/))) d.days[+m[1]].cx[m[2]]=el.value;
   else if((m=f.match(/^e([ab])$/))&&S.plEdit){ const q=S.plEdit.i<0?d.days[S.plEdit.d].mo:d.days[S.plEdit.d].s[S.plEdit.i]; if(q) q[m[1]]=el.value }
   else if((m=f.match(/^lab:(\d+):([np])$/))){ const k=+m[1]; d.lab[k]=d.lab[k]||{}; d.lab[k][m[2]]=el.value; plSet(d,true); const st=document.getElementById('pl-saved'); if(st){ st.textContent='✓ Guardado'; st.classList.add('on') } return }
   else return;
@@ -6002,6 +6011,8 @@ function plTime(v){ v=String(v||''); return v.indexOf('+')>=0?v.split('+').map(a
 function plOnChange(el){
   const f=el.dataset.plf, d=plGet(); let m;
   if((m=f.match(/^k:(\d):(\d)$/))){ d.days[+m[1]].s[+m[2]].k=+el.value; plSet(d,true); render(); return }
+  if((m=f.match(/^mk:(\d)$/))){ d.days[+m[1]].mk=el.value==='bus'||el.value==='air'?el.value:''; plSet(d,true); render(); return }
+  if((m=f.match(/^cx:(\d):([rt])$/))){ const v=cvTime(el.value); d.days[+m[1]].cx[m[2]]=v; el.value=v; plSet(d,true); return }
   if((m=f.match(/^m:(\d)$/))){ plSetMode(d,+m[1],el.value); plSet(d,true); render(); return }
   if((m=f.match(/^f:(\d)$/))){ d.days[+m[1]].f=PL_FIELDS[el.value]?el.value:''; plSet(d,true); render(); return }
   if((m=f.match(/^t:(\d):(\d)$/))){ const v=plTime(el.value); d.days[+m[1]].s[+m[2]].t=v; el.value=v; plSet(d,true); return }
@@ -6012,16 +6023,17 @@ const PL_PITCH='<svg viewBox="0 0 40 26" class="plpi" aria-hidden="true"><rect x
 function plFieldSel(di,cur){ return '<select class="plsel" data-plf="f:'+di+'" aria-label="Campo de entrenamiento"><option value="">— Campo —</option>'+Object.keys(PL_FIELDS).map(k=>'<option value="'+k+'"'+(cur===k?' selected':'')+'>'+PL_FIELDS[k]+'</option>').join('')+'</select>' }
 function plModeSel(di,cur,n){ return '<div class="plmsel"><select data-plf="m:'+di+'" aria-label="Tipo de día"><option value="train"'+(cur===''?' selected':'')+'>Día de entrenamiento</option><option value="rest"'+(cur==='rest'?' selected':'')+'>Día de descanso</option><option value="match"'+(cur==='match'?' selected':'')+'>Día de partido</option></select>'+(cur===''?'<button type="button" class="pladdb" data-act="pl-addslot" data-d="'+di+'" title="Añadir un cuadro a este día"'+(n>=PL_MAXS?' disabled':'')+'>＋</button>'+(n>PL_N?'<button type="button" class="pladdb" data-act="pl-delslot" data-d="'+di+'" title="Quitar el último cuadro de este día">−</button>':''):'')+'</div>' }
 function plSplit(a){ a=String(a||''); const i=a.indexOf(' '); return (i>0&&a.length>16)?a.slice(0,i)+'\n'+a.slice(i+1):a }
-function plCell(d,di,day,row,span,k,tf,tv,si){
-  const it=k>=0?PL_ITEMS[k]:null, q=si===-1?day.mo:(si!==undefined?day.s[si]:{}), tx=it?plTxt(k,day,q,d):null, big=span>1, showT=(it&&!it.r)||(!it&&si>=0);
+function plCell(d,di,day,row,span,k,tf,tv,si,mf){
+  const it=k>=0?PL_ITEMS[k]:null, q=si===-1?day.mo:(si!==undefined?day.s[si]:{}), tx=it?(mf&&k===PL_BUS?{a:'Autobús',b:''}:mf&&k===PL_AIR?{a:'Avión',b:''}:plTxt(k,day,q,d)):null, big=span>1, showT=(it&&!it.r&&!(mf&&k===PL_BUS))||(!it&&si>=0);
   let crest='';
   if(it&&it.m){ const nm=tx.a, u=cvCrestUrl(teamByName(nm)?teamByName(nm).name:nm); crest=u?'<span class="plth" style="background-image:url(\''+esc(u)+'\')"></span>':'' }
   const ic=it?(it.m?crest:(it.i?'<img class="plth" alt="" src="'+it.i+'"'+(k===26?' style="flex:1 1 auto;width:100%;height:100%;max-height:none"':'')+'>':'')):'';
   const ed=(it&&!it.r&&si!==undefined&&k!==PL_CONV)?'<button type="button" class="pled" data-act="pl-edit" data-d="'+di+'" data-i="'+si+'" title="Editar el texto de este cuadro" aria-label="Editar texto">✎</button>':'';
-  const extra=big&&k===PL_CONV&&!plHome()?'<div class="plcx">'+PL_CXF.map(p=>'<label><span>'+p[1]+':</span><input data-plf="cx:'+di+':'+p[0]+'" data-k="plf-cx-'+di+'-'+p[0]+'" value="'+esc(day.cx[p[0]])+'" autocomplete="off" aria-label="'+p[1]+'"></label>').join('')+'</div>':'';
+  const extra=big&&mf&&k===PL_BUS?'<div class="plcx">'+[['r','Residencia'],['t','Repsol Torrent']].map(p=>'<label><span>'+p[1]+':</span><input data-plf="cx:'+di+':'+p[0]+'" data-k="plf-cx-'+di+'-'+p[0]+'" value="'+esc(day.cx[p[0]]||'')+'" placeholder="--:--" maxlength="5" inputmode="numeric" autocomplete="off" aria-label="'+p[1]+'"></label>').join('')+'</div>':'';
+  const mkSel=mf&&!plHome()?'<select class="plsel" data-plf="mk:'+di+'" aria-label="Salida del partido"><option value=""'+(k===PL_CONV?' selected':'')+'>Convocatoria</option><option value="bus"'+(k===PL_BUS?' selected':'')+'>Autobús</option><option value="air"'+(k===PL_AIR?' selected':'')+'>Avión</option></select>':'';
   return '<div class="pls'+(big?' big':'')+(it&&it.m?' pm':'')+(it&&si>=0&&day.s[si+1]&&(day.s[si+1].k<0||(PL_ITEMS[day.s[si+1].k]&&PL_ITEMS[day.s[si+1].k].r))?' plclz':'')+((showT)?'':' vac')+'" style="grid-row:'+row+'/span '+span+(it&&it.c?';--sc:'+it.c:'')+'">'+(showT?'<input class="plt" data-plf="'+tf+'" data-k="plf-'+tf.replace(/:/g,'-')+'" value="'+esc(tv)+'" placeholder="--:--" maxlength="13" inputmode="numeric" autocomplete="off" aria-label="Hora">':'')
     +'<div class="plb'+(it?'':' emp')+'">'+(it?(it.r?'<b class="plx2">X</b>':ic+(k===26?'':'<span class="pltx"><b>'+esc(plSplit(tx.a)).replace(/\n/g,'<br>')+'</b>'+(tx.b?'<small>'+(it.m?esc(tx.b):'('+esc(tx.b)+')')+'</small>':'')+'</span>')):'<span class="pladd">＋</span>')
-    +extra+(si>=0?'<select class="plsel" data-plf="k:'+di+':'+si+'" aria-label="Actividad">'+plOpts(k,d)+'</select>':'')+ed+'</div></div>';
+    +extra+mkSel+(si>=0?'<select class="plsel" data-plf="k:'+di+':'+si+'" aria-label="Actividad">'+plOpts(k,d)+'</select>':'')+ed+'</div></div>';
 }
 function viewPlan(){
   const d=plGet(), ws=plWs(), dis=S.downloads?'':' disabled title="Esta vista no permite guardar archivos"';
@@ -6030,7 +6042,7 @@ function viewPlan(){
     let body='';
     const strip=lab=>'<div class="plbar2" style="grid-row:1">'+lab+'</div>';
     if(day.m==='rest') body=strip('DESCANSO')+'<div class="plrest" style="grid-row:2/'+(PL_N+2)+'"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 42A36 36 0 0 1 78 24"/><path d="M84 58A36 36 0 0 1 22 76"/><path d="M80 12v14H66M20 88V74h14"/></g><path d="M54 24 36 54h12l-4 24 20-32H52z" fill="#111"/></svg></div>';
-    else if(day.m==='match') body=strip('PARTIDO')+plCell(d,di,day,2,3,PL_CONV,'mt:'+di+':0',day.mt[0])+plCell(d,di,day,5,3,PL_MATCH,'mt:'+di+':1',day.mt[1],-1);
+    else if(day.m==='match') body=strip('PARTIDO')+plCell(d,di,day,2,3,(plHome()||!day.mk)?PL_CONV:(day.mk==='bus'?PL_BUS:PL_AIR),'mt:'+di+':0',day.mt[0],undefined,1)+plCell(d,di,day,5,3,PL_MATCH,'mt:'+di+':1',day.mt[1],-1);
     else body='<div class="pls plfd" style="grid-row:1"><div class="plt plcap">CAMPO</div><div class="plb">'+PL_PITCH+'<span class="pltx"><b>'+(day.f?esc(PL_FIELDS[day.f]):'')+'</b></span>'+(day.f?'':'<span class="pladd">＋</span>')+plFieldSel(di,day.f)+'</div></div>'
       +day.s.map((q,i)=>plCell(d,di,day,i+2,1,q.k,'t:'+di+':'+i,q.t,i)).join('');
     return '<section class="plday"><h3>'+PL_DAYS[di]+'<span class="pldt">'+plDayDate(ws,di)+'</span></h3>'+plModeSel(di,day.m,day.s.length)+'<div class="plcol'+(day.m?' alt':'')+'" style="--R:'+(day.m?PL_N+1:1+day.s.length)+'">'+body+'</div></section>';
@@ -6091,7 +6103,7 @@ function plWrap(x,txt,maxw){ const out=[]; String(txt).split('\n').forEach(par=>
 async function plDraw(){
   const cv=document.getElementById('pl-canvas'); if(!cv) return;
   const d=plGet(), ws=plWs(), wm=plWeekMatch(ws)||{}, E=cvEff();
-  const need=new Set(); d.days.forEach(day=>{ if(day.m==='match'){ need.add(PL_CONV); need.add(PL_MATCH) } else if(!day.m) day.s.forEach(q=>{ if(q.k>=0) need.add(q.k) }) });
+  const need=new Set(); d.days.forEach(day=>{ if(day.m==='match'){ need.add(PL_CONV); need.add(PL_BUS); need.add(PL_AIR); need.add(PL_MATCH) } else if(!day.m) day.s.forEach(q=>{ if(q.k>=0) need.add(q.k) }) });
   const imgs={}; await Promise.all([...need].map(async k=>{ imgs[k]=await plIcon(k) }));
   const lev=await cvLoad(cvCrestUrl('Levante U.D.'));
   const rv=wm.rival||E.rival, rcrest=rv?await cvLoad(cvCrestUrl(teamByName(rv)?teamByName(rv).name:rv)):null;
@@ -6117,11 +6129,11 @@ async function plDraw(){
   const fmtT=t=>t?String(t).split(' + ').map(a=>a+'h').join(' + '):'--:--h', bar=(a,b,w,txt)=>{ x.fillStyle='#666'; x.fillRect(a,b,w,BAR); x.fillStyle='#fff'; x.textAlign='center'; x.font=F(700,21); x.textBaseline='middle'; x.fillText(txt,a+w/2,b+BAR/2+1) };
   const pitch=(a,b,w,h)=>{ x.strokeStyle='#2F4A93'; x.lineWidth=3; x.strokeRect(a,b,w,h); x.beginPath(); x.moveTo(a+w/2,b); x.lineTo(a+w/2,b+h); x.stroke(); x.beginPath(); x.arc(a+w/2,b+h/2,h*0.2,0,7); x.stroke(); x.strokeRect(a,b+h*0.28,w*0.16,h*0.44); x.strokeRect(a+w*0.84,b+h*0.28,w*0.16,h*0.44) };
   /* un cuadro: barra de hora + caja con franja, icono y texto */
-  const cell=(X0,y,hh,k,t,day,q,mx)=>{
-    const it=PL_ITEMS[k]; if(!it) return; const nb=it.r?0:BAR; if(!it.r) bar(X0,y,CW,fmtT(t));
+  const cell=(X0,y,hh,k,t,day,q,mx,mf)=>{
+    const it=PL_ITEMS[k]; if(!it) return; const noT=it.r||(mf&&k===PL_BUS); const nb=noT?0:BAR; if(!noT) bar(X0,y,CW,fmtT(t));
     const by=y+nb, bh=hh-nb, big=hh>RH*1.5;
     if(it.c){ x.fillStyle=it.c; x.fillRect(X0,by,22,bh) }
-    const cxm=X0+CW/2+(it.c?10:0), aw=CW-(it.c?52:24), tx=plTxt(k,day,q,d);
+    const cxm=X0+CW/2+(it.c?10:0), aw=CW-(it.c?52:24), tx=mf&&k===PL_BUS?{a:'Autobús',b:''}:mf&&k===PL_AIR?{a:'Avión',b:''}:plTxt(k,day,q,d);
     if(big&&it.m){ x.fillStyle='#111'; x.fillRect(X0,by+bh-3,CW,3) }
     if(it.r){ x.fillStyle='#111'; x.font=F(800,24); x.textAlign='center'; x.textBaseline='middle'; x.fillText('X',X0+(it.c?22:0)+(CW-(it.c?22:0))/2,by+bh/2+2); return }
     if(k===26){ const im0=imgs[k]; if(im0){ const tt=cvTrim(im0), ax=X0+(it.c?22:0)+6, aw2=CW-(it.c?22:0)-12, kk=Math.min(aw2/tt.w,(bh-10)/tt.h), w=tt.w*kk, h=tt.h*kk; x.drawImage(tt.src,tt.x,tt.y,tt.w,tt.h,ax+(aw2-w)/2,by+(bh-h)/2,w,h) } return }
@@ -6155,8 +6167,8 @@ async function plDraw(){
       x.fillStyle='#111'; x.beginPath(); x.moveTo(cx0+8,cy0-40); x.lineTo(cx0-22,cy0+6); x.lineTo(cx0-2,cy0+6); x.lineTo(cx0-10,cy0+40); x.lineTo(cx0+22,cy0-8); x.lineTo(cx0+2,cy0-8); x.closePath(); x.fill();
     } else if(day.m==='match'){
       bar(X0,Y0,CW,'PARTIDO');
-      const cxl=plHome()?'':PL_CXF.filter(p=>day.cx[p[0]]).map(p=>p[1]+': '+day.cx[p[0]]).join('\n');
-      const mh=(colH-BAR)/2; cell(X0,Y0+BAR,mh,PL_CONV,day.mt[0],day,{},cxl);
+      const k0=(plHome()||!day.mk)?PL_CONV:(day.mk==='bus'?PL_BUS:PL_AIR), cxl=k0===PL_BUS?'Residencia: '+(day.cx.r||'--:--')+'\nRepsol Torrent: '+(day.cx.t||'--:--'):'';
+      const mh=(colH-BAR)/2; cell(X0,Y0+BAR,mh,k0,day.mt[0],day,{},cxl,1);
       cell(X0,Y0+BAR+mh,mh,PL_MATCH,day.mt[1],day,day.mo,'');
     } else {
       if(day.f){ bar(X0,Y0,CW,'CAMPO'); x.fillStyle='#EEF2FA'; x.fillRect(X0,Y0+BAR,CW,RH-BAR);
