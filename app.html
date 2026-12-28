@@ -6024,15 +6024,15 @@ function plFieldSel(di,cur){ return '<select class="plsel" data-plf="f:'+di+'" a
 function plModeSel(di,cur,n){ return '<div class="plmsel"><select data-plf="m:'+di+'" aria-label="Tipo de día"><option value="train"'+(cur===''?' selected':'')+'>Día de entrenamiento</option><option value="rest"'+(cur==='rest'?' selected':'')+'>Día de descanso</option><option value="match"'+(cur==='match'?' selected':'')+'>Día de partido</option></select>'+(cur===''?'<button type="button" class="pladdb" data-act="pl-addslot" data-d="'+di+'" title="Añadir un cuadro a este día"'+(n>=PL_MAXS?' disabled':'')+'>＋</button>'+(n>PL_N?'<button type="button" class="pladdb" data-act="pl-delslot" data-d="'+di+'" title="Quitar el último cuadro de este día">−</button>':''):'')+'</div>' }
 function plSplit(a){ a=String(a||''); const i=a.indexOf(' '); return (i>0&&a.length>16)?a.slice(0,i)+'\n'+a.slice(i+1):a }
 function plCell(d,di,day,row,span,k,tf,tv,si,mf){
-  const it=k>=0?PL_ITEMS[k]:null, q=si===-1?day.mo:(si!==undefined?day.s[si]:{}), tx=it?(mf&&k===PL_BUS?{a:'Autobús',b:''}:mf&&k===PL_AIR?{a:'Avión',b:''}:plTxt(k,day,q,d)):null, big=span>1, showT=(it&&!it.r&&!(mf&&k===PL_BUS))||(!it&&si>=0);
+  const it=k>=0?PL_ITEMS[k]:null, q=si===-1?day.mo:(si!==undefined?day.s[si]:{}), tx=it?(mf&&k===PL_BUS?{a:'Autobús',b:'Plan de viaje'}:mf&&k===PL_AIR?{a:'Avión',b:'Plan de viaje'}:plTxt(k,day,q,d)):null, big=span>1, showT=(it&&!it.r)||(!it&&si>=0);
   let crest='';
   if(it&&it.m){ const nm=tx.a, u=cvCrestUrl(teamByName(nm)?teamByName(nm).name:nm); crest=u?'<span class="plth" style="background-image:url(\''+esc(u)+'\')"></span>':'' }
   const ic=it?(it.m?crest:(it.i?'<img class="plth" alt="" src="'+it.i+'"'+(k===26?' style="flex:1 1 auto;width:100%;height:100%;max-height:none"':'')+'>':'')):'';
   const ed=(it&&!it.r&&si!==undefined&&k!==PL_CONV)?'<button type="button" class="pled" data-act="pl-edit" data-d="'+di+'" data-i="'+si+'" title="Editar el texto de este cuadro" aria-label="Editar texto">✎</button>':'';
-  const extra=big&&mf&&k===PL_BUS?'<div class="plcx">'+[['r','Residencia'],['t','Repsol Torrent']].map(p=>'<label><span>'+p[1]+':</span><input data-plf="cx:'+di+':'+p[0]+'" data-k="plf-cx-'+di+'-'+p[0]+'" value="'+esc(day.cx[p[0]]||'')+'" placeholder="--:--" maxlength="5" inputmode="numeric" autocomplete="off" aria-label="'+p[1]+'"></label>').join('')+'</div>':'';
+  const extra=false&&big&&mf&&k===PL_BUS?'<div class="plcx">'+[['r','Residencia'],['t','Repsol Torrent']].map(p=>'<label><span>'+p[1]+':</span><input data-plf="cx:'+di+':'+p[0]+'" data-k="plf-cx-'+di+'-'+p[0]+'" value="'+esc(day.cx[p[0]]||'')+'" placeholder="--:--" maxlength="5" inputmode="numeric" autocomplete="off" aria-label="'+p[1]+'"></label>').join('')+'</div>':'';
   const mkSel=mf&&!plHome()?'<select class="plsel" data-plf="mk:'+di+'" aria-label="Salida del partido"><option value=""'+(k===PL_CONV?' selected':'')+'>Convocatoria</option><option value="bus"'+(k===PL_BUS?' selected':'')+'>Autobús</option><option value="air"'+(k===PL_AIR?' selected':'')+'>Avión</option></select>':'';
   return '<div class="pls'+(big?' big':'')+(it&&it.m?' pm':'')+(it&&si>=0&&day.s[si+1]&&(day.s[si+1].k<0||(PL_ITEMS[day.s[si+1].k]&&PL_ITEMS[day.s[si+1].k].r))?' plclz':'')+((showT)?'':' vac')+'" style="grid-row:'+row+'/span '+span+(it&&it.c?';--sc:'+it.c:'')+'">'+(showT?'<input class="plt" data-plf="'+tf+'" data-k="plf-'+tf.replace(/:/g,'-')+'" value="'+esc(tv)+'" placeholder="--:--" maxlength="13" inputmode="numeric" autocomplete="off" aria-label="Hora">':'')
-    +'<div class="plb'+(it?'':' emp')+'">'+(it?(it.r?'<b class="plx2">X</b>':ic+(k===26?'':'<span class="pltx"><b>'+esc(plSplit(tx.a)).replace(/\n/g,'<br>')+'</b>'+(tx.b?'<small>'+(it.m?esc(tx.b):'('+esc(tx.b)+')')+'</small>':'')+'</span>')):'<span class="pladd">＋</span>')
+    +'<div class="plb'+(it?'':' emp')+'">'+(it?(it.r?'<b class="plx2">X</b>':ic+(k===26?'':'<span class="pltx"><b>'+esc(plSplit(tx.a)).replace(/\n/g,'<br>')+'</b>'+(tx.b?'<small>'+((it.m||mf)?esc(tx.b):'('+esc(tx.b)+')')+'</small>':'')+'</span>')):'<span class="pladd">＋</span>')
     +extra+mkSel+(si>=0?'<select class="plsel" data-plf="k:'+di+':'+si+'" aria-label="Actividad">'+plOpts(k,d)+'</select>':'')+ed+'</div></div>';
 }
 function viewPlan(){
@@ -6130,10 +6130,10 @@ async function plDraw(){
   const pitch=(a,b,w,h)=>{ x.strokeStyle='#2F4A93'; x.lineWidth=3; x.strokeRect(a,b,w,h); x.beginPath(); x.moveTo(a+w/2,b); x.lineTo(a+w/2,b+h); x.stroke(); x.beginPath(); x.arc(a+w/2,b+h/2,h*0.2,0,7); x.stroke(); x.strokeRect(a,b+h*0.28,w*0.16,h*0.44); x.strokeRect(a+w*0.84,b+h*0.28,w*0.16,h*0.44) };
   /* un cuadro: barra de hora + caja con franja, icono y texto */
   const cell=(X0,y,hh,k,t,day,q,mx,mf)=>{
-    const it=PL_ITEMS[k]; if(!it) return; const noT=it.r||(mf&&k===PL_BUS); const nb=noT?0:BAR; if(!noT) bar(X0,y,CW,fmtT(t));
+    const it=PL_ITEMS[k]; if(!it) return; const noT=it.r; const nb=noT?0:BAR; if(!noT) bar(X0,y,CW,fmtT(t));
     const by=y+nb, bh=hh-nb, big=hh>RH*1.5;
     if(it.c){ x.fillStyle=it.c; x.fillRect(X0,by,22,bh) }
-    const cxm=X0+CW/2+(it.c?10:0), aw=CW-(it.c?52:24), tx=mf&&k===PL_BUS?{a:'Autobús',b:''}:mf&&k===PL_AIR?{a:'Avión',b:''}:plTxt(k,day,q,d);
+    const cxm=X0+CW/2+(it.c?10:0), aw=CW-(it.c?52:24), tx=mf&&k===PL_BUS?{a:'Autobús',b:'Plan de viaje'}:mf&&k===PL_AIR?{a:'Avión',b:'Plan de viaje'}:plTxt(k,day,q,d);
     if(big&&it.m){ x.fillStyle='#111'; x.fillRect(X0,by+bh-3,CW,3) }
     if(it.r){ x.fillStyle='#111'; x.font=F(800,24); x.textAlign='center'; x.textBaseline='middle'; x.fillText('X',X0+(it.c?22:0)+(CW-(it.c?22:0))/2,by+bh/2+2); return }
     if(k===26){ const im0=imgs[k]; if(im0){ const tt=cvTrim(im0), ax=X0+(it.c?22:0)+6, aw2=CW-(it.c?22:0)-12, kk=Math.min(aw2/tt.w,(bh-10)/tt.h), w=tt.w*kk, h=tt.h*kk; x.drawImage(tt.src,tt.x,tt.y,tt.w,tt.h,ax+(aw2-w)/2,by+(bh-h)/2,w,h) } return }
@@ -6146,7 +6146,7 @@ async function plDraw(){
       const th2=NL.length*(f2+4)+PLn.length*(fp+4), tcx=tx0+av/2; let y2=by+(bh-th2)/2; x.fillStyle='#111'; x.textAlign='center'; x.textBaseline='top';
       x.font=F(800,f2); NL.forEach(s=>{ x.fillText(s,tcx,y2); y2+=f2+4 }); x.font=F(500,fp); PLn.forEach(s=>{ x.fillText(s,tcx,y2); y2+=fp+4 }); return }
     let fs=big?22:20; x.font=F(700,fs); while(fs>16&&x.measureText(tx.a).width>aw){ fs--; x.font=F(700,fs) }
-    const lines=[]; plWrap(x,tx.a,aw).forEach(s=>lines.push([s,700])); if(tx.b) plWrap(x,(it.m?tx.b:'('+tx.b+')'),aw).forEach(s=>lines.push([s,700]));
+    const lines=[]; plWrap(x,tx.a,aw).forEach(s=>lines.push([s,700])); if(tx.b) plWrap(x,((it.m||mf)?tx.b:'('+tx.b+')'),aw).forEach(s=>lines.push([s,700]));
     x.font=F(500,big?18:fs); if(mx) plWrap(x,mx,aw).forEach(s=>{ if(s) lines.push([s,500]) });
     const lh=fs+5, th=lines.length*lh, IH=big?Math.min(110,bh*0.30):Math.min(52,bh*0.42), IW=big?150:86;
     let im=it.m?rcrest:imgs[k];
@@ -6167,7 +6167,7 @@ async function plDraw(){
       x.fillStyle='#111'; x.beginPath(); x.moveTo(cx0+8,cy0-40); x.lineTo(cx0-22,cy0+6); x.lineTo(cx0-2,cy0+6); x.lineTo(cx0-10,cy0+40); x.lineTo(cx0+22,cy0-8); x.lineTo(cx0+2,cy0-8); x.closePath(); x.fill();
     } else if(day.m==='match'){
       bar(X0,Y0,CW,'PARTIDO');
-      const k0=(plHome()||!day.mk)?PL_CONV:(day.mk==='bus'?PL_BUS:PL_AIR), cxl=k0===PL_BUS?'Residencia: '+(day.cx.r||'--:--')+'\nRepsol Torrent: '+(day.cx.t||'--:--'):'';
+      const k0=(plHome()||!day.mk)?PL_CONV:(day.mk==='bus'?PL_BUS:PL_AIR), cxl='';
       const mh=(colH-BAR)/2; cell(X0,Y0+BAR,mh,k0,day.mt[0],day,{},cxl,1);
       cell(X0,Y0+BAR+mh,mh,PL_MATCH,day.mt[1],day,day.mo,'');
     } else {
