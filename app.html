@@ -476,7 +476,7 @@ body .kc.rpk>div{min-height:120px!important;padding:12px 6px 10px!important}
 
 /* Formato 2: copia exacta del formato 1; los cambios nuevos se escriben con el prefijo .f2 */
 .pitch.big{width:620px;height:860px;margin:0 auto;flex:none}
-.pl-sheet.hz{width:1123px;height:794px}.pl-sheet.hz .tk{width:147px}.pl-sheet.hz .tk .ph{width:87px;height:87px}.pl-sheet.hz .tk .num,.pl-sheet.hz .tk .fb{min-width:32px;height:32px;border-radius:16px;font-size:17.8px;line-height:29px}.pl-sheet.hz .tk .nm{font-size:17.8px;line-height:24px;max-width:147px}.pl-sheet.hz .tk.coach{width:100px}
+.pl-sheet.hz{width:1123px;height:794px;padding:16px 18px;gap:6px}.pl-sheet.hz .tk{width:109px}.pl-sheet.hz .tk .ph{width:65px;height:65px}.pl-sheet.hz .tk .num,.pl-sheet.hz .tk .fb{min-width:24px;height:24px;border-radius:12px;font-size:13.2px;line-height:21px}.pl-sheet.hz .tk .nm{font-size:13.2px;line-height:18px;max-width:109px}.pl-lower{display:grid;grid-template-columns:1fr;gap:16px;align-items:start;margin-bottom:12px}.pl-lower>div{min-width:0}@media screen and (min-width:1181px){.pl-lower{grid-template-columns:var(--tw,47%) minmax(0,1fr)}}.pl-sheet.hz .tk.coach{width:100px}
 .ori{display:inline-flex;gap:4px;margin-right:6px}
 .pl-split.hz{grid-template-columns:1fr!important}
 .pitch.big svg.bg{width:100%;height:100%}
@@ -1318,7 +1318,7 @@ function cardHTML2(p,stat){
 /* ---------- pestaña Plantilla (formato 2): jugadores sobre el campo ---------- */
 /* límites del campo para la plantilla: foto y nombre siempre dentro de las líneas (campo 620x860, líneas a ~18/16 px) */
 const TK={W:746,H:1005,lx:0,ly:0,r:38,off:8,z:1,hz:false};
-function setTK(W,H,hz){TK.hz=!!hz;TK.z=hz?1.15:1;TK.r=38*TK.z;TK.W=W;TK.H=H;TK.lx=hz?W*2/105+3:W*2/68+3;TK.ly=hz?H*2/68+3:H*2/105+3}
+function setTK(W,H,hz){TK.hz=!!hz;TK.z=hz?0.85:1;TK.r=38*TK.z;TK.W=W;TK.H=H;TK.lx=hz?W*2/105+3:W*2/68+3;TK.ly=hz?H*2/68+3:H*2/105+3}
 setTK(746,1005);
 function tokHalf(p){let nm=shortOf(p); if(nm.length>12) nm=nm.slice(0,11)+'…'; return Math.min(64*TK.z,Math.max(TK.r,(nm.length*10.6*TK.z+14)/2))}
 function clampTok(xp,yp,half){
@@ -1386,7 +1386,7 @@ function coachPanel(t){
 }
 /* en horizontal, separa a los jugadores colocados por la vertical que se solapan (los que tienen posición propia no se mueven) */
 function campoRelax(items){
-  const W=TK.W,H=TK.H, bx=150, by=136;
+  const W=TK.W,H=TK.H, bx=130*TK.z, by=118*TK.z;
   items.forEach(it=>{ const c=clampTok(it.x,it.y,tokHalf(it.p)); it.x=c.x; it.y=c.y });
   for(let k=0;k<80;k++){ let moved=false;
     for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){
@@ -1403,7 +1403,7 @@ function campoSheet(t){
   const ps=teamPlayers().filter(p=>!p.noCampo); const groups={}; const bench=[]; let toks=''; const items=[];
   /* el campo ocupa todo el hueco de la hoja (794x1123): 746 de ancho y hasta abajo; si hay jugadores sin posición se deja sitio al recuadro */
   const nBench=ps.filter(p=>!(typeof p.cx==='number'&&typeof p.cy==='number')&&!posSpot(p.pos)).length;
-  const hz=S.campoO==='h'; if(hz) setTK(1075,nBench?546:676,true); else setTK(746,nBench?873:1005,false);
+  const hz=S.campoO==='h'; if(hz) setTK(1087,nBench?568:698,true); else setTK(746,nBench?873:1005,false);
   const hasXY=p=>typeof p.cx==='number'&&typeof p.cy==='number';
   const place=(p,x,y)=>{const c=clampTok(x,y,tokHalf(p));return tokenHTML(p,'left:calc('+c.x.toFixed(1)+'% - '+(64*TK.z).toFixed(1)+'px);top:calc('+c.y.toFixed(1)+'% - '+(46*TK.z).toFixed(1)+'px)')};
   ps.forEach(p=>{
@@ -1416,9 +1416,9 @@ function campoSheet(t){
     g.list.forEach((p,i)=>{
       let x=s.x, y=s.y;
       if(hz){
-        const stX=152/TK.W*100;
+        const stX=132*TK.z/TK.W*100;
         const yMin=(TK.ly+TK.r+TK.off)/TK.H*100, yMax=(TK.H-TK.ly-(TK.r+23*TK.z)+TK.off)/TK.H*100;
-        const stY=Math.min(136/TK.H*100,(yMax-yMin)/Math.max(1,per-1));
+        const stY=Math.min(118*TK.z/TK.H*100,(yMax-yMin)/Math.max(1,per-1));
         const xMin=(TK.lx+64*TK.z)/TK.W*100, xMax=(TK.W-TK.lx-64*TK.z)/TK.W*100;
         x=100-s.y; y=yMin+(s.x-11)/78*(yMax-yMin);
         if(s.m==='row'){ const r=Math.floor(i/per), idx=i%per, cnt=Math.min(per,n-r*per); y+=(idx-(cnt-1)/2)*stY; x=x-up*r*stX }
@@ -1548,9 +1548,12 @@ function viewCampo(){
   let h='<div class="sheet-tools" style="margin-top:0"><h2>Plantilla de '+esc(t.name)+' sobre el campo</h2><div class="btns"><span class="ori" role="group" aria-label="Orientación de la hoja"><button class="btn'+(S.campoO==='h'?'':' primary')+'" data-act="campo-o" data-v="v">⬍ Vertical</button><button class="btn'+(S.campoO==='h'?' primary':'')+'" data-act="campo-o" data-v="h">⬌ Horizontal</button></span><button class="btn" data-act="reset-campo">Recolocar por posición</button><button class="btn" data-act="exp-campo-png"'+dis+'>Guardar imagen</button><button class="btn primary" data-act="exp-campo-pdf"'+dis+'>Guardar PDF</button></div></div>';
   h+=coachPanel(t);
   const hzv=S.campoO==='h'; h+='<div class="pl-split'+(hzv?' hz':'')+'" style="--tw:'+(474+nameColW()+78+40)+'px"><div class="pl-fieldcol"><div class="sheetwrap" id="sheetwrap"><div class="fit" id="fit"><div class="scaler" id="scaler" data-w="'+(hzv?1123:794)+'" data-h="'+(hzv?794:1123)+'" style="width:'+(hzv?1123:794)+'px;height:'+(hzv?794:1123)+'px">'+campoSheet(t)+'</div></div></div></div>';
-  h+='<div class="pl-tablecol">'+completarPanel(t)+bajasHTML()+'</div></div>';
+  if(hzv) h+='</div>';   /* horizontal: la tabla va debajo, a la izquierda, y las fotos a su derecha */
+  let phHTML=''; try{ const cod0=ffCodOf(t); if(cod0&&S.loaded.actas&&S.loaded.ffcv) phHTML=photosHTML(statsFor(cod0),cod0) }catch(e){}
+  if(hzv) h+='<div class="pl-lower" style="--tw:'+(474+nameColW()+78+40)+'px"><div class="pl-tablecol">'+completarPanel(t)+bajasHTML()+'</div><div class="pl-photocol">'+phHTML+'</div></div>';
+  else h+='<div class="pl-tablecol">'+completarPanel(t)+bajasHTML()+'</div></div>';
   h+='<p class="hint" style="margin-bottom:18px">Cada jugador se coloca solo según su posición en las actas (dato de la pestaña Estadísticas). Puedes arrastrar a cualquiera para afinar su sitio (doble clic sobre él lo devuelve a su posición). Los que no tienen posición aparecen abajo; su posición sale de las actas; si falta, no aparece en ellas. «Recolocar por posición» deja a todos en su sitio automático.</p>';
-  try{ const cod=ffCodOf(t); if(cod&&S.loaded.actas&&S.loaded.ffcv) h+=photosHTML(statsFor(cod),cod) }catch(e){}
+  if(!hzv) h+=phHTML;
   return h;
 }
 
@@ -5914,7 +5917,7 @@ function plGet(){
   if(r){ d.mc=String(r.mc||''); d.mcw=String(r.mcw||''); if(r.lab&&typeof r.lab==='object') d.lab=JSON.parse(JSON.stringify(r.lab));
     if(r.wk&&typeof r.wk==='object') Object.keys(r.wk).forEach(k=>{ const w=r.wk[k]; if(w&&Array.isArray(w.days)) d.wk[k]={days:plParseDays(w.days,PL_DEF().days)} });
     else if(Array.isArray(r.days)){ const lk=r.mcw||plBase(); d.wk[lk]={days:plParseDays(r.days,PL_DEF().days)} }
-    if(Array.isArray(r.tpl)) d.tpl=plParseDays(r.tpl,PL_DEF().days);
+    if(Array.isArray(r.tpl)&&r.tpl.some(z=>z&&z.sv===2)) d.tpl=plParseDays(r.tpl,PL_DEF().days);   /* el microciclo tipo antiguo (8 huecos) se descarta: sale el nuevo en blanco */
   }
   if(d.wk[key]) d.days=d.wk[key].days; else d.wk[key]={days:d.days};
   if(S.plTpl) return Object.assign({},d,{days:d.tpl||PL_DEF().days,_real:d});
@@ -6027,7 +6030,7 @@ function viewPlan(){
     let body='';
     const strip=lab=>'<div class="plbar2" style="grid-row:1">'+lab+'</div>';
     if(day.m==='rest') body=strip('DESCANSO')+'<div class="plrest" style="grid-row:2/'+(PL_N+2)+'"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 42A36 36 0 0 1 78 24"/><path d="M84 58A36 36 0 0 1 22 76"/><path d="M80 12v14H66M20 88V74h14"/></g><path d="M54 24 36 54h12l-4 24 20-32H52z" fill="#111"/></svg></div>';
-    else if(day.m==='match') body=strip('PARTIDO')+plCell(d,di,day,2,2,PL_CONV,'mt:'+di+':0',day.mt[0])+plCell(d,di,day,4,2,PL_MATCH,'mt:'+di+':1',day.mt[1],-1);
+    else if(day.m==='match') body=strip('PARTIDO')+plCell(d,di,day,2,3,PL_CONV,'mt:'+di+':0',day.mt[0])+plCell(d,di,day,5,3,PL_MATCH,'mt:'+di+':1',day.mt[1],-1);
     else body='<div class="pls plfd" style="grid-row:1"><div class="plt plcap">CAMPO</div><div class="plb">'+PL_PITCH+'<span class="pltx"><b>'+(day.f?esc(PL_FIELDS[day.f]):'')+'</b></span>'+(day.f?'':'<span class="pladd">＋</span>')+plFieldSel(di,day.f)+'</div></div>'
       +day.s.map((q,i)=>plCell(d,di,day,i+2,1,q.k,'t:'+di+':'+i,q.t,i)).join('');
     return '<section class="plday"><h3>'+PL_DAYS[di]+'<span class="pldt">'+plDayDate(ws,di)+'</span></h3>'+plModeSel(di,day.m,day.s.length)+'<div class="plcol'+(day.m?' alt':'')+'" style="--R:'+(day.m?PL_N+1:1+day.s.length)+'">'+body+'</div></section>';
@@ -6064,8 +6067,12 @@ document.addEventListener('mousedown',e=>{
   if(S.view!=='plan'||S.plLab||S.plEdit) return; const t=e.target&&e.target.closest?e.target.closest('[data-plf]'):null; const m=t&&String(t.dataset.plf).match(/^(k|t):(\d):(\d)$/); if(!m) return;
   const sel={d:+m[2],i:+m[3]}, same=S.plSel&&S.plSel.d===sel.d&&S.plSel.i===sel.i, d=plGet(), q=d.days[sel.d]&&d.days[sel.d].s[sel.i];
   S.plSel=sel; plMark();
-  if(m[1]==='k'&&q&&q.k>=0&&!same){ e.preventDefault(); const a=document.activeElement; if(a&&a.blur) a.blur(); if(!S.plHint){ S.plHint=true; toast('Cuadro seleccionado: Cmd+C para copiarlo, Cmd+V para pegarlo en otro. Púlsalo otra vez para cambiar su actividad.') } }
+  if(m[1]==='k'&&!window.__MOB){ e.preventDefault(); const a=document.activeElement; if(a&&a.blur) a.blur(); if(!S.plHint){ S.plHint=true; toast('Un clic selecciona el cuadro (Cmd+C copiar, Cmd+V pegar, Supr borrar). Doble clic para cambiar su actividad.') } }
 },true);
+document.addEventListener('dblclick',e=>{
+  if(S.view!=='plan'||S.plLab||S.plEdit||window.__MOB) return; const t=e.target&&e.target.closest?e.target.closest('select[data-plf^="k:"]'):null; if(!t) return;
+  try{ t.focus(); if(t.showPicker) t.showPicker() }catch(_){ }
+});
 document.addEventListener('keydown',e=>{
   if((e.key==='Delete'||e.key==='Backspace')&&S.view==='plan'&&!S.plLab&&!S.plEdit&&S.plSel&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
     const ae=document.activeElement; if(!(ae&&(ae.tagName==='TEXTAREA'||(ae.tagName==='INPUT'&&ae.type!=='button')))){
@@ -6149,8 +6156,8 @@ async function plDraw(){
     } else if(day.m==='match'){
       bar(X0,Y0,CW,'PARTIDO');
       const cxl=plHome()?'':PL_CXF.filter(p=>day.cx[p[0]]).map(p=>p[1]+': '+day.cx[p[0]]).join('\n');
-      cell(X0,Y0+BAR,RH*2,PL_CONV,day.mt[0],day,{},cxl);
-      cell(X0,Y0+BAR+RH*2,RH*2,PL_MATCH,day.mt[1],day,day.mo,'');
+      const mh=(colH-BAR)/2; cell(X0,Y0+BAR,mh,PL_CONV,day.mt[0],day,{},cxl);
+      cell(X0,Y0+BAR+mh,mh,PL_MATCH,day.mt[1],day,day.mo,'');
     } else {
       if(day.f){ bar(X0,Y0,CW,'CAMPO'); x.fillStyle='#EEF2FA'; x.fillRect(X0,Y0+BAR,CW,RH-BAR);
         const bh=RH-BAR, ph=Math.min(54,bh*0.4), pw=ph*1.6, fs0=20, py=Y0+BAR+(bh-(ph+8+fs0))/2; pitch(X0+CW/2-pw/2,py,pw,ph);
