@@ -50,7 +50,7 @@
   /* una imagen que se repite en varios jugadores es el dibujo genérico «sin foto»: se descarta */
   var cnt={}; Object.keys(fotos).forEach(function(c){var k=hash(fotos[c]);cnt[k]=(cnt[k]||0)+1});
   Object.keys(fotos).forEach(function(c){ if(cnt[hash(fotos[c])]>=3) delete fotos[c] });
-  var pack={rfefFotos:1,fotos:fotos,leidas:n,fallos:fallos,at:new Date().toISOString()};
+  var pack={auto:window.__all?1:0,rfefFotos:1,fotos:fotos,leidas:n,fallos:fallos,at:new Date().toISOString()};
   window.__fotosPack=pack;
   say('Enviando '+Object.keys(fotos).length+' fotos a administración…');
   var send=async function(){

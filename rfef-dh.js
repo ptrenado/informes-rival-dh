@@ -158,17 +158,18 @@
   var hsh=function(t){var x=5381;for(var i=0;i<t.length;i++)x=((x*33)^t.charCodeAt(i))>>>0;return x.toString(16)};
   var sinActa=0;
   /* una jornada por pulsación: la que tienes abierta, leída de la propia página (pedir listados a la RFEF por detrás es lo que bloquea) */
-  for(var j=cur;j<=cur&&!aborted;j++){
+  var ALL=!!window.__all,first=ALL?Math.max(1,cur-3):cur,lastP=cur,readJ={};
+  for(var j=first;(ALL?j<=NJOR:j<=cur)&&!aborted;j++){
     var pj;
     if(j===cur)pj=parseJornada(dom(document.documentElement.outerHTML),cur);
     else{say('Jornada '+j+': leyendo el listado… (llevo '+nOk+' actas)');
       var hj=await soft(base+j,'NFG_LstComparativaEquipos','la jornada '+j);
       if(!hj){aborted='La RFEF dejó de responder en la jornada '+j+'.';break}
       pj=parseJornada(dom(hj),j);await sleep(PAUSA)}
-    if(pj.length){CJ[j]=pj;LS('dhj_rfef_jor2',CJ)}
+    if(pj.length){CJ[j]=pj;LS('dhj_rfef_jor2',CJ);readJ[j]=1}
     list=list.concat(pj);
     var jid=pj.filter(function(m){return m.acta}).map(function(m){return m.acta});
-    if(jid.length)sinActa=0;else if(++sinActa>=2)break;
+    if(jid.length){sinActa=0;lastP=j}else if(++sinActa>=2)break;
     ids=ids.concat(jid);
     var wj=await askWant(jid,jid.map(function(){return j}));
     var todo=pj.filter(function(m){return m.acta&&(!wj||wj.indexOf(m.acta)>=0)});
@@ -192,20 +193,19 @@
     todo.forEach(function(m){var p=CA[m.acta];if(!p)return;actas.push(p.acta);Object.assign(nombres,p.nombres);Object.assign(arbitros,p.arbitros);p.flags.forEach(function(f){flags.push(f)})});
   }
   /* anticiparse: además de la jornada abierta, se leen los listados de las siguientes (y la anterior, por si hay aplazados) para recoger árbitros, horas y campos ya asignados y cualquier cambio */
-  if(!aborted){var look=[cur+1,cur+2,cur+3,cur-1],emp=0;
-    for(var li=0;li<look.length;li++){var jx=look[li];if(jx<1||jx>30)continue;
+  if(!aborted){var look=ALL?[lastP+1,lastP+2,lastP+3]:[cur+1,cur+2,cur+3,cur-1];
+    for(var li=0;li<look.length;li++){var jx=look[li];if(jx<1||jx>30||readJ[jx])continue;
       say('Mirando también la jornada '+jx+' (árbitros, horas y campos)… (llevo '+nOk+' actas)');
       var hx=await soft(base+jx,'NFG_LstComparativaEquipos','la jornada '+jx);
-      if(!hx){break}
+      if(!hx){flags.push('No pude leer la jornada '+jx+': sus horarios no se han actualizado. Vuelve a pulsar el favorito.');break}
       var px=parseJornada(dom(hx),jx);await sleep(PAUSA);
       if(!px.length)continue;
       var asig=px.filter(function(m){return !m.acta&&(m.ref||m.date)}).length;
-      if(jx>cur&&!asig){if(++emp>=1)continue}
-      CJ[jx]=px;LS('dhj_rfef_jor2',CJ);}
+      if(jx>cur&&!asig)continue;
+      CJ[jx]=px;LS('dhj_rfef_jor2',CJ);readJ[jx]=1;list=list.concat(px);}
   }
   /* se envía también todo lo leído en pulsaciones anteriores (por si aún no se guardó) */
   var got={};actas.forEach(function(a){got[a.c]=1});Object.keys(CA).forEach(function(id){var p=CA[id];if(got[p.acta.c])return;actas.push(p.acta);Object.assign(nombres,p.nombres);Object.assign(arbitros,p.arbitros)});
-  Object.keys(CJ).forEach(function(k){if(Number(k)!==cur)list=list.concat(CJ[k])});
   if(aborted)aborted+=' Guarda lo leído en administración y vuelve a pulsar el favorito más tarde: seguirá por donde iba.';
   if(!list.length){say('No encuentro los partidos. Recarga la página de la jornada y vuelve a pulsar el favorito.');setTimeout(function(){box.remove()},15000);return}
   var equipos={};list.forEach(function(m){if(m.L)equipos[m.L]=m.local;if(m.V)equipos[m.V]=m.visit});
@@ -215,8 +215,8 @@
     var gkTxt=hp?' '+flat(dom(hp).body.textContent)+' ':'';
     if(gkTxt)actas.forEach(function(ac){ac.l.forEach(function(side){side.forEach(function(x,k){var q=x.split(':');if(gkTxt.indexOf(' '+flat(nombres[q[0]])+' ')>=0){q[3]='P';side[k]=q.join(':')}})})});}catch(e){}}
   /* calendario: partidos sin acta (por jugar o suspendidos) */
-  var cals={};list.forEach(function(m){if(m.acta||m.jor<cur-1)return;var c=m.ref?refCode(m.ref):'';if(c)arbitros[c]=m.ref;(cals[m.jor]=cals[m.jor]||[]).push([m.date,m.time,m.L,m.V,c||'','','',m.ven||''])});
-  var pack={auto:window.__all?1:0,ffcvActas:1,dh:1,jor:0,cal:[],cals:cals,equipos:equipos,actas:actas,sanc:[],nombres:nombres,arbitros:arbitros,skipped:skipped,flags:flags,dbg:dbg,aborted:aborted,total:ids.length,at:new Date().toISOString()};
+  var cals={};list.forEach(function(m){if(m.acta||m.jor<(ALL?first:Math.max(1,cur-1)))return;var c=m.ref?refCode(m.ref):'';if(c)arbitros[c]=m.ref;(cals[m.jor]=cals[m.jor]||[]).push([m.date,m.time,m.L,m.V,c||'','','',m.ven||''])});
+  var pack={auto:1,ffcvActas:1,dh:1,jor:0,cal:[],cals:cals,equipos:equipos,actas:actas,sanc:[],nombres:nombres,arbitros:arbitros,skipped:skipped,flags:flags,dbg:dbg,aborted:aborted,total:ids.length,at:new Date().toISOString()};
   window.__dhPack=pack;
   var txt=JSON.stringify(pack);
   /* envío: se vuelve a buscar la pestaña de administración por si se recargó o tardó en abrir */
@@ -239,12 +239,12 @@
   var msg=document.createElement('div');box.appendChild(msg);
   var mk=function(t,fn){var b=document.createElement('button');b.textContent=t;b.style.cssText='margin:10px 8px 0 0;padding:7px 12px;border:0;border-radius:8px;background:#fff;color:#0b1233;font:700 13px system-ui;cursor:pointer';b.onclick=fn;box.appendChild(b);return b};
   var head=(aborted?'⚠ '+aborted+' ':'')+'Jornada '+cur+': '+nOk+' actas nuevas leídas ('+actas.length+' en total enviadas). ';
-  msg.textContent=head+(sent?'✔ Enviadas a la página de administración: vuelve a esa pestaña.':'No se pudo enviar a la página de administración. Ábrela, entra con tu email y pulsa «Reintentar envío», o copia los datos y pégalos allí.');
+  msg.textContent=head+(sent?(ALL?'✔ Enviadas y guardadas solas en administración.':'✔ Enviadas a la página de administración: se guardan solas.'):'No se pudo enviar a la página de administración. Ábrela, entra con tu email y pulsa «Reintentar envío», o copia los datos y pégalos allí.');
   mk('Reintentar envío',async function(){msg.textContent='Enviando…';var ok=await send();msg.textContent=head+(ok?'✔ Enviadas a la página de administración: vuelve a esa pestaña.':'Sigue sin responder la página de administración. Usa «Copiar datos».')});
   mk('Copiar datos',async function(){try{await navigator.clipboard.writeText(txt);msg.textContent=head+'✔ Copiados. En la página de administración abre «Si no llegan los datos, pégalos aquí» y pégalos.'}catch(e){msg.textContent='No se pudo copiar: '+e}});
   mk('Cerrar',function(){clearTimeout(nx);box.remove()});
   /* pasa sola a la jornada siguiente: allí solo hay que volver a pulsar el favorito */
   var nx=null;
-  if(!aborted&&cur<NJOR){var nmsg=document.createElement('div');nmsg.style.cssText='margin-top:10px;color:#ffd84d';box.appendChild(nmsg);
+  if(!ALL&&!aborted&&cur<NJOR){var nmsg=document.createElement('div');nmsg.style.cssText='margin-top:10px;color:#ffd84d';box.appendChild(nmsg);
     var secs=6;var tick=function(){if(secs<=0){location.href=base+(cur+1);return}nmsg.textContent='Paso a la jornada '+(cur+1)+' en '+secs+' s. Cuando cargue, vuelve a pulsar el favorito (si esa jornada aún no se ha jugado, ya has terminado: ve a administración y pulsa Guardar).';secs--;nx=setTimeout(tick,1000)};tick()}
 })

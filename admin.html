@@ -164,8 +164,8 @@ var DH_LOADER="(function(){var U="+JSON.stringify(ADMIN_URL)+";fetch(U.replace('
 function LD(files,run){var B=JSON.stringify(ADMIN_URL.replace('admin.html',''));return "(function(){var U="+JSON.stringify(ADMIN_URL)+",B="+B+";Promise.all("+JSON.stringify(files)+".map(function(f){return fetch(B+f+'?'+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw r.status;return r.text()})})).then(async function(t){"+run+"}).catch(function(e){alert('No se pudo descargar el lector ('+e+'). Vuelve a pulsar.')})})()"}
 var RUT=[
  {k:'rfef',ic:'🔴',n:'RFEF',url:'https://marcadores.rfef.es/pnfg/NPcd/NFG_CmpJornada?cod_primaria=1000120&CodTemporada=22&CodCompeticion=33836116&CodGrupo=33836123',col:'#8E1B3C',
-  t:'Un solo favorito para todo: primero las actas de DH Grupo 7 (alineaciones, datos del Juvenil A y rivales) y a continuación, sin tocar nada más, los árbitros de 2ª RFEF (grupos 1-5) y de otros grupos de DH. Púlsalo con el listado de DH Grupo 7 abierto.',
-  code:LD(['rfef-all.js'],"(0,eval)(t[0].trim())(U)"),sub:[['dh','Actas DH G7'],['arbR','Árbitros']]},
+  t:'Un solo favorito para todo, de una pasada y sin pulsar Guardar: actas de DH Grupo 7 (las pendientes y hasta la última jugada), horarios y árbitros de las jornadas siguientes, árbitros de 2ª RFEF y de otros grupos de DH, y las fotos que falten. Púlsalo con el listado de la última jornada jugada de DH Grupo 7 abierto y deja la pestaña abierta hasta que salga el aviso verde.',
+  code:LD(['rfef-all.js'],"(0,eval)(t[0].trim())(U)"),sub:[['dh','Actas DH G7'],['arbR','Árbitros'],['fo','Fotos']]},
  {k:'ffcv',ic:'🔵',n:'FFCV',url:'https://ffcv.es/competiciones/?view=partidos&cod_temporada=22&cod_competicion=905431604&cod_grupo=905431605',col:'#25317f',
   t:'Actas de 3ª RFEF Grupo 6 para los árbitros (la primera vez tarda ~15 min; después solo lo nuevo).',code:LD(['fav-ffcv.js'],"(0,eval)(t[0].trim())(U)"),sub:[['arbF','Árbitros']]},
  {k:'mur',ic:'🟠',n:'Murcia',url:'https://www.ffrm.es/pnfg/NPcd/NFG_CmpJornada?cod_primaria=1000120&CodTemporada=22&CodCompeticion=24032697&CodGrupo=24032698',col:'#B45309',
@@ -242,7 +242,7 @@ async function fotosReview(d){
   var th=cs.slice(0,48).map(function(c){return '<img src="'+d.fotos[c]+'" alt="" style="width:62px;height:auto;margin:2px;border:1px solid #cfd6f5;border-radius:4px">'}).join('');
   $('rev4').innerHTML='<p><b>'+cs.length+' fotos</b> de '+d.leidas+' actas'+((d.fallos||[]).length?' <span class="warn">('+d.fallos.length+' actas sin leer: vuelve a pulsar el favorito más tarde y solo pedirá lo que falte)</span>':'')+'. Muestra:</p><div>'+th+'</div>'
     +(cs.length?'<p><button id="applyFo">Guardar fotos ('+cs.length+')</button></p>':'<b class="warn">No ha llegado ninguna foto.</b>');
-  if(cs.length) $('applyFo').onclick=fotosApply;
+  if(cs.length){ $('applyFo').onclick=fotosApply; if(d.auto&&!d.junto) setTimeout(function(){try{$('applyFo').click()}catch(e){}},400) }
   if(d.junto&&cs.length) $('rev4').innerHTML+='<p style="color:#14532d"><b>Vienen con las actas:</b> se guardan solas al pulsar «Guardar» en las actas (solo las fotos que aún no estén).</p>';
 }
 function newImgId(){var a=new Uint8Array(16);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(b){return('0'+b.toString(16)).slice(-2)}).join('')}
@@ -263,7 +263,7 @@ async function fotosApply(){
     doc.at=new Date().toISOString().slice(0,10);
     await putDoc('ffcv','fotos_rfef',doc);
     L('✔ Fotos RFEF guardadas: '+done+' (en total '+Object.keys(doc.map).length+').');
-    FOPEND=null; $('rev4').innerHTML='<b>Guardado ✔</b> Abre la web: las fotos salen en la plantilla del campo y en estadísticas.';
+    FOPEND=null; rutMark('fo'); $('rev4').innerHTML='<b>Guardado ✔</b> Abre la web: las fotos salen en la plantilla del campo y en estadísticas.';
   }catch(e){L('ERROR: '+(e.code||e.message)); $('rev4').innerHTML='<b class="warn">Error al guardar: '+(e.code||e.message)+'</b>'}
 }
 /* ---- datos de jugadores de BeSoccer ---- */
